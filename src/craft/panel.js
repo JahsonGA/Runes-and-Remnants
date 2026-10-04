@@ -48,7 +48,12 @@ const POOL_GROUPS = [
   { label: "Poison — Effects",   roles: ["toxin-effect"] },
   { label: "Poison — Modifiers", roles: ["toxin-modifier"] },
   { label: "Either",             roles: ["both-modifier"] },
-  { label: "Enchantment",        roles: ["enchantment-base", "enchantment"], isEnchant: true }
+  // Split rather than one combined "Enchantment" group — Elemental Water is
+  // the one mandatory base every enchantment brew needs, and the other
+  // twenty-odd names are what gets carried in it. Grouped together they read
+  // as one long list of equivalent choices, which Elemental Water is not.
+  { label: "Enchantment — Base",  roles: ["enchantment-base"], isEnchant: true },
+  { label: "Enchantment",         roles: ["enchantment"], isEnchant: true }
 ];
 
 /**
