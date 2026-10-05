@@ -12,7 +12,9 @@ import { readPack, readJournalPages } from "./read-pack.mjs";
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rnr-packs-"));
 let archived = true;
 try {
-  execSync(`git archive HEAD packs | tar -x -C "${tmp}"`, { stdio: "pipe", shell: true });
+  const repo = process.cwd();
+  // cwd rather than tar -C: GNU tar reads "C:\..." as a remote host.
+  execSync(`git -C "${repo}" archive HEAD packs | tar -x`, { cwd: tmp, stdio: "pipe", shell: true });
 } catch {
   archived = false;   // not a git checkout (e.g. a zip) - nothing to compare
 }
