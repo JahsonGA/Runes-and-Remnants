@@ -156,7 +156,10 @@
   height: 26px;
   border: 1px solid var(--rnr-wood);
   border-radius: 4px;
-  object-fit: cover;
+  object-fit: contain;
+  box-sizing: border-box;
+  padding: 2px;
+  background: #0e0b0a;
   flex: none;
   /* Unbuilt systems read as dormant rather than disabled — still clickable. */
   filter: grayscale(0.7) brightness(0.75);
@@ -1263,3 +1266,4 @@ tr.rnr-missing td {
   box-shadow: 0 0 10px rgba(178, 34, 34, 0.5);
   transition: box-shadow 0.4s ease-in-out;
 }
+.rnr-harvest-summary th { color: var(--rnr-brown-lit); }

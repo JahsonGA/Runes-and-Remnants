@@ -19,6 +19,7 @@
 // =========================================================
 
 import { ALCHEMY_SRD_ITEM } from "../data/alchemy.js";
+import { potionIconFor, concoctionIconFor } from "../data/icons.js";
 import { composeEffect, describeEffect, brewSignature } from "./concoct.js";
 import { REMEDY_NAME } from "../data/alchemy-effects.js";
 
@@ -184,6 +185,7 @@ export function fallbackItemData(recipe, crafterName = "someone") {
   return {
     name: recipe.name,
     type,
+    ...(recipe.category === "Potion" ? { img: potionIconFor(recipe.name) } : {}),
     system,
     flags: {
       [MODULE_ID]: {
@@ -367,6 +369,7 @@ export function concoctionItemData(concoction, bench = [], crafterName = "someon
   return {
     name,
     type: "consumable",
+    img: concoctionIconFor(concoction.kind),
     system: {
       quantity: 1,
       // A brew is only as refined as its rarest ingredient.
