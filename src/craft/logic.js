@@ -30,6 +30,7 @@ import {
   MATERIAL_POTENCY,
   UNPRICED_POTENCY
 } from "../data/reagents.js";
+import { createRegistry } from "../registry.js";
 
 /* ---------------------------------------------
    THIRD-PARTY RECIPES
@@ -44,47 +45,45 @@ import {
    registerExtraRecipes().
 --------------------------------------------- */
 
-/** @type {Recipe[]} */
-let EXTRA_RECIPES = [];
+export const RECIPE_REGISTRY = createRegistry({
+  kind: "recipes",
+  isValid: r => !!r.category,
+  prepare: (r, source) => ({ srd: false, source, ...r })
+});
 
 /**
- * Add recipes loaded from the world. Later calls replace earlier ones for the
- * same name, so a world can override a shipped recipe rather than duplicate
- * it — a table using Grim Hollow's armour rules wants *its* Plate, not two.
+ * Add recipes from outside the module: a world compendium, a macro, or an
+ * expansion. Later calls replace earlier ones for the same name, so a world
+ * can override a shipped recipe rather than duplicate it — a table using Grim
+ * Hollow's armour rules wants *its* Plate, not two.
  *
  * @param {object[]} recipes
- * @param {string}   [source] Where they came from, shown in the UI
+ * @param {string}   [source]       Where they came from, shown in the UI
+ * @param {object}   [opts]
+ * @param {string}   [opts.owner]   Who to file them under, so a reload clears
+ *                                  only its own; defaults to source
  * @returns {number} how many were accepted
  */
-export function registerExtraRecipes(recipes = [], source = "world") {
-  const accepted = (recipes ?? []).filter(r => r?.name && r?.category)
-    .map(r => ({ srd: false, source, ...r }));
-  const names = new Set(accepted.map(r => r.name.toLowerCase()));
-  EXTRA_RECIPES = EXTRA_RECIPES
-    .filter(r => !names.has(r.name.toLowerCase()))
-    .concat(accepted);
-  return accepted.length;
+export function registerExtraRecipes(recipes = [], source = "world", { owner } = {}) {
+  return RECIPE_REGISTRY.register(recipes, { source, owner: owner ?? source });
 }
 
-/** Everything loaded from the world, in load order. */
+/** Everything registered from outside the module, in load order. */
 export function getExtraRecipes() {
-  return EXTRA_RECIPES.slice();
+  return RECIPE_REGISTRY.entries();
 }
 
-/** Drop every world-loaded recipe. Used on reload and by tests. */
-export function clearExtraRecipes() {
-  EXTRA_RECIPES = [];
+/** Drop one owner's recipes, or all of them. Used on reload and by tests. */
+export function clearExtraRecipes(owner) {
+  RECIPE_REGISTRY.clear(owner);
 }
 
 /**
- * Shipped recipes plus world-loaded ones, with world entries winning on a
+ * Shipped recipes plus registered ones, with registered entries winning on a
  * name collision.
  */
 export function allRecipes() {
-  const overridden = new Set(EXTRA_RECIPES.map(r => r.name.toLowerCase()));
-  return MANUFACTURING_TABLE
-    .filter(r => !overridden.has(r.name.toLowerCase()))
-    .concat(EXTRA_RECIPES);
+  return RECIPE_REGISTRY.merge(MANUFACTURING_TABLE);
 }
 
 /* ---------------------------------------------

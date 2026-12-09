@@ -13,6 +13,29 @@ Foundry entry point itself is [`index.js`](../index.js) at the project root.
 | [`ui/`](ui/) | Shared UI glue — the confirmation dialog, version-shimmed |
 | [`enchant/`](enchant/EnchantDetails.md) | Binding remnants into items — rarity ladder, flaws, panel controller |
 | [`data/`](data/DataDetails.md) | Static game data tables (creature type → materials) |
+| [`api.js`](api.js) | The public API on `game.modules.get("runes-and-remnants").api`, announced on the `runesAndRemnants.ready` hook |
+| [`registry.js`](registry.js) | `createRegistry()` — shipped content plus what others register, filed by owner |
+
+## Extending the module
+
+Macros, homebrew and expansion modules add content through the API rather than
+by editing `data/`:
+
+```js
+Hooks.once("runesAndRemnants.ready", (api) => {
+  if (!api.version.startsWith("1.")) return;            // major = breaking
+  api.register.recipes([...], { source: "My Expansion" });
+  api.register.spiritAbilities([...], { source: "My Expansion" });
+});
+// later, to take it back out:
+api.unregister.recipes("My Expansion");
+```
+
+Registered entries replace shipped ones of the same name. Each is filed under
+an owner (default: its `source`), and `unregister` clears only that owner, so
+the GM's compendium re-scan and an expansion never remove each other's
+content. Content types still to come are listed in the
+[roadmap, Phase 7](../docs/ROADMAP.md).
 
 ## Architectural rule
 

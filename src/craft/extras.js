@@ -23,6 +23,13 @@ import { registerExtraRecipes, clearExtraRecipes } from "./logic.js";
 export const MODULE_ID = "runes-and-remnants";
 export const SETTING_PACKS = "extraCraftingPacks";
 
+/**
+ * The owner every compendium-loaded recipe is filed under. A re-scan clears
+ * only this owner, so recipes an expansion module registered survive the GM
+ * editing the pack list.
+ */
+export const PACK_OWNER = "world-compendiums";
+
 /** Where a shipped recipe's numbers come from when the item doesn't say. */
 const DEFAULTS = { tools: [], hours: 8, dc: 15, materialGp: null, valueGp: null };
 
@@ -80,12 +87,13 @@ export function configuredPackIds() {
 
 /**
  * Read every configured pack and register what it holds.
- * Safe to call repeatedly — it clears first, so a re-scan never doubles up.
+ * Safe to call repeatedly — it clears its own entries first, so a re-scan
+ * never doubles up, and never touches recipes something else registered.
  *
  * @returns {Promise<{loaded:number, packs:string[], missing:string[]}>}
  */
 export async function loadExtraRecipes() {
-  clearExtraRecipes();
+  clearExtraRecipes(PACK_OWNER);
   const missing = [];
   const packs = [];
   let loaded = 0;
@@ -99,7 +107,7 @@ export async function loadExtraRecipes() {
     try {
       const index = await pack.getIndex({ fields: ["type", "system.price", "system.rarity", "flags"] });
       const recipes = index.map(e => recipeFromItem(e, pack.metadata?.label ?? id)).filter(Boolean);
-      loaded += registerExtraRecipes(recipes, pack.metadata?.label ?? id);
+      loaded += registerExtraRecipes(recipes, pack.metadata?.label ?? id, { owner: PACK_OWNER });
       packs.push(id);
     } catch (err) {
       console.error(`${MODULE_ID} | could not read crafting pack "${id}"`, err);
