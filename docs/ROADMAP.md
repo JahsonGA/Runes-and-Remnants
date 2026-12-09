@@ -7,7 +7,7 @@ Build order follows the project philosophy: *functional systems → data archite
 
 ---
 
-## Phase 1 — Stabilize Harvest  ⬅ **current**
+## Phase 1 — Stabilize Harvest
 
 The Harvest Menu works end-to-end but carries two incompatible DC models, a
 crash on completion, and an unfiltered loot panel. This phase makes the
@@ -348,6 +348,44 @@ public package, and a table that owns it replaces them in one edit or through
 
 Still open: rune infusion and corruption, carried over from the original
 Phase 5 sketch.
+
+## Phase 7 — Expansion seams  ⬅ **in progress**
+
+The core stays public and complete. Paid or homebrew content lives in a
+separate module that adds to it through a public API rather than by editing
+its data files — which would break on every core update. Content sold that way
+must be original: owning a slot in the API does not license anyone's book.
+
+### 7.1 — Public API and registry helper  ✅ *done*
+
+- `src/registry.js` — `createRegistry()`: shipped + registered, registered
+  wins by name, every entry filed under an **owner** so one contributor's
+  reload never removes another's. Fixed a real bug on the way: re-scanning the
+  extra-crafting-compendiums setting used to clear *every* registered recipe.
+- `src/api.js` — `game.modules.get("runes-and-remnants").api`, versioned
+  (`api.version`, semver), announced on the `runesAndRemnants.ready` hook during
+  `init`. `api.register.<type>`, `api.unregister.<type>(owner)`,
+  `api.list.<type>()`, `api.registered.<type>()`.
+- Recipes and spirit abilities moved onto it; their existing functions keep
+  working.
+
+### 7.2 — To do: registries for the rest
+
+Each item: a registry in the matching logic file, every reader switched from
+the fixed table to its `all…()` lookup, a line in `src/api.js`, and tests that
+registered content reaches the panel.
+
+- [ ] **Creature harvest tables** — creature type → tier → components
+  (`HARVEST_TABLE`), plus their compendium items.
+- [ ] **Alchemy ingredients and effects** — `ALCHEMY_INGREDIENTS`, with the
+  matching `EFFECT_FORMULA` / `MODIFIER_TRANSFORM` entries so a new ingredient
+  actually brews something.
+- [ ] **Enchantments and flaws** — `ENCHANTMENTS`, `FLAWS`.
+- [ ] **Spirit abilities and deeds** — abilities are done (7.1); `SPIRIT_DEEDS`
+  still needs a registry.
+- [ ] **Themed setting packs** — a bundle format: one `api.register.pack({...})`
+  call carrying creatures, ingredients, enchantments, flaws and abilities under
+  one owner, plus its compendiums. Built last, on top of the registries above.
 
 ---
 
