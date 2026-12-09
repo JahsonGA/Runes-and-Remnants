@@ -50,6 +50,7 @@
     }
   ],
   "url": "https://github.com/JahsonGA/Runes-and-Remnants",
+  "bugs": "https://github.com/JahsonGA/Runes-and-Remnants/issues/new/choose",
   "manifest": "https://raw.githubusercontent.com/JahsonGA/Runes-and-Remnants/main/module.json",
   "download": "https://github.com/JahsonGA/Runes-and-Remnants/releases/download/v2.0.1v3-beta/Runes-and-Remnants-v2.0.1v3-beta.zip"
 }
