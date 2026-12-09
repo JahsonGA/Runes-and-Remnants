@@ -46,6 +46,9 @@ collects the Playwright files and fails on the missing runner.
 | [`reward.test.js`](reward.test.js) | 14 | Reward shaping: rarity keys, quantities, the empty case |
 | [`reward-broadcast.test.js`](reward-broadcast.test.js) | 10 | Who a reward is addressed to: ownership, the GM fallback, recipient matching |
 | [`templates.test.js`](templates.test.js) | 13 | Handlebars templates compile and render against real panel data |
+| [`harvest-authority.test.js`](harvest-authority.test.js) | 11 | `pickExecutorId`: exactly one client executes a harvest, deterministically, so loot is never granted twice |
+| [`summary-card.test.js`](summary-card.test.js) | 5 | The shared chat card: structure, HTML escaping, optional sections |
+| [`pack-committed.test.js`](pack-committed.test.js) | 3 | Packs read back from `git archive HEAD` (tracked files only), so data living only in an uncommitted log fails here, not on a user's machine. Skips outside a git checkout |
 | [`check-assets.mjs`](check-assets.mjs) | — | Not Vitest. Standalone packaging guard |
 
 ---

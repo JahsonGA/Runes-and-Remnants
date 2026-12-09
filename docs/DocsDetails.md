@@ -8,6 +8,18 @@ description lives in the root [`README.md`](../README.md).
 | File | Purpose |
 |---|---|
 | [`ROADMAP.md`](ROADMAP.md) | Phased development plan, design rationale, deferred issues |
+| [`decision-brief-2026-08.html`](decision-brief-2026-08.html) | Investment-committee review: finish the roadmap or ship v1.0. Verdict GO-IF — ship and list in the Foundry directory first |
+| [`decision-brief-2026-10.html`](decision-brief-2026-10.html) | Follow-up review. Verdict GO-IF — verify v13 compatibility and submit to the package directory by 2026-11-15 before more features |
+
+The briefs are self-contained, printable one-pagers. Each ends with kill
+criteria (metric, threshold, date); check those before treating a verdict as
+still standing.
+
+> **Status note.** The phase table below predates the hub, crafting, brewing,
+> enchanting and the spirit-point ladder shipping. Treat Phase 3 as done,
+> Phases 4–5 as largely built, and Phase 6 as started (`src/data/spirit.js`,
+> `src/enchant/spirit.js`). The ROADMAP header has not been brought up to
+> date.
 
 ---
 
