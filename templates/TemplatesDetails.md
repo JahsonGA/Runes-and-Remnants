@@ -9,6 +9,7 @@ Handlebars templates rendered by Foundry `Application` classes.
 | [`hub.html`](hub.html) | `RunesHub` — tab rail + active panel |
 | [`panels/`](panels/PanelsDetails.md) | One panel per tab. All three are live |
 | [`partials/`](partials/PartialsDetails.md) | Fragments shared between panels |
+| [`reward.html`](reward.html) | `RewardPanel` — the payoff window after a harvest, craft or binding: crest, flavour, rarity-framed item grid, notes. A separate Application from the hub, not a tab |
 
 Referenced by Foundry path, not relative path, e.g.
 `modules/runes-and-remnants/templates/hub.html`. Panels are registered as
