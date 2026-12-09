@@ -49,6 +49,8 @@ collects the Playwright files and fails on the missing runner.
 | [`harvest-authority.test.js`](harvest-authority.test.js) | 11 | `pickExecutorId`: exactly one client executes a harvest, deterministically, so loot is never granted twice |
 | [`summary-card.test.js`](summary-card.test.js) | 5 | The shared chat card: structure, HTML escaping, optional sections |
 | [`pack-committed.test.js`](pack-committed.test.js) | 3 | Packs read back from `git archive HEAD` (tracked files only), so data living only in an uncommitted log fails here, not on a user's machine. Skips outside a git checkout |
+| [`registry.test.js`](registry.test.js) | 12 | `createRegistry`: merge order, override by name, junk filtering, per-owner clearing, `replace` |
+| [`api.test.js`](api.test.js) | 10 | The public API's shape and freezing, and that registered recipes / spirit abilities reach the code that reads them; a compendium re-scan leaves expansion content alone |
 | [`check-assets.mjs`](check-assets.mjs) | — | Not Vitest. Standalone packaging guard |
 
 ---

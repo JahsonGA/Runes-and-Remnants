@@ -10,6 +10,7 @@ import { executeEnchant, isEnchantExecutor } from "./src/enchant/execute.js";
 import { registerConfirmSetting } from "./src/ui/confirm.js";
 import { RewardPanel, showRewardToOwner } from "./src/ui/reward-panel.js";
 import { isRecipient } from "./src/ui/reward-broadcast.js";
+import { buildApi, READY_HOOK } from "./src/api.js";
 
 const MODULE_ID = "runes-and-remnants";
 
@@ -63,10 +64,19 @@ Hooks.once("init", async () => {
   }
 });
 
-/** Public API — lets macros open the hub on a given tab. */
-Hooks.once("ready", () => {
+/**
+ * Public API — macros, homebrew and expansion modules. See src/api.js.
+ *
+ * Attached at init and announced on READY_HOOK straight away, so another
+ * module can register content before the first render. Every module's script
+ * has loaded before any init hook runs, so a listener added at the top level
+ * of an expansion's script is always in place.
+ */
+Hooks.once("init", () => {
+  const api = buildApi({ RunesHub, HarvestMenu });
   const mod = game.modules.get(MODULE_ID);
-  if (mod) mod.api = { openHub: (opts) => RunesHub.open(opts), RunesHub, HarvestMenu };
+  if (mod) mod.api = api;
+  Hooks.callAll(READY_HOOK, api);
 });
 
 /**

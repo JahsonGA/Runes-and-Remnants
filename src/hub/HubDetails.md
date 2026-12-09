@@ -48,7 +48,7 @@ would silently produce wrong numbers.
 |---|---|
 | Token HUD cleaver | Opens on **Harvest** with that token targeted |
 | Scene controls (mortar & pestle) | Opens with no target — for crafting and enchanting |
-| `game.modules.get("runes-and-remnants").api.openHub({ tab })` | For macros |
+| `game.modules.get("runes-and-remnants").api.openHub({ tab })` | For macros. The rest of the API is in [`src/api.js`](../api.js) |
 | Socket `openHarvest` | Broadcast open, so every client sees the same corpse |
 
 The scene-controls hook handles **both** control shapes — v11/v12 pass an array
