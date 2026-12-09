@@ -42,7 +42,12 @@ No Foundry dependency at module scope, so every export below is unit-testable.
 | `computeHelperBonus` | `(helpers[], skillKey, sizeKey) → { total, breakdown, cap }` | Helper contribution, capped by creature size |
 | `grantMaterial` | `async ({ item, qty, toActor, dropAt })` | Item-Piles-aware granting, falls back to `createEmbeddedDocuments` |
 | `findCompendiumEntry` | `(loot[], itemName, creatureType) → entry\|null` | Name lookup with duplicate-variant disambiguation |
-| `getHarvestOptions` | `(type) → HarvestTier[]` | Reads `HARVEST_TABLE`; falls back to `other` |
+| `getHarvestOptions` | `(type) → HarvestTier[]` | Reads `allHarvestTables()`; falls back to `other` |
+| `registerHarvestTables` | `(tables[], { source, owner }) → number` | Add or extend creature tables. Public as `api.register.harvestTables` |
+| `allHarvestTables` | `() → Record<type, HarvestTier[]>` | Shipped `HARVEST_TABLE` with every registered table applied in order |
+| `harvestSkillTable` / `skillForType` | `() → Record<type, skill>` / `(type) → skill` | Skill per type, registered overrides included |
+| `harvestPackIds` | `() → string[]` | The module's pack, then every pack a registered table names. `menu.js` loads items from all of them |
+| `HARVEST_SKILL_KEY` | `Record<label, key>` | dnd5e skill label → key (`Perception` → `prc`) |
 | `getComponentDC` | `(type, name, cr) → number|null` | One component's own cost |
 | `buildHarvestList` | `(orderedNames, type, cr) → entries[]` | Ordered list with running Harvest DCs |
 | `resolveHarvest` | `(harvestList, total) → { awarded, missed }` | What the check actually extracted |

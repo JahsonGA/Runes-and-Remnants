@@ -19,9 +19,31 @@ import {
   pickExecutorId,
   computeHelperBonus,
   findCompendiumEntry,
-  HARVEST_SKILL_BY_TYPE
+  skillForType,
+  harvestPackIds,
+  HARVEST_SKILL_KEY
 } from "./logic.js";
 import { RewardPanel } from "../ui/reward-panel.js";
+
+/**
+ * The index of every pack harvested items can come from: this module's own,
+ * then any a registered creature table names. Each entry carries `packId` so
+ * the document can be fetched from the right pack. A missing pack is skipped
+ * with a warning rather than taking down the harvest.
+ */
+async function loadHarvestIndex() {
+  const loot = [];
+  for (const id of harvestPackIds()) {
+    const pack = game.packs.get(id);
+    if (!pack) {
+      console.warn(`[${MODULE_ID}] Harvest pack "${id}" not found — its items will show as missing.`);
+      continue;
+    }
+    const idx = await pack.getIndex();
+    for (const entry of (idx.contents ?? idx)) loot.push({ ...entry, packId: id });
+  }
+  return loot;
+}
 
 export class HarvestMenu extends Application {
   constructor(initialTokenDoc = null, options = {}) {
@@ -61,12 +83,9 @@ export class HarvestMenu extends Application {
   async _ensureLootIndex() {
     if (this._lootLoaded) return;
 
-    const pack = game.packs.get("runes-and-remnants.harvest-items");
-    if (!pack) return;
-    const idx = await pack.getIndex();
     // Full compendium index, kept only to resolve item names to documents.
     // What the player actually sees is built by _buildComponentPool().
-    this.loot = idx.contents ?? idx;
+    this.loot = await loadHarvestIndex();
 
     this._lootLoaded = true;
   }
@@ -117,9 +136,8 @@ export class HarvestMenu extends Application {
   }
 
   _skillKeyForType(type) {
-    const nameToKey = { Arcana: "arc", Survival: "sur", Religion: "rel", Investigation: "inv", Medicine: "med", Nature: "nat" };
-    const skillName = HARVEST_SKILL_BY_TYPE[String(type).toLowerCase()] ?? "Survival";
-    return { skillName, skillKey: nameToKey[skillName] ?? "sur" };
+    const skillName = skillForType(type);
+    return { skillName, skillKey: HARVEST_SKILL_KEY[skillName] ?? "sur" };
   }
 
   _getAvailableActors() {
@@ -410,16 +428,17 @@ export class HarvestMenu extends Application {
       return ui.notifications.error("The harvested creature could not be found.");
 
     const helpers = payload.helpers ?? [];
-    const type = targetActor?.system?.details?.type?.value ?? targetActor?.system?.details?.type ?? "Unknown";
+    // Normalised from the whole type object, exactly as the window does in
+    // _actorSummary. Reading `.value` alone gave "custom" for a custom type,
+    // so the window offered the real table's components while this priced
+    // them against "other" and dropped them as unknown.
+    const type = normaliseCreatureType(targetActor?.system?.details?.type ?? "Unknown");
     const cr   = targetActor?.system?.details?.cr ?? targetActor?.system?.details?.challenge ?? 0;
     const sizeKey = targetActor?.system?.traits?.size ?? "med";
 
-    const pack = game.packs.get("runes-and-remnants.harvest-items");
-    if (!pack)
+    const loot = await loadHarvestIndex();
+    if (!loot.length)
       return ui.notifications.error("Harvest Items compendium not found.");
-
-    const idx = await pack.getIndex();
-    const loot = idx.contents ?? idx;
 
     const assessorActor = game.actors.get(payload.assessor?.actorId);
     const harvesterActor = game.actors.get(payload.harvester?.actorId);
@@ -446,8 +465,8 @@ export class HarvestMenu extends Application {
 
     // --- Totals ---
     const harvestTotal = assess.total + carve.total;
-    const skillName = HARVEST_SKILL_BY_TYPE[String(type).toLowerCase()] ?? "Survival";
-    const skillKey = skillName.toLowerCase().slice(0, 3);
+    const skillName = skillForType(type);
+    const skillKey = HARVEST_SKILL_KEY[skillName] ?? "sur";
 
     // --- Helper Bonus ---
     const { total: helperBonus, breakdown: helperBreakdown } =
@@ -485,7 +504,7 @@ export class HarvestMenu extends Application {
         continue;
       }
       try {
-        const itemDoc = await pack.getDocument(indexEntry._id);
+        const itemDoc = await game.packs.get(indexEntry.packId).getDocument(indexEntry._id);
         granted.push({
           name: itemDoc.name,
           img: itemDoc.img,

@@ -375,8 +375,18 @@ Each item: a registry in the matching logic file, every reader switched from
 the fixed table to its `all…()` lookup, a line in `src/api.js`, and tests that
 registered content reaches the panel.
 
-- [ ] **Creature harvest tables** — creature type → tier → components
-  (`HARVEST_TABLE`), plus their compendium items.
+- [x] **Creature harvest tables** — `api.register.harvestTables` (API 1.1.0).
+  `{ type, tiers, mode: "extend"|"replace", skill?, pack? }`. Extending moves
+  a component rather than duplicating it; two owners extending one type
+  stack. New types are recognised by `normaliseCreatureType`, priced by
+  `buildHarvestList`, read with their own skill, and their items are found in
+  the `pack` they name. Also fixed: the harvest ran against the raw
+  `type.value`, so a custom-typed creature's chosen components were priced
+  against "other" and dropped as unknown; and the skill key was the label's
+  first three letters, wrong for Perception and Sleight of Hand.
+  Follow-up: registered components have no reagent properties yet, so they
+  harvest and enchant but add nothing in crafting until reagents get a
+  registry.
 - [ ] **Alchemy ingredients and effects** — `ALCHEMY_INGREDIENTS`, with the
   matching `EFFECT_FORMULA` / `MODIFIER_TRANSFORM` entries so a new ingredient
   actually brews something.

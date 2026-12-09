@@ -30,8 +30,12 @@ import {
 import {
   SPIRIT_ABILITY_REGISTRY, registerSpiritAbilities, allAbilities
 } from "./enchant/spirit.js";
+import {
+  HARVEST_REGISTRY, registerHarvestTables, allHarvestTables
+} from "./harvest/logic.js";
 
-export const API_VERSION = "1.0.0";
+// 1.1.0 — harvestTables
+export const API_VERSION = "1.1.0";
 export const READY_HOOK = "runesAndRemnants.ready";
 
 /**
@@ -49,6 +53,13 @@ const REGISTRIES = {
     registry: SPIRIT_ABILITY_REGISTRY,
     register: (entries, opts = {}) => registerSpiritAbilities(entries, opts),
     list: () => allAbilities()
+  },
+  // { type, tiers: [{dc, items}], mode?: "extend"|"replace", skill?, pack? }
+  // list() returns the whole table keyed by creature type, not an array.
+  harvestTables: {
+    registry: HARVEST_REGISTRY,
+    register: (entries, opts = {}) => registerHarvestTables(entries, opts),
+    list: () => allHarvestTables()
   }
 };
 
