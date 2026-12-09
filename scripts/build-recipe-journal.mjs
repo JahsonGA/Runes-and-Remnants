@@ -19,7 +19,7 @@
 import { ClassicLevel } from "classic-level";
 import fs from "node:fs";
 import { MANUFACTURING_TABLE, MANUFACTURING_CATEGORIES } from "../src/data/manufacturing.js";
-import { ALCHEMY_INGREDIENTS } from "../src/data/alchemy.js";
+import { ALCHEMY_INGREDIENTS, ALCHEMY_SRD_ITEM, ENCHANTMENT_BASE } from "../src/data/alchemy.js";
 import { REMEDY_NAME } from "../src/data/alchemy-effects.js";
 import { composeEffect, describeEffect } from "../src/craft/concoct.js";
 import { materialYardstick } from "../src/craft/logic.js";
@@ -160,6 +160,31 @@ function remedyPage() {
   return html;
 }
 
+function potionRecipesPage() {
+  const base = ALCHEMY_INGREDIENTS.find(i => i.name === ENCHANTMENT_BASE);
+  const byName = new Map(ALCHEMY_INGREDIENTS.map(i => [i.name, i]));
+
+  const rows = Object.entries(ALCHEMY_SRD_ITEM).map(([ingredient, item]) => {
+    const ing = byName.get(ingredient);
+    const dc = 10 + (base?.dc ?? 0) + (ing?.dc ?? 0);
+    return [
+      `<strong>${esc(item)}</strong>`,
+      esc(ing?.rarity ?? "common"),
+      `${esc(ENCHANTMENT_BASE)} + ${esc(ingredient)}`,
+      dc
+    ];
+  });
+
+  const html = "<p>The potions and oils that have a brew of their own. Each is "
+    + "<strong>Elemental Water plus one enchantment ingredient</strong>, with no "
+    + "modifiers — adding one makes a different brew, and the named item is no "
+    + "longer what comes out.</p>"
+    + "<p>Any potion can also be built from the <em>Manufacturing</em> page, "
+    + "which prices it in time and materials instead.</p>";
+
+  return html + table(["Item", "Rarity", "Recipe", "DC"], rows);
+}
+
 /* ---------------------------------------------
    Build
 --------------------------------------------- */
@@ -179,11 +204,44 @@ const PAGES = [
       "These modifiers suit a potion or a poison.") },
   { name: "Alchemy — Enchantments", html: alchemyPage("enchantment", "Enchantments",
       "Brewed onto Elemental Water, one at a time, with no modifiers.") },
+  { name: "Alchemy — Potion Recipes", html: potionRecipesPage() },
   { name: "Home Remedies", html: remedyPage() }
 ];
 
 const ENTRY_NAME = "Crafting Recipes";
 const entryId = idFor(ENTRY_NAME);
+
+// --append adds only the pages the pack lacks, to the entry already in it.
+// For a pack whose entry was created in Foundry: a full rebuild would replace
+// that entry (and its id) with a freshly generated one.
+const APPEND = process.argv.includes("--append");
+if (APPEND) {
+  const db = new ClassicLevel(PACK, { valueEncoding: "json" });
+  await db.open();
+  let liveId = null;
+  for await (const k of db.keys({ gt: "!journal!", lt: "!journal\"" })) liveId = k.slice("!journal!".length);
+  if (!liveId) throw new Error("--append: no journal entry in " + PACK);
+  const entry = await db.get(`!journal!${liveId}`);
+  const have = new Set();
+  for await (const [k, v] of db.iterator({ gt: `!journal.pages!${liveId}.`, lt: `!journal.pages!${liveId}/` })) have.add(v.name);
+  let sort = 0;
+  for await (const v of db.values({ gt: `!journal.pages!${liveId}.`, lt: `!journal.pages!${liveId}/` })) sort = Math.max(sort, v.sort ?? 0);
+  for (const [i, page] of PAGES.entries()) {
+    if (have.has(page.name)) continue;
+    const pageId = idFor(`${ENTRY_NAME}::${page.name}`);
+    const key = `!journal.pages!${liveId}.${pageId}`;
+    await db.put(key, {
+      _id: pageId, name: page.name, type: "text", title: { show: true, level: 1 },
+      text: { format: 1, content: page.html }, sort: (i + 1) * 100000 - 50000,
+      ownership: { default: -1 }, flags: { [MODULE_ID]: { generated: true } }, _key: key
+    });
+    entry.pages = [...(entry.pages ?? []), pageId];
+    console.log("added page:", page.name);
+  }
+  await db.put(`!journal!${liveId}`, entry);
+  await db.close();
+  process.exit(0);
+}
 
 fs.rmSync(PACK, { recursive: true, force: true });
 fs.mkdirSync(PACK, { recursive: true });

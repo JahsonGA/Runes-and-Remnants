@@ -24,6 +24,7 @@ import { resolveCraft, consumptionPlan, OUTCOME } from "./outcome.js";
 import { grantCrafted, concoctionItemData, concoctionItemNames, findCraftedItem, specialiseBrew } from "./grant.js";
 import { composeEffect } from "./concoct.js";
 import { pickExecutorId } from "../harvest/logic.js";
+import { summaryCard } from "../ui/summary-card.js";
 
 export const MODULE_ID = "runes-and-remnants";
 const REQUEST = "requestCraft";
@@ -138,7 +139,8 @@ async function craftItem({ actorId, recipe: recipeName, exclude = [] }) {
     };
   }
 
-  await report({ actor, title: recipe.name, plan, roll, result, spent: selection.parts });
+  await report({ actor, title: recipe.name, plan, roll, result,
+                 materials: selection.parts.map(p => p.name) });
   // The reward panel is not shown here — the caller shows it, after it has
   // refreshed whatever window asked for this, so the panel is not opened
   // only to be covered a moment later by that window's own re-render. See
@@ -248,7 +250,8 @@ async function craftConcoction({ actorId, bench = [] }) {
     actor,
     title: brewed?.name ?? concoction.kindLabel ?? "Concoction",
     plan: { dc: concoction.dc, hours: 1, tool: concoction.tools?.[0] ?? "Alchemist's supplies" },
-    roll, result, spent: [],
+    heading: "Brewing Summary", roll, result,
+    materials: bench, usedLabel: "used",
     footer: `Ingredients used: ${bench.join(", ")}. Deduct them by hand — alchemy stock is not tracked yet.`
   });
   // See the note in craftItem — the reward panel is shown by the caller,
@@ -320,23 +323,29 @@ async function spend(actor, parts) {
   if (deletes.length) await actor.deleteEmbeddedDocuments("Item", deletes);
 }
 
-async function report({ actor, title, plan, roll, result, spent = [], footer = "" }) {
-  const spentLine = spent.length
-    ? spent.map(p => p.name).join(", ")
-    : "nothing";
+async function report({ actor, title, heading = "Crafting Summary", plan, roll, result,
+                        materials = [], usedLabel = "spent", footer = "" }) {
+  const rows = materials.map(name => ({
+    name,
+    detail: "",
+    status: result.consumesReagents ? usedLabel : "kept",
+    ok: !result.consumesReagents || result.success
+  }));
 
-  const content = `
-    <div class="rnr-craft-card">
-      <h3>${title}</h3>
-      <p><b>${result.label}</b> — ${roll.total} vs DC ${plan.dc}
-         (${result.margin >= 0 ? "+" : ""}${result.margin})</p>
-      <p>${result.note}</p>
-      <p class="rnr-craft-cost">
-        Materials spent: ${result.consumesReagents ? spentLine : "none — the materials survive"}<br>
-        Time: ${plan.hours} hrs at the ${plan.tool ?? "bench"}
-      </p>
-      ${footer ? `<p class="rnr-craft-note">${footer}</p>` : ""}
-    </div>`;
+  const content = summaryCard({
+    heading,
+    facts: [
+      ["Item", title],
+      ["Crafter", actor.name],
+      ["Time", `${plan.hours} hrs at the ${plan.tool ?? "bench"}`]
+    ],
+    check: `${roll.total} vs DC ${plan.dc} (${result.margin >= 0 ? "+" : ""}${result.margin})`,
+    tableTitle: "Materials",
+    tableHead: ["", "Result"],
+    rows,
+    outcome: { label: result.label, good: Boolean(result.success), note: result.note },
+    notes: footer ? [footer] : []
+  });
 
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
