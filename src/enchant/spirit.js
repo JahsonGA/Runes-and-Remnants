@@ -11,6 +11,7 @@ import {
   REMNANT_SPIRIT_VALUE
 } from "../data/spirit.js";
 import { remnantTier, itemKind } from "./logic.js";
+import { createRegistry } from "../registry.js";
 
 export const MODULE_ID = "runes-and-remnants";
 
@@ -18,7 +19,10 @@ export const MODULE_ID = "runes-and-remnants";
    The ability list, and overriding it
 --------------------------------------------- */
 
-let EXTRA_ABILITIES = [];
+export const SPIRIT_ABILITY_REGISTRY = createRegistry({
+  kind: "spiritAbilities",
+  isValid: a => !!a.tier
+});
 
 /**
  * Replace or extend the shipped ladder with a table's own.
@@ -26,23 +30,26 @@ let EXTRA_ABILITIES = [];
  * The costs this module ships are its own scale, not a book's. A table that
  * owns Ancestral Weapons puts the real ones in here — same seam third-party
  * recipes use, and for the same licensing reason.
+ *
+ * @param {object[]} abilities
+ * @param {object}   [opts]
+ * @param {boolean}  [opts.replace] Drop every previously registered ability first
+ * @param {string}   [opts.source]  Shown in the UI
+ * @param {string}   [opts.owner]   Who to file them under; defaults to source
+ * @returns {number} how many were accepted
  */
-export function registerSpiritAbilities(abilities = [], { replace = false } = {}) {
-  const clean = (abilities ?? []).filter(a => a?.name && a?.tier);
-  EXTRA_ABILITIES = replace ? clean : EXTRA_ABILITIES.concat(clean);
-  return EXTRA_ABILITIES.length;
+export function registerSpiritAbilities(abilities = [], { replace = false, source = "world", owner } = {}) {
+  return SPIRIT_ABILITY_REGISTRY.register(abilities, { replace, source, owner: owner ?? source });
 }
 
-export function clearSpiritAbilities() {
-  EXTRA_ABILITIES = [];
+/** Drop one owner's abilities, or all of them. */
+export function clearSpiritAbilities(owner) {
+  SPIRIT_ABILITY_REGISTRY.clear(owner);
 }
 
 /** Shipped abilities plus any registered, with registered winning by name. */
 export function allAbilities() {
-  const overridden = new Set(EXTRA_ABILITIES.map(a => a.name.toLowerCase()));
-  return SPIRIT_ABILITIES
-    .filter(a => !overridden.has(a.name.toLowerCase()))
-    .concat(EXTRA_ABILITIES);
+  return SPIRIT_ABILITY_REGISTRY.merge(SPIRIT_ABILITIES);
 }
 
 export function getAbility(name) {
