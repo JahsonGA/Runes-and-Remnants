@@ -26,6 +26,13 @@ Hooks.once("runesAndRemnants.ready", (api) => {
   if (!api.version.startsWith("1.")) return;            // major = breaking
   api.register.recipes([...], { source: "My Expansion" });
   api.register.spiritAbilities([...], { source: "My Expansion" });
+
+  // API 1.1+: creature harvest tables
+  api.register.harvestTables([
+    { type: "shadowborn", skill: "Arcana", pack: "my-expansion.harvest-items",
+      tiers: [{ dc: 10, items: ["Umbral Ichor"] }, { dc: 20, items: ["Shade Heart"] }] },
+    { type: "beast", tiers: [{ dc: 5, items: ["Whisker"] }] }   // extends beast
+  ], { source: "My Expansion" });
 });
 // later, to take it back out:
 api.unregister.recipes("My Expansion");
