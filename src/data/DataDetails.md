@@ -14,6 +14,8 @@ dependency — safe to import from tests.
 | [`reagents.js`](reagents.js) | Component properties, potency scale, and which parts each potion demands |
 | [`alchemy-effects.js`](alchemy-effects.js) | The same alchemy rules as numbers a transform can act on |
 | [`enchanting.js`](enchanting.js) | Remnant tiers, the enchantment list, flaw bands and flaws |
+| [`spirit.js`](spirit.js) | Ancestral-weapon spirit-point ladder (20 to awaken, 5 to finish) and the module's own ability table. A placeholder scale, not a book's text; replace via `registerSpiritAbilities()` |
+| [`icons.js`](icons.js) | `POTION_ICON` map, `potionIconFor(name)`, `concoctionIconFor(kind)`. Default art for potions the module builds itself; every path is one already shipped on an alchemy-items entry |
 
 ---
 

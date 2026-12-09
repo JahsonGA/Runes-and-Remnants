@@ -11,6 +11,7 @@
 import { enchantPlan, resolveEnchant, itemKind, normaliseRarity } from "./logic.js";
 import { partFromItem } from "../craft/logic.js";
 import { pickExecutorId } from "../harvest/logic.js";
+import { summaryCard } from "../ui/summary-card.js";
 
 export const MODULE_ID = "runes-and-remnants";
 const REQUEST = "requestEnchant";
@@ -232,29 +233,30 @@ async function applyEnchantment(item, plan, result) {
 }
 
 async function report({ actor, item, plan, roll, result }) {
-  const flaws = result.flaws.length
-    ? `<ul class="rnr-flaws">${result.flaws.map(f => `<li>${f}</li>`).join("")}</ul>`
-    : "";
-
-  const outcome = result.destroyed
-    ? `<p class="rnr-danger">${item.name} is destroyed. The remnant and component are gone with it.</p>`
-    : `<p><b>${plan.enchantment} ${item.name}</b> — ${plan.effect}</p>`;
+  const gone = result.destroyed;
+  const content = summaryCard({
+    heading: "Enchanting Summary",
+    facts: [
+      ["Item", gone ? item.name : `${plan.enchantment} ${item.name}`],
+      ["Enchanter", actor.name],
+      ["Binding", `${plan.enchantment} — ${plan.rarity}${plan.upgraded ? " (raised by a stronger remnant)" : ""}`],
+      ["Skill", `${plan.ability ?? "?"} (${plan.skill}), ${plan.hours} hrs`]
+    ],
+    check: `${roll.total} vs DC ${plan.dc} (${result.margin >= 0 ? "+" : ""}${result.margin})`,
+    tableTitle: "Consumed",
+    tableHead: ["", "Result"],
+    rows: [
+      { name: plan.remnant, detail: "", status: "spent", ok: !gone },
+      { name: plan.component, detail: "", status: "spent", ok: !gone },
+      ...(gone ? [{ name: item.name, detail: "", status: "destroyed", ok: false }] : [])
+    ],
+    outcome: { label: result.label, good: !gone, note: gone ? "" : plan.effect },
+    notes: result.flaws.map(f => `Flaw: ${f}`)
+  });
 
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `
-      <div class="rnr-craft-card">
-        <h3>${result.label}</h3>
-        <p>${roll.total} vs DC ${plan.dc}
-           (${result.margin >= 0 ? "+" : ""}${result.margin}) —
-           ${plan.ability ?? "?"} (${plan.skill})</p>
-        ${outcome}
-        ${flaws}
-        <p class="rnr-craft-cost">
-          ${plan.rarity}${plan.upgraded ? " — raised by a stronger remnant" : ""} ·
-          ${plan.hours} hrs · consumed ${plan.remnant} and ${plan.component}
-        </p>
-      </div>`,
+    content,
     rolls: [roll],
     flags: { [MODULE_ID]: { enchant: true, destroyed: result.destroyed } }
   });

@@ -11,6 +11,28 @@
 // =========================================================
 
 import { ClassicLevel } from "classic-level";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+/**
+ * Open a throwaway copy of the pack.
+ *
+ * LevelDB writes a new log and manifest every time it opens a directory, so
+ * reading a pack in place made every test run dirty the working tree. The copy
+ * is read and discarded; the repo's own files are never touched.
+ */
+async function withCopy(dir, fn) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rnr-read-"));
+  fs.cpSync(dir, tmp, { recursive: true });
+  const db = new ClassicLevel(tmp, { valueEncoding: "json" });
+  try {
+    return await fn(db);
+  } finally {
+    await db.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
 
 const TOP_LEVEL_SEGMENTS = 3;   // "", "items", "<id>"
 
@@ -22,20 +44,15 @@ const TOP_LEVEL_SEGMENTS = 3;   // "", "items", "<id>"
  */
 export async function readPack(dir, type = "items") {
   const prefix = `!${type}!`;
-  const db = new ClassicLevel(dir, { valueEncoding: "json" });
-  const docs = [];
-  try {
+  return withCopy(dir, async db => {
+    const docs = [];
     for await (const [key, value] of db.iterator()) {
       if (!key.startsWith(prefix)) continue;
       if (key.split("!").length > TOP_LEVEL_SEGMENTS) continue;
       docs.push(value);
     }
-  } finally {
-    // Always release the lock, or a failed read leaves the pack unopenable
-    // for every test that follows.
-    await db.close();
-  }
-  return docs;
+    return docs;
+  });
 }
 
 /**
@@ -45,14 +62,12 @@ export async function readPack(dir, type = "items") {
  * than inside the entry, which is why readPack's top-level filter skips them.
  */
 export async function readJournalPages(dir) {
-  const db = new ClassicLevel(dir, { valueEncoding: "json" });
-  const pages = [];
-  try {
+  const pages = await withCopy(dir, async db => {
+    const out = [];
     for await (const [key, value] of db.iterator()) {
-      if (key.startsWith("!journal.pages!")) pages.push(value);
+      if (key.startsWith("!journal.pages!")) out.push(value);
     }
-  } finally {
-    await db.close();
-  }
+    return out;
+  });
   return pages.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
 }
