@@ -3,8 +3,8 @@
 
 ![FoundryVTT](https://img.shields.io/badge/FoundryVTT-Compatible-success?style=flat-square)
 ![License: MPL-2.0](https://img.shields.io/badge/License-MPL--2.0-green.svg?style=flat-square)
-![Auto Release](https://img.shields.io/github/actions/workflow/status/JahsonGA/Runes-and-Remnants/release-on-version-bump.yml?label=Auto%20Release&style=flat-square)
-![Static Badge](https://img.shields.io/badge/Development_Stage-Beta_(v1.0.8a39)--Active-orange?style=flat-square)
+![Tests](https://img.shields.io/github/actions/workflow/status/JahsonGA/Runes-and-Remnants/tests.yml?label=Tests&style=flat-square)
+![Static Badge](https://img.shields.io/badge/Development_Stage-Beta_(v2.0.1v3)--Active-orange?style=flat-square)
 
 ---
 
@@ -13,6 +13,8 @@
 Game Masters and players can harvest slain creatures using a **streamlined, grimdark Harvest Menu** that automates rolls, helper bonuses, and loot generation.
 
 Inspired by *Heliana’s Guide to Monster Hunting* and *Ancestral Weapons*, this module forms the foundation of a complete **Rynok-style monster hunting and forging system**, designed for flexibility and future expansions.
+
+The loop is **Kill → Harvest → Craft → Enchant → Evolve**. A single **Runes Hub** window holds the Harvest, Crafting and Enchanting tabs. Crafting covers manufactured gear and alchemy (potions and brews), enchanting binds a remnant to an item, and every craft, brew and binding posts a summary card to chat in the same layout as the Harvest Summary. A reward panel shows what each action yielded. Ancestral-weapon spirit points are in progress.
 
 ---
 
@@ -101,6 +103,7 @@ folder; `*Breakdown.md` files are deep dives into intricate logic.
 | ↳ *deep dive* | [`src/harvest/MenuBreakdown.md`](src/harvest/MenuBreakdown.md) | `_startHarvest()` step by step, render behaviour |
 | **Crafting** | [`src/craft/CraftDetails.md`](src/craft/CraftDetails.md) | Manufacturing, Alchemy, reagents, graded failure |
 | **Enchanting** | [`src/enchant/EnchantDetails.md`](src/enchant/EnchantDetails.md) | Binding remnants, flaws, ancestral weapons |
+| **Scripts** | [`scripts/ScriptsDetails.md`](scripts/ScriptsDetails.md) | Pack and journal generators, `packs:compact` |
 | **Hub** | [`src/hub/HubDetails.md`](src/hub/HubDetails.md) | The tab shell and who is at the bench |
 | **Shared UI** | [`src/ui/UiDetails.md`](src/ui/UiDetails.md) | The confirmation dialog, version-shimmed |
 | **Game data** | [`src/data/DataDetails.md`](src/data/DataDetails.md) | `HARVEST_TABLE` contract and how to extend it |
@@ -112,15 +115,15 @@ folder; `*Breakdown.md` files are deep dives into intricate logic.
 | **Tests** | [`tests/TestDetails.md`](tests/TestDetails.md) | What each suite protects and what isn't covered |
 | ↳ *browser* | [`tests/ui/UiDetails.md`](tests/ui/UiDetails.md) | Playwright: layout, reachability, contrast |
 | **CI/CD** | [`.github/workflows/WorkflowsDetails.md`](.github/workflows/WorkflowsDetails.md) | Branch model and version-triggered releases |
-| **Planning** | [`docs/DocsDetails.md`](docs/DocsDetails.md) → [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phased plan and design rationale |
+| **Planning** | [`docs/DocsDetails.md`](docs/DocsDetails.md) → [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phased plan, design rationale and the investment-committee decision briefs |
 
 ### Root files
 
 | File | Purpose |
 |---|---|
 | `index.js` | Foundry entry point — registers settings, the `eq` helper, every panel and partial, the socket listener (harvest, craft, enchant), the Token HUD cleaver button and the scene control |
-| `module.json` | Manifest — id `runes-and-remnants`, dnd5e, Foundry v11–v12, declares the `harvest-items` pack. **Bumping `version` here triggers a release** |
-| `package.json` | Dev tooling only (`vitest`, `glob`); `npm test` and `npm run check:assets` |
+| `module.json` | Manifest — id `runes-and-remnants`, dnd5e, Foundry v11 minimum (v14 verified), declares the `harvest-items`, `alchemy-items` and `recipes` packs. **Bumping `version` here triggers a release** |
+| `package.json` | Dev tooling only (`vitest`, `glob`); `npm test`, `npm run test:ui`, `npm run test:all`, `npm run check:assets`, `npm run packs:compact` |
 
 ### Where to start
 
@@ -128,4 +131,5 @@ folder; `*Breakdown.md` files are deep dives into intricate logic.
   the flat-DC design is deliberate and easy to break by "fixing".
 - **Adding materials?** [`src/data/DataDetails.md`](src/data/DataDetails.md) and
   [`packs/PacksDetails.md`](packs/PacksDetails.md) — item *names* are the join key.
+- **Editing a compendium?** Run `npm run packs:compact` before committing — see [`packs/PacksDetails.md`](packs/PacksDetails.md).
 - **Touching the harvest flow?** [`MenuBreakdown.md`](src/harvest/MenuBreakdown.md).

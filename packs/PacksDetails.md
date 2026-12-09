@@ -8,7 +8,7 @@ Foundry compendium packs shipped with the module.
 |---|---|---|---|
 | `harvest-items/` | 70 | `Item` (dnd5e) | `runes-and-remnants.harvest-items` |
 | `alchemy-items/` | 10 | `Item` (dnd5e) | `runes-and-remnants.alchemy-items` |
-| `recipes/` | 1 entry, 9 pages | `JournalEntry` | `runes-and-remnants.recipes` |
+| `recipes/` | 1 entry, 10 pages | `JournalEntry` | `runes-and-remnants.recipes` |
 
 Registered in [`module.json`](../module.json) under `packs`, and bundled into
 every release zip.
@@ -92,7 +92,18 @@ The pack is edited **in Foundry**, then synced back to the repo:
 3. Copy the pack **directory** into `packs/` — not a `.db` file; there isn't one
 4. **Run `npm test`** — `harvest-pack.test.js` catches missing `_id`s, duplicate
    names, world-item links and broken table references before they ship
-5. Commit, then bump `module.json` to trigger a release
+5. Run **`npm run packs:compact`**, then commit. Opening a pack (Foundry, or a
+   test) rotates its `.log`, `MANIFEST-*` and `CURRENT`, which shows up in
+   `git status` as changes nobody made. Those files cannot be gitignored — the
+   pack will not open without them — so compaction folds the data into `.ldb`
+   and leaves an empty log, making the pack safe to commit once.
+6. Bump `module.json` to trigger a release
+
+Only `LOCK`, `LOG` and `LOG.old` are ignored. `tests/pack-committed.test.js`
+reads the packs from `git archive HEAD`, so a pack whose data sat only in an
+uncommitted file fails CI instead of shipping empty. Tests that open packs work
+on a temp copy (`tests/read-pack.mjs`), so running them no longer dirties the
+tree.
 
 `npm run check:assets` separately verifies that every pack declared in
 `module.json` exists on disk and is a LevelDB directory. That guard was added
