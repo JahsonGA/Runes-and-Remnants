@@ -1,0 +1,52 @@
+name: Feature request
+description: Suggest something new, or a change to how something works.
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. Describe what you're trying to do at the table; that helps more than a finished design.
+
+        **Please don't paste text from commercial books.** Their content can't ship in this module, but tables can load it from their own compendiums.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the module?
+      options:
+        - Harvest
+        - Crafting (manufacturing)
+        - Alchemy
+        - Enchanting
+        - Ancestral weapons / spirit points
+        - The hub window or reward panel
+        - Support for another module or system
+        - Something new
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The situation at your table that the module doesn't handle well today.
+      placeholder: "My players hunt a lot of oozes, but there's no way to keep a harvested part fresh between sessions."
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: How you picture it working. Rough is fine.
+    validations:
+      required: false
+
+  - type: textarea
+    id: workaround
+    attributes:
+      label: What do you do now instead?
+      description: Any house rule or workaround you're using in the meantime.
+    validations:
+      required: false

@@ -82,11 +82,30 @@ The loop is **Kill → Harvest → Craft → Enchant → Evolve**. A single **Ru
 ### Roll Integration
 - Uses Foundry’s built-in 5e skill system (no custom roll formulas required).
 - Rolls automatically post results via `ChatMessage.create()`.
-- Optional API hooks:
+- Public API, for macros, homebrew and expansion modules:
   ```js
-  game.modules.get("runes-and-remnants").api.rollAssessment(actor, type);
-  game.modules.get("runes-and-remnants").api.rollCarving(actor, type, { disadvantage: true });
+  const api = game.modules.get("runes-and-remnants").api;
+  api.openHub({ tab: "craft" });
+  api.register.recipes([...], { source: "My Homebrew" });
   ```
+  Full reference: [`src/SrcDetails.md` → Extending the module](src/SrcDetails.md).
+
+---
+
+## Reporting Bugs and Ideas
+
+Found something broken, or have an idea? [Open an issue](https://github.com/JahsonGA/Runes-and-Remnants/issues/new/choose)
+and pick **Bug report** or **Feature request**. The module's manifest lists the
+same page as its bug-report link, so Foundry and the package listing point here too.
+
+A good bug report has:
+
+- the module, Foundry and dnd5e versions (all shown in Foundry's setup screen);
+- the steps that make it happen;
+- any red lines from the browser console (F12 → Console).
+
+Please don't paste text from commercial books into an issue. Describe the
+problem in your own words; naming the item or creature is fine.
 
 ---
 
@@ -115,6 +134,7 @@ folder; `*Breakdown.md` files are deep dives into intricate logic.
 | **Tests** | [`tests/TestDetails.md`](tests/TestDetails.md) | What each suite protects and what isn't covered |
 | ↳ *browser* | [`tests/ui/UiDetails.md`](tests/ui/UiDetails.md) | Playwright: layout, reachability, contrast |
 | **CI/CD** | [`.github/workflows/WorkflowsDetails.md`](.github/workflows/WorkflowsDetails.md) | Branch model and version-triggered releases |
+| ↳ *issues* | [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) | Bug report and feature request forms; blank issues are off |
 | **Planning** | [`docs/DocsDetails.md`](docs/DocsDetails.md) → [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phased plan, design rationale and the investment-committee decision briefs |
 
 ### Root files

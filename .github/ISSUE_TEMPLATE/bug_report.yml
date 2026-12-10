@@ -1,0 +1,116 @@
+name: Bug report
+description: Something in Runes & Remnants is broken or behaves wrongly.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. The more of this form you fill in, the faster it gets fixed.
+
+        **Please don't paste text from commercial books** (stat blocks, item descriptions, tables). Describe the problem in your own words; a name is fine.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the module?
+      options:
+        - Harvest
+        - Crafting (manufacturing)
+        - Alchemy
+        - Enchanting
+        - Ancestral weapons / spirit points
+        - The hub window or reward panel
+        - Installing or updating
+        - Settings or permissions
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected to see instead.
+      placeholder: |
+        I harvested a CR 5 owlbear and picked Heart and Pelt. Only Heart was granted, but the roll beat both DCs.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen again?
+      description: Step by step, starting from a fresh load of the world if you can.
+      placeholder: |
+        1. Open the hub from the token HUD on a dead owlbear
+        2. Pick Heart, then Pelt
+        3. Click Start Harvest
+    validations:
+      required: true
+
+  - type: input
+    id: module-version
+    attributes:
+      label: Runes & Remnants version
+      description: Shown in Foundry under Manage Modules.
+      placeholder: "2.0.1v3"
+    validations:
+      required: true
+
+  - type: input
+    id: foundry-version
+    attributes:
+      label: Foundry VTT version
+      placeholder: "13.351"
+    validations:
+      required: true
+
+  - type: input
+    id: system-version
+    attributes:
+      label: dnd5e system version
+      placeholder: "3.3.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who ran into it?
+      options:
+        - The GM
+        - A player
+        - Both
+        - Not sure
+    validations:
+      required: false
+
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors
+      description: |
+        Press F12 in Foundry, open the Console tab, reproduce the bug, and paste any red lines here. Lines mentioning `runes-and-remnants` matter most.
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: modules
+    attributes:
+      label: Other active modules
+      description: Especially Item Piles, or anything that changes items, compendiums or the token HUD.
+      placeholder: "Item Piles 3.2.10, Dice So Nice 5.1.3"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the open issues and this isn't already reported.
+          required: true
+        - label: I tried it with only Runes & Remnants (and its requirements) enabled, for example with the Find the Culprit module.
+          required: false
