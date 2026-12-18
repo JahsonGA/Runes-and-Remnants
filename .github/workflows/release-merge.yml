@@ -20,57 +20,57 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Read Version
+      # Production only ever carries a plain X.Y.Z. Beta versions look like
+      # X.Y.ZvW (2.0.2v3 = third beta of 2.0.2); the stable release drops the
+      # vW, so 2.0.2v3 on beta ships as 2.0.2 here. The PR check in
+      # block-non-beta-merge.yml refuses the merge if that X.Y.Z has already
+      # been released, so reaching an existing tag here means someone pushed
+      # to main directly — fail loudly rather than publish nothing quietly.
+      - name: Read version
         id: read
         run: |
-          VERSION=$(jq -r '.version' module.json)
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "Preparing stable release for v$VERSION"
+          RAW=$(jq -r '.version' module.json)
+          STABLE=$(echo "$RAW" | sed -nE 's/^([0-9]+\.[0-9]+\.[0-9]+)(v[0-9]+)?$/\1/p')
+          if [ -z "$STABLE" ]; then
+            echo "::error::module.json version '$RAW' is neither X.Y.Z nor X.Y.ZvW."
+            exit 1
+          fi
+          git fetch --tags
+          if git rev-parse "v$STABLE" >/dev/null 2>&1; then
+            echo "::error::v$STABLE is already released. Bump the version on beta (e.g. to the next X.Y.Zv1) and merge again."
+            exit 1
+          fi
+          echo "version=$STABLE" >> $GITHUB_OUTPUT
+          echo "Beta version $RAW -> stable release v$STABLE"
 
       - name: Configure Git
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions@github.com"
-          git fetch --tags
 
-      # Without this, module.json on main keeps whatever download URL beta
-      # last set — a beta zip, with a beta tag, often with a trailing build
-      # number release-merge.yml never strips. Foundry's updater reads this
-      # field straight from the manifest, so a stale value here means a 404
-      # the moment anyone updates, not a cosmetic mismatch.
-      - name: Update download URL
-        id: update
+      # Without this, module.json on main keeps the beta version and the beta
+      # download URL. Foundry's updater reads both straight from this
+      # manifest, so a stale value means a beta label in the module list and
+      # a 404 or beta zip the moment anyone updates.
+      - name: Set stable version and download URL
         run: |
           VERSION="${{ steps.read.outputs.version }}"
           NEW_URL="https://github.com/${{ github.repository }}/releases/download/v${VERSION}/Runes-and-Remnants-v${VERSION}.zip"
-          jq --arg url "$NEW_URL" '.download = $url' module.json > tmp.json && mv tmp.json module.json
-          echo "Updated download URL: $NEW_URL"
+          jq --arg v "$VERSION" --arg url "$NEW_URL" '.version = $v | .download = $url' module.json > tmp.json && mv tmp.json module.json
+          echo "version: $VERSION"
+          echo "download: $NEW_URL"
 
       - name: Commit updated module.json
         run: |
           git add module.json
-          git commit -m "chore: update stable download URL for v${{ steps.read.outputs.version }}" || echo "No changes to commit"
+          git commit -m "chore: stable release v${{ steps.read.outputs.version }}" || echo "No changes to commit"
           git push origin HEAD:main
 
-      - name: Tag & Push
-        id: tag
+      - name: Tag & push
         run: |
           TAG="v${{ steps.read.outputs.version }}"
-          git fetch --tags
-          if git rev-parse "$TAG" >/dev/null 2>&1; then
-            echo "Tag $TAG exists, skipping."
-            echo "should_release=false" >> $GITHUB_OUTPUT
-          else
-            echo "Creating new stable tag: $TAG"
-            git tag -a "$TAG" -m "Release $TAG"
-            git push origin "$TAG"
-            echo "should_release=true" >> $GITHUB_OUTPUT
-            echo "tag=$TAG" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Stop if no new tag
-        if: steps.tag.outputs.should_release == 'false'
-        run: exit 0
+          git tag -a "$TAG" -m "Release $TAG"
+          git push origin "$TAG"
 
       - name: Build ZIP
         id: build
@@ -94,7 +94,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          tag_name: ${{ steps.tag.outputs.tag }}
+          tag_name: v${{ steps.read.outputs.version }}
           name: "Runes & Remnants v${{ steps.read.outputs.version }}"
           generate_release_notes: true
           files: |

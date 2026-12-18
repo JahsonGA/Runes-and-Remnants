@@ -24,6 +24,12 @@ jobs:
         id: read
         run: |
           VERSION=$(jq -r '.version' module.json)
+          # X.Y.ZvW (or plain X.Y.Z). main strips the vW when it releases, so
+          # anything else here would fail the PR into main later.
+          if ! echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(v[0-9]+)?$'; then
+            echo "::error::module.json version '$VERSION' must be X.Y.Z or X.Y.ZvW."
+            exit 1
+          fi
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Configure Git user

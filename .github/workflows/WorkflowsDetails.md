@@ -9,7 +9,7 @@ GitHub Actions for CI and release automation.
 | [`tests.yml`](tests.yml) | push, PR | `npm test` (Vitest) |
 | [`assets-check.yml`](assets-check.yml) | push, PR | `npm run check:assets` |
 | [`lint.yml`](lint.yml) | push, PR | ESLint, skipped if not installed |
-| [`block-non-beta-merge.yml`](block-non-beta-merge.yml) | PR → `main` | Rejects PRs whose head branch isn't `beta` |
+| [`block-non-beta-merge.yml`](block-non-beta-merge.yml) | PR → `main` | Rejects PRs whose head branch isn't `beta`, and PRs that would release an X.Y.Z that already exists |
 | [`release-beta.yml`](release-beta.yml) | push to `beta` touching `module.json` | Beta tag + prerelease zip |
 | [`release-merge.yml`](release-merge.yml) | push to `main` touching `module.json` | Stable tag + release zip |
 
@@ -22,12 +22,29 @@ All use `ubuntu-latest`, Node 20, and `npm ci || npm i`.
 ```
 feature ──► beta ──► main
              │         │
-             │         └─► release-merge.yml  → v{version}
-             └─► release-beta.yml             → v{version}-beta
+             │         └─► release-merge.yml  → vX.Y.Z      (vW dropped)
+             └─► release-beta.yml             → vX.Y.ZvW-beta
 ```
 
 `block-non-beta-merge.yml` enforces that `main` only ever receives PRs from
 `beta`, so every stable release has been through a beta first.
+
+## Version format
+
+| Where | Format | Example |
+|---|---|---|
+| `beta` | `X.Y.ZvW`, W = beta build | `2.0.2v3` → tag `v2.0.2v3-beta` |
+| `main` (production) | `X.Y.Z` only | `2.0.2` → tag `v2.0.2` |
+
+You only ever edit the version on `beta`. When `beta` merges into `main`,
+`release-merge.yml` drops the `vW`, writes the plain `X.Y.Z` into `main`'s
+`module.json` with the stable download URL, and releases `vX.Y.Z`. The PR
+check fails first if that `X.Y.Z` has already shipped, so start each new
+release cycle on beta at the next `X.Y.Zv1`.
+
+When you merge `main` back into `beta` to clear a conflict, keep **beta's**
+`version` and `download` lines: `main` holds the stable values, and taking
+them would start a beta release labelled with the stable number.
 
 ## Release automation
 
@@ -50,7 +67,14 @@ commits don't retrigger them.
 
 ### `release-merge.yml`
 
-Same shape, minus the download-URL rewrite, tagged `v{version}` with no suffix.
+1. Read `.version`, drop any `vW` suffix; fail if it isn't `X.Y.Z`/`X.Y.ZvW`
+   or if `vX.Y.Z` already exists
+2. Rewrite `.version` to `X.Y.Z` and `.download` to the stable asset URL,
+   commit back to `main`
+3. Tag `vX.Y.Z`, zip with the same allowlist as beta, publish the release
+
+Every step after the check runs only when it passes, so a failed check never
+publishes anything.
 
 ### What ships
 
