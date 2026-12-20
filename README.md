@@ -3,7 +3,7 @@
 
 ![FoundryVTT](https://img.shields.io/badge/FoundryVTT-Compatible-success?style=flat-square)
 ![License: MPL-2.0](https://img.shields.io/badge/License-MPL--2.0-green.svg?style=flat-square)
-![Tests](https://img.shields.io/github/actions/workflow/status/JahsonGA/Runes-and-Remnants/tests.yml?label=Tests&style=flat-square)
+![CI](https://img.shields.io/github/actions/workflow/status/JahsonGA/Runes-and-Remnants/ci.yml?label=CI&style=flat-square)
 ![Static Badge](https://img.shields.io/badge/Development_Stage-Beta_(v2.0.1v3)--Active-orange?style=flat-square)
 
 ---
@@ -133,7 +133,7 @@ folder; `*Breakdown.md` files are deep dives into intricate logic.
 | **Styles** | [`styles/StylesDetails.md`](styles/StylesDetails.md) | Theme tokens, class conventions, animations |
 | **Tests** | [`tests/TestDetails.md`](tests/TestDetails.md) | What each suite protects and what isn't covered |
 | ↳ *browser* | [`tests/ui/UiDetails.md`](tests/ui/UiDetails.md) | Playwright: layout, reachability, contrast |
-| **CI/CD** | [`.github/workflows/WorkflowsDetails.md`](.github/workflows/WorkflowsDetails.md) | Branch model and version-triggered releases |
+| **CI/CD** | [`.github/workflows/WorkflowsDetails.md`](.github/workflows/WorkflowsDetails.md) | Branch model, version format and the shared workflows it calls |
 | ↳ *issues* | [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) | Bug report and feature request forms; blank issues are off |
 | **Planning** | [`docs/DocsDetails.md`](docs/DocsDetails.md) → [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phased plan, design rationale and the investment-committee decision briefs |
 
