@@ -1,0 +1,17 @@
+# Publishes the stable release vX.Y.Z (beta's vW dropped) when a merge from
+# beta lands on main. Shared workflow: JahsonGA/development-tool-templates.
+name: Stable Release
+
+on:
+  push:
+    branches: [main]
+    paths: [module.json]
+
+jobs:
+  release:
+    uses: JahsonGA/development-tool-templates/.github/workflows/foundry-release.yml@v1
+    permissions:
+      contents: write
+    with:
+      channel: stable
+      zip-paths: module.json index.js LICENSE src styles templates packs

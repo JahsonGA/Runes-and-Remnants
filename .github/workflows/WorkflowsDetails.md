@@ -1,19 +1,18 @@
 # Workflows Details
 
-GitHub Actions for CI and release automation.
+GitHub Actions for CI and release automation. Every file here is a short
+**caller**: the steps themselves live in the shared repo
+[JahsonGA/development-tool-templates](https://github.com/JahsonGA/development-tool-templates),
+pinned to its `v1` tag, so a fix there reaches this repo without copying files.
 
 ## Files
 
-| File | Trigger | Purpose |
-|---|---|---|
-| [`tests.yml`](tests.yml) | push, PR | `npm test` (Vitest) |
-| [`assets-check.yml`](assets-check.yml) | push, PR | `npm run check:assets` |
-| [`lint.yml`](lint.yml) | push, PR | ESLint, skipped if not installed |
-| [`block-non-beta-merge.yml`](block-non-beta-merge.yml) | PR → `main` | Rejects PRs whose head branch isn't `beta`, and PRs that would release an X.Y.Z that already exists |
-| [`release-beta.yml`](release-beta.yml) | push to `beta` touching `module.json` | Beta tag + prerelease zip |
-| [`release-merge.yml`](release-merge.yml) | push to `main` touching `module.json` | Stable tag + release zip |
-
-All use `ubuntu-latest`, Node 20, and `npm ci || npm i`.
+| File | Trigger | Shared workflow | Does |
+|---|---|---|---|
+| [`ci.yml`](ci.yml) | push, PR | `foundry-ci.yml` | Vitest, ESLint and `npm run check:assets`, as three jobs |
+| [`guard-main-pr.yml`](guard-main-pr.yml) | PR → `main` | `guard-main-pr.yml` | Fails unless the PR comes from `beta` and its version hasn't shipped |
+| [`release-beta.yml`](release-beta.yml) | push to `beta` touching `module.json` | `foundry-release.yml` (`channel: beta`) | Pre-release `vX.Y.ZvW-beta` |
+| [`release-stable.yml`](release-stable.yml) | push to `main` touching `module.json` | `foundry-release.yml` (`channel: stable`) | Release `vX.Y.Z` |
 
 ---
 
@@ -22,86 +21,68 @@ All use `ubuntu-latest`, Node 20, and `npm ci || npm i`.
 ```
 feature ──► beta ──► main
              │         │
-             │         └─► release-merge.yml  → vX.Y.Z      (vW dropped)
-             └─► release-beta.yml             → vX.Y.ZvW-beta
+             │         └─► release-stable.yml → vX.Y.Z        (vW dropped)
+             └─► release-beta.yml             → vX.Y.ZvW-beta (pre-release)
 ```
 
-`block-non-beta-merge.yml` enforces that `main` only ever receives PRs from
-`beta`, so every stable release has been through a beta first.
+`guard-main-pr.yml` makes sure `main` only receives PRs from `beta`, so every
+stable release has been through a beta first.
 
 ## Version format
 
 | Where | Format | Example |
 |---|---|---|
-| `beta` | `X.Y.ZvW`, W = beta build | `2.0.2v3` → tag `v2.0.2v3-beta` |
-| `main` (production) | `X.Y.Z` only | `2.0.2` → tag `v2.0.2` |
+| `beta` | `X.Y.ZvW`, W = beta build | `2.0.2v3` → pre-release `v2.0.2v3-beta` |
+| production release | `X.Y.Z` only | `2.0.2` → release `v2.0.2` |
 
-You only ever edit the version on `beta`. When `beta` merges into `main`,
-`release-merge.yml` drops the `vW`, writes the plain `X.Y.Z` into `main`'s
-`module.json` with the stable download URL, and releases `vX.Y.Z`. The PR
-check fails first if that `X.Y.Z` has already shipped, so start each new
+You only ever edit `version` on `beta`. Bumping it is the one action that
+publishes a beta; merging `beta` into `main` publishes the stable `X.Y.Z`.
+The PR check fails first if that `X.Y.Z` has already shipped, so start each
 release cycle on beta at the next `X.Y.Zv1`.
 
-When you merge `main` back into `beta` to clear a conflict, keep **beta's**
-`version` and `download` lines: `main` holds the stable values, and taking
-them would start a beta release labelled with the stable number.
+## How a release is built
 
-## Release automation
+Neither release workflow commits anything back to the repo. Both:
 
-Both release workflows are **version-triggered**: they fire only when a push
-modifies `module.json`, and skip if the tag already exists. Bumping `version`
-in `module.json` is the single action that publishes a release.
+1. Read `version` from `module.json`. Beta uses it as-is; stable drops the
+   `vW`. A version that isn't `X.Y.Z`/`X.Y.ZvW` fails the run.
+2. Stop if the tag already exists: quietly for beta (a `module.json` edit
+   without a bump), as an error for stable.
+3. Stamp the `module.json` that goes into the release with that version,
+   `download` = this release's `module.zip`, and
+   `manifest` = `releases/latest/download/module.json`.
+4. Zip `module.json index.js LICENSE src styles templates packs`, minus
+   `*Details.md`, `*Breakdown.md`, art sources and LevelDB lock/log files.
+5. Publish the release with `module.json` and `module.zip` attached. Beta is
+   marked pre-release, which keeps it out of `releases/latest`.
 
-Both guard with `if: github.actor != 'github-actions[bot]'` so the bot's own
-commits don't retrigger them.
+Because Foundry reads the manifest from `releases/latest`, every install
+and update sees only stable `X.Y.Z` releases. The `module.json` in the repo
+keeps the beta version and the `releases/latest` links; it isn't what
+Foundry installs from.
 
-### `release-beta.yml`
-
-1. Read `.version` from `module.json` via `jq`
-2. **Rewrite `.download`** to the beta asset URL and commit it back — this is
-   what makes the manifest self-updating for beta testers
-3. Skip if `v{version}-beta` already exists, else create and push the tag
-4. Zip the module, excluding `.git`, `.github`, `node_modules`, `tests`,
-   `scripts`, art sources (`*.psd`, `*.ai`, `*.blend`), `.DS_Store`, `README*.md`
-5. Publish a prerelease with the zip and `module.json` attached
-
-### `release-merge.yml`
-
-1. Read `.version`, drop any `vW` suffix; fail if it isn't `X.Y.Z`/`X.Y.ZvW`
-   or if `vX.Y.Z` already exists
-2. Rewrite `.version` to `X.Y.Z` and `.download` to the stable asset URL,
-   commit back to `main`
-3. Tag `vX.Y.Z`, zip with the same allowlist as beta, publish the release
-
-Every step after the check runs only when it passes, so a failed check never
-publishes anything.
-
-### What ships
-
-The zip excludes tests and READMEs but **not** `docs/` or `packs/`. The
-compendium shipping is intentional — it is the module's content. The `docs/`
-folder ships as a side effect of the exclusion list; add it to both `-x` lists
-if that isn't wanted.
+**Older installs.** Releases up to `v2.0.1v3` used the manifest
+`raw.githubusercontent.com/.../main/module.json`. Foundry follows the
+`manifest` field of each update, so those installs move to the
+`releases/latest` link with their next update and stay there.
 
 ---
 
 ## Maintenance notes
 
-**Two `zip -x` lists must stay in sync.** They are duplicated across the two
-release workflows; a new exclusion added to one and not the other produces
-divergent beta and stable packages.
+**One zip list.** Beta and stable pass the same `zip-paths` and share the
+exclusion list in the shared workflow, so the two packages can't drift.
+Keep `zip-paths` identical in both callers.
 
-**The README build badge points at a workflow that doesn't exist.** It
-references `release-on-version-bump.yml`; the actual files are
-`release-beta.yml` and `release-merge.yml`, so the badge renders as unknown.
-Worth repointing.
+**Changing the steps.** Edit the shared repo, not these callers. A change
+that keeps every input working moves its `v1` tag; a breaking one ships as
+`v2`, and this repo moves by editing `@v1` here.
 
-**Lint is advisory.** `lint.yml` checks for `node_modules/.bin/eslint` and
-prints "No ESLint found, skipping" when absent. ESLint is not currently in
-`devDependencies`, so this job always passes without linting anything. It
-becomes a real gate the moment ESLint is added.
+**Lint is advisory.** The lint job prints "No ESLint found, skipping" when
+`node_modules/.bin/eslint` is absent. ESLint is not in `devDependencies`, so
+it passes without linting anything until ESLint is added.
 
 ## Related
 
-- [Tests](../../tests/TestDetails.md) — what `tests.yml` and `assets-check.yml` run
+- [Tests](../../tests/TestDetails.md) — what the CI jobs run
 - [Packs](../../packs/PacksDetails.md) — content bundled into each release
