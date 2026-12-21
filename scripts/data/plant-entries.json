@@ -1,0 +1,52 @@
+{
+  "_about": "Description text for the alchemy-ingredients pack, one entry per ingredient in src/data/alchemy.js. Rarity, terrain, role, DC, lock and effect are NOT here: build-plant-items.mjs takes those from ALCHEMY_INGREDIENTS so the pack can never disagree with the crafting rules. 'form' picks the item icon.",
+  "entries": {
+    "Wild Sageroot": { "form": "root", "text": "Pale pink roots three to five inches long, soft and fuzzy as a mouse’s pelt. No field surgeon walks to a hunt without a bundle of them, and most hunters can tell a sageroot camp by the smell of it boiling." },
+    "Mandrake Root": { "form": "root", "text": "A tan root whose skin is lined with serrated edges that open the hands of anyone who pulls it carelessly. Peeled to its soft core, it is what plague doctors chew before they walk into a sick house." },
+    "Hyancinth Nectar": { "form": "liquid", "text": "A thick blue and white nectar pressed from hyancinth blooms in damp ground. Bodyguards to the powerful keep a vial against the day someone tries their cup." },
+    "Fennel Silk": { "form": "leaf", "text": "A tall, long-stalked plant resembling fennel that can be stripped to its fibres, which hook onto cold rock like a spider’s web." },
+    "Bloodgrass": { "form": "leaf", "text": "A wide-bladed grass that grows in small bunches, with a red-tinted vein running the length of each blade. Hunters on long tracks grind it into a green and red paste so their potions double as food." },
+
+    "Milkweed Seeds": { "form": "seed", "text": "Small white translucent seeds found inside a split milkweed pod. Children eat them for their friendly look and spend the night sick for it." },
+    "Dried Ephedra": { "form": "powder", "text": "A small succulent sedum whose offshoots carry between 8 and 16 small leaves, dried and ground into a dark powder. Healers on the mountain roads swear it makes sageroot work harder." },
+    "Gengko Brush": { "form": "wood", "text": "A brittle brown brush that grows in the mouths of barrows and caves, and leaves fine brown threads swirling in any brew it touches. Surgeons use it when a wound is too deep to close at once." },
+
+    "Wyrmtongue Petals": { "form": "leaf", "text": "Jagged red petals from a flower that grows in almost every land, as if the world were testing its people. Assassins and the drow favour it above all others, and in many places owning it is a hanging offence." },
+    "Basilisk Breath": { "form": "seed", "text": "A smallish evergreen bush that resembles a dwarf holly, but grows pale grey berries instead of red. Nobles call it Grey Restraints, and selling it draws the wrong kind of attention." },
+
+    "Amanita Cap": { "form": "fungus", "text": "A small red and white mushroom that grows in clusters near water, and regrows its cap within weeks of being cut. Bounty hunters who are paid for live captures carry it." },
+    "Harrada Leaf": { "form": "leaf", "text": "A green, leafy plant whose leaves are tinged with deep purple, dried and smoked as a street drug by the criminal guilds that grow it." },
+    "Arctic Creeper": { "form": "wood", "text": "A low, grey-stemmed creeping plant that grows around rocks in high, cold climates. Its leaves taste sweet and minty; its root freezes the blood, which is how many travellers die." },
+    "Drakus Flower": { "form": "leaf", "text": "A bright red and pale green flower whose petals throw harmless sparks when rubbed, which is why fire-eaters buy it by the sack." },
+    "Cactus Juice": { "form": "liquid", "text": "A clear liquid tapped from the flesh of most cacti, at the cost of a few spines. Tavern keepers cut it into ale to hold off drunkenness." },
+    "Radiant Synthseed": { "form": "seed", "text": "A long, black, boat-shaped seed that glows yellow and smells of flowers in the dark. Cracked open, it holds smaller seeds of the same kind." },
+    "Quicksilver Lichen": { "form": "slime", "text": "A slimy, glittering silver lichen that grows on almost anything, as if the land’s rules don’t apply to it. Assassins grind it into a soluble, flavourless powder." },
+    "Spineflower Berries": { "form": "seed", "text": "White berries that hang among bone-like flowers. Eaten, they do nothing; in the blood, they are a scoundrel’s favourite." },
+    "Frozen Seedlings": { "form": "seed", "text": "Pea-sized pods that look frozen solid, plucked with ease from hardy flowers in deep cold." },
+
+    "Lavender Sprig": { "form": "leaf", "text": "Long-stemmed purple flowers that sway in great patches, sweet to smell and bitter to eat. Every alchemist who has lost a workshop keeps some on the bench." },
+    "Emetic Wax": { "form": "liquid", "text": "A thick white wax that seeps from trees in wet ground and sets almost as fast as it melts. Candle-makers prize it; poisoners prize it more." },
+    "Chromus Slime": { "form": "slime", "text": "A yellow-orange slime mould that grows in dark, humid places near constant water, and moves against the current as if it had a mind of its own." },
+
+    "Elemental Water": { "form": "liquid", "text": "Water that keeps the laws of the elemental planes instead of this one. Stones hang in it, and fire seems to move under its surface." },
+    "Scillia Beans": { "form": "seed", "text": "Light brown beans that hang from bushes in dry country, used to flavour stew. At full strength they make a cliff feel like a ladder." },
+    "Arrow Root": { "form": "root", "text": "An unusual, woody-stemmed plant dappled brown and white, with shallow roots that rise at straight angles into a teepee at its base. Boiled, it makes a frothy silver oil that hunters work into their blades the night before a kill." },
+    "Hydrathistle": { "form": "leaf", "text": "Named for its look, this three-pronged blue and black flower does nothing at all on its own." },
+    "Verdant Nettle": { "form": "wood", "text": "A dark green mesh speckled with yellow that snares the feet of anyone who walks a forest without looking down. Trappers who work with hounds keep it close." },
+    "Ironwood Heart": { "form": "seed", "text": "A gnarled white seed from the nooks of ironwood trees that beats slowly when gripped tight. Woodsmen call it Nature’s Heartbeat and won’t sleep near one." },
+    "Nightshade Berries": { "form": "seed", "text": "Light blue berries in tight clumps on low bushes, sweet and tart, eaten freely by animals." },
+    "Blue Toadshade": { "form": "fungus", "text": "A dark blue cap on a yellow-striped stem that coughs out a puff of blue powder when disturbed, staining skin and gear for days. It grows by watering holes where things come to drink." },
+    "Cosmos Glond": { "form": "leaf", "text": "A hard-to-find four-leafed plant that spends most of its life underground and surfaces only to mature and die. Its dark blue leaves are flecked white like the night sky on the date it breaks the surface." },
+    "Fiend's Ivy": { "form": "wood", "text": "A highly invasive strain of thorned ivy that seems to have some sentience, shifting slightly to trip and ensnare passers-by. Blood on its thorns is common." },
+    "Luminous Cap Dust": { "form": "fungus", "text": "A powder shaken from glowing yellow mushrooms in the deepest dark, which keeps an ember-like glow for about a week. Herbalists farm the mushrooms in sealed cellars." },
+    "Primordial Balm": { "form": "liquid", "text": "A thick, warm substance that grows on humid rock and changes colour almost at will, which is why nobody agrees how rare it is." },
+    "Rock Vine": { "form": "wood", "text": "An extremely hardened dark green vine that grows near old mineral seams and seems to feed on them." },
+    "Wrackwort Bulbs": { "form": "fungus", "text": "Huge white bulbs on small yellow mushrooms in swamps and wet caverns. Threatened, the mushroom releases a powder that confuses whoever breathes it." },
+    "Silver Hibiscus": { "form": "leaf", "text": "A silver-grey plant that looks like madness itself, with random patterns and unplanned shapes, but always a black web-like pattern across it." },
+    "Devil's Bloodleaf": { "form": "leaf", "text": "Only a few recorded instances of this large, bold red and yellow leaf exist. It was once a common decoration around homes and gardens and is now one of the rarest plants in the world." },
+    "Mortflesh Powder": { "form": "powder", "text": "A dark purple powder that grows on moss in cold, dark places. Vain nobles paint it on to hide their years, never knowing what a catalyst could make of it." },
+    "Tail Leaf": { "form": "leaf", "text": "A very fuzzy, dark green leaf shaped like a disc with three thick strands hanging from it, which hums in the hand." },
+    "Voidroot": { "form": "root", "text": "A thick, dark grey root from the harshest deserts and ice fields that strains upward as it’s pulled, as if it wants to fly away. Herbalists tie it down before they dig." },
+    "Wisp Stalks": { "form": "fungus", "text": "An incredibly rare fungus that has become something of a fable among herbalists: a large, translucent-blue bulbous cap on a thin stem, in small clusters deep in damp caves and forests." }
+  }
+}

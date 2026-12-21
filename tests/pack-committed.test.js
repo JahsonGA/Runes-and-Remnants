@@ -23,6 +23,9 @@ describe.skipIf(!archived)("packs as committed", () => {
   it("alchemy-items opens with its items", async () => {
     expect((await readPack(path.join(tmp, "packs/alchemy-items"))).length).toBeGreaterThanOrEqual(10);
   });
+  it("alchemy-ingredients opens with its items", async () => {
+    expect((await readPack(path.join(tmp, "packs/alchemy-ingredients"))).length).toBe(42);
+  });
   it("harvest-items opens with its items", async () => {
     expect((await readPack(path.join(tmp, "packs/harvest-items"))).length).toBeGreaterThanOrEqual(70);
   });

@@ -281,8 +281,9 @@ Crafting rolls, spends and grants. The tab is `live`.
   every connected client crafts the same item.
 - The panel names what will be spent *before* the click.
 
-Still open: alchemy consumes no plant stock (it is not tracked as items yet;
-the chat card says so rather than leaving it to be discovered), and elapsed
+Still open: alchemy consumes no plant stock. The 42 ingredients now exist as
+items in the `alchemy-ingredients` pack, but the bench doesn't read or spend
+them yet (the chat card says so rather than leaving it to be discovered), and elapsed
 crafting hours are not carried across sessions.
 
 ### 4.3 — Third-party content

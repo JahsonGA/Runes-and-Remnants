@@ -36,6 +36,13 @@
       "system": "dnd5e"
     },
     {
+      "name": "alchemy-ingredients",
+      "label": "Alchemy Ingredients",
+      "path": "packs/alchemy-ingredients",
+      "type": "Item",
+      "system": "dnd5e"
+    },
+    {
       "name": "harvest-items",
       "label": "Harvest Items",
       "path": "packs/harvest-items",

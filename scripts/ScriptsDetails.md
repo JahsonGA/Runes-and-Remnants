@@ -7,6 +7,8 @@ Developer tooling. None of it ships to users or runs inside Foundry, except
 |---|---|---|
 | [`build-recipe-journal.mjs`](build-recipe-journal.mjs) | `npm run build:journal` | Generates the `recipes` journal pack from the same tables the crafting code reads, so the book cannot drift from the rules. `--append` adds only missing pages to a live entry and links them into `entry.pages`. Guarded by `tests/recipe-journal.test.js` |
 | [`build-alchemy-items.mjs`](build-alchemy-items.mjs) | `npm run build:alchemy` | Writes the ten home-remedy items (one JSON each, plus the `alchemy-items` pack). Schema comes from a real item authored in Foundry, so it matches dnd5e 3.3.1 by construction |
+| [`build-plant-items.mjs`](build-plant-items.mjs) | `npm run build:plants` | Writes the 42 ingredient items into the `alchemy-ingredients` pack. Rules come from `ALCHEMY_INGREDIENTS`, description text and icon from [`data/plant-entries.json`](data/plant-entries.json). Ids are stable, so a rebuild of unchanged data writes the same items. Compacts its own pack. Guarded by `tests/plant-pack.test.js` |
+| [`pack-ids.mjs`](pack-ids.mjs) | imported | `idFor` (stable 16-character ids) and `esc`, shared by both item builders |
 | [`export-alchemy-items.js`](export-alchemy-items.js) | Foundry macro (Script) | Exports hand-built brews from the Items sidebar as one JSON file, stripped of world-specific data, to feed the build above |
 | [`compact-packs.mjs`](compact-packs.mjs) | `npm run packs:compact` | Compacts every LevelDB pack so the write-ahead log is empty and the pack commits cleanly. Run after real pack edits, before committing |
 
