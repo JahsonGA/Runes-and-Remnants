@@ -16,6 +16,7 @@ import {
   planManufacture,
   selectReagents,
   partsFromActor,
+  toolProficiencies,
   analyseConcoction,
   alchemyModifier,
   hasAnyTool
@@ -282,13 +283,13 @@ function abilityMods(actor) {
 }
 
 function hasTool(actor, tools = []) {
-  return hasAnyTool(actor.system?.traits?.toolProf?.value ?? [], tools);
+  return hasAnyTool(toolProficiencies(actor), tools);
 }
 
 function crafterFrom(actor) {
   return {
     abilities: abilityMods(actor),
-    tools: Array.from(actor.system?.traits?.toolProf?.value ?? []).map(String),
+    tools: toolProficiencies(actor),
     proficiency: actor.system?.attributes?.prof ?? 2,
     parts: partsFromActor(actor)
   };

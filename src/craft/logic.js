@@ -609,3 +609,53 @@ export function hasAnyTool(heldTools = [], requiredTools = []) {
   const held = Array.from(heldTools ?? []).map(String);
   return (requiredTools ?? []).some(t => held.includes(String(t)));
 }
+
+/**
+ * dnd5e's tool keys, mapped to the labels the recipe tables use.
+ *
+ * The tables name tools the way the books do ("Leatherworker's tools");
+ * dnd5e files the proficiency under a short key ("leatherworker", "herb",
+ * "pois"). Without this map the two never matched, so every crafter rolled
+ * as though they had never held the tool.
+ */
+export const DND5E_TOOL_LABEL = Object.freeze({
+  alchemist: "Alchemist's supplies",
+  brewer: "Brewer's supplies",
+  calligrapher: "Calligrapher's supplies",
+  carpenter: "Carpenter's tools",
+  cartographer: "Cartographer's tools",
+  cobbler: "Cobbler's tools",
+  cook: "Cook's utensils",
+  glassblower: "Glassblower's tools",
+  herb: "Herbalism kit",
+  jeweler: "Jeweller's tools",
+  leatherworker: "Leatherworker's tools",
+  mason: "Mason's tools",
+  painter: "Painter's supplies",
+  pois: "Poisoner's kit",
+  potter: "Potter's tools",
+  smith: "Smith's tools",
+  tinker: "Tinker's tools",
+  weaver: "Weaver's tools",
+  woodcarver: "Woodcarver's tools"
+});
+
+/**
+ * The tool labels an actor is proficient with.
+ *
+ * dnd5e 3 and later keep tool proficiencies in `system.tools`, keyed by tool,
+ * each with a proficiency multiplier (`value`: 0, 0.5, 1 or 2). Older
+ * versions kept a `traits.toolProf` set instead; both are read, so a world
+ * that has not migrated still works. Half proficiency (Jack of All Trades)
+ * does not count — the rules ask for proficiency with the tool itself.
+ */
+export function toolProficiencies(actor) {
+  const labels = new Set();
+  for (const [key, data] of Object.entries(actor?.system?.tools ?? {})) {
+    if ((Number(data?.value) || 0) >= 1) labels.add(DND5E_TOOL_LABEL[key] ?? key);
+  }
+  for (const key of Array.from(actor?.system?.traits?.toolProf?.value ?? [])) {
+    labels.add(DND5E_TOOL_LABEL[key] ?? String(key));
+  }
+  return [...labels];
+}

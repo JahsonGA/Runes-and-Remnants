@@ -274,9 +274,60 @@ export function specialiseBrew(data, composed, { brewer = null } = {}) {
   }
 
   if (composed.uses) {
-    out.system.uses = { ...(out.system.uses ?? {}), value: composed.uses, max: String(composed.uses) };
+    out.system.uses = { ...(out.system.uses ?? {}), value: composed.uses, max: String(composed.uses), spent: 0 };
   }
 
+  // dnd5e 4 and later roll from activities, not from the item's own damage,
+  // formula and save fields. An authored item arrives with its activities
+  // already built from the base dice, so the fields above alone left every
+  // brew rolling the base — no modifier, no Alchemy bonus.
+  if (out.system.activities && typeof out.system.activities === "object") {
+    out.system.activities = specialiseActivities(out.system.activities, composed);
+  }
+
+  return out;
+}
+
+/** A dnd5e damage or healing part that rolls a fixed formula. */
+const formulaPart = (formula, types = []) => ({
+  number: null, denomination: null, bonus: "",
+  types, custom: { enabled: true, formula }, scaling: { mode: "", number: null, formula: "" }
+});
+
+/**
+ * The brew's numbers, written into each of the item's activities.
+ *
+ * Only activities that already roll the matching thing are changed: a heal
+ * activity gets the healing, damage and save activities get the damage, a
+ * utility activity gets an "other" roll. Anything else the author built
+ * (a separate attack, a description-only use) is left as it was.
+ */
+export function specialiseActivities(activities, composed) {
+  const out = {};
+  for (const [id, raw] of Object.entries(activities ?? {})) {
+    const act = { ...raw };
+    const dice = composed.dice;
+
+    if (dice && composed.kind === "heal" && act.type === "heal") {
+      act.healing = { ...(act.healing ?? {}), ...formulaPart(dice, ["healing"]) };
+    } else if (dice && composed.kind === "damage" && ["damage", "save", "attack"].includes(act.type)) {
+      const types = composed.damageType ? [composed.damageType] : [];
+      act.damage = { ...(act.damage ?? {}), parts: [formulaPart(dice, types)] };
+    } else if (dice && !["heal", "damage"].includes(composed.kind) && act.type === "utility") {
+      act.roll = { ...(act.roll ?? {}), formula: dice };
+    }
+
+    if (composed.save && act.type === "save") {
+      const dc = Number.isFinite(composed.saveDC) ? composed.saveDC : composed.save.base;
+      act.save = {
+        ...(act.save ?? {}),
+        ability: [composed.save.ability],
+        dc: { calculation: "", formula: String(dc) }
+      };
+    }
+
+    out[id] = act;
+  }
   return out;
 }
 
