@@ -22,6 +22,7 @@ import { ALCHEMY_SRD_ITEM } from "../data/alchemy.js";
 import { potionIconFor, concoctionIconFor } from "../data/icons.js";
 import { composeEffect, describeEffect, brewSignature } from "./concoct.js";
 import { REMEDY_NAME } from "../data/alchemy-effects.js";
+import { highestRarity } from "./logic.js";
 
 export const MODULE_ID = "runes-and-remnants";
 
@@ -334,8 +335,6 @@ export function specialiseActivities(activities, composed) {
 /** What a brew is called, by what it is. */
 const CONCOCTION_KIND = { potion: "Potion", poison: "Poison", enchantment: "Elixir" };
 
-/** Weakest to strongest, for taking a brew's rarity from its ingredients. */
-const RARITY_RANK = ["common", "uncommon", "rare", "veryRare", "legendary", "artifact"];
 
 /**
  * The item a successful brew produces.
@@ -454,13 +453,6 @@ export function concoctionItemData(concoction, bench = [], crafterName = "someon
   };
 }
 
-function highestRarity(ingredients = []) {
-  let best = "common";
-  for (const i of ingredients) {
-    if (RARITY_RANK.indexOf(i?.rarity) > RARITY_RANK.indexOf(best)) best = i.rarity;
-  }
-  return best;
-}
 
 /** Ingredient names and effect text come from data this module does not own. */
 function escapeHtml(text) {
