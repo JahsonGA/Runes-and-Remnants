@@ -417,7 +417,8 @@
   /* The mode switches sat hard against the card edge and clipped. */
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 0.25rem;
+  /* 0.25rem left a card's title nearly touching its first heading. */
+  margin-bottom: 0.5rem;
   flex: none;
 }
 .rnr-loot-header h3 { margin: 0; }
@@ -1310,6 +1311,32 @@ tr.rnr-missing td {
   border-color: var(--rnr-red);
   color: #fff;
 }
+
+/* ---- Spacing ----
+   Found by the layout audit; tests/ui/spacing.spec.js keeps them fixed. */
+
+/* The browser default h4 margin (21px) stacked on each role group's own
+   margin, so the gap between groups was about 37px while everything inside
+   a group sat 4px apart. */
+:is(.rnr-hub, .rnr-harvest) h4 { margin: 0 0 0.35rem; }
+.rnr-role { margin-bottom: 0.85rem; }
+
+/* The action bar sat flush against the scrolling workbench above it, with
+   its two buttons touching, so the last workbench row looked cut off under
+   "Craft it". Give it its own band. */
+:is(.rnr-hub, .rnr-harvest) .rnr-craft-actions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rnr-wood);
+}
+:is(.rnr-hub, .rnr-harvest) .rnr-craft-actions > button { margin: 0; }
+
+/* Stacked checkboxes touched. */
+.rnr-check + .rnr-check { margin-top: 4px; }
 
 /* ---- Toggle squash: checkboxes press in while held ---- */
 .rnr-check input[type="checkbox"],
