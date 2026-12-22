@@ -243,7 +243,7 @@ async function report({ actor, item, plan, roll, result }) {
       ["Item", gone || item.name.startsWith(`${plan.enchantment} `) ? item.name : `${plan.enchantment} ${item.name}`],
       ["Enchanter", actor.name],
       ["Binding", `${plan.enchantment} — ${rarityName(plan.rarity)}${plan.upgraded ? " (raised by a stronger remnant)" : ""}`],
-      ["Check", `${abilityName(plan.ability)} (${plan.skill}), ${hoursLabel(plan.hours)}`]
+      ["Skill", `${abilityName(plan.ability)} (${plan.skill}), ${hoursLabel(plan.hours)}`]
     ],
     check: `${roll.total} vs DC ${plan.dc} (${result.margin >= 0 ? "+" : ""}${result.margin})`,
     tableTitle: "Consumed",
