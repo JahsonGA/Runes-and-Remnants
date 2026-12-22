@@ -237,7 +237,9 @@ async function report({ actor, item, plan, roll, result }) {
   const content = summaryCard({
     heading: "Enchanting Summary",
     facts: [
-      ["Item", gone ? item.name : `${plan.enchantment} ${item.name}`],
+      // applyEnchantment has already renamed a surviving item, so its name
+      // carries the enchantment; prefixing it again printed it twice.
+      ["Item", gone || item.name.startsWith(`${plan.enchantment} `) ? item.name : `${plan.enchantment} ${item.name}`],
       ["Enchanter", actor.name],
       ["Binding", `${plan.enchantment} — ${plan.rarity}${plan.upgraded ? " (raised by a stronger remnant)" : ""}`],
       ["Skill", `${plan.ability ?? "?"} (${plan.skill}), ${plan.hours} hrs`]

@@ -542,7 +542,9 @@ export class HarvestMenu extends Application {
         : `${harvesterActor.name} found nothing worth the knife.`,
       items: granted,
       notes: missed.length
-        ? [`${missed.length} deeper ${missed.length === 1 ? "cut was" : "cuts were"} beyond them — the carcass keeps those.`]
+        ? [missed.length === 1
+            ? "1 deeper cut was beyond them — the carcass keeps it."
+            : `${missed.length} deeper cuts were beyond them — the carcass keeps those.`]
         : []
     };
     RewardPanel.show(reward);

@@ -15,7 +15,7 @@
 import { HarvestMenu } from "../harvest/menu.js";
 import { HUB_TABS, HUB_TAB_IDS, resolveTab, SCROLL_REGIONS } from "../data/hub-tabs.js";
 import { CraftPanel } from "../craft/panel.js";
-import { partsFromActor, getRecipe, planManufacture, selectReagents, alchemyModifier, hasAnyTool } from "../craft/logic.js";
+import { partsFromActor, getRecipe, planManufacture, selectReagents, alchemyModifier, hasAnyTool, toolProficiencies } from "../craft/logic.js";
 import { craftSummary, alchemySummary, enchantSummary, summaryToHtml } from "../craft/summary.js";
 import { confirmSpend } from "../ui/confirm.js";
 import { requestCraft } from "../craft/execute.js";
@@ -170,10 +170,9 @@ export class RunesHub extends HarvestMenu {
       abilities[key] = data?.mod ?? 0;
     }
 
-    // dnd5e stores tool proficiencies as keys; the labels are what the
-    // manufacturing table names, so match loosely on the label text.
-    const toolProf = actor.system?.traits?.toolProf?.value ?? new Set();
-    const tools = Array.from(toolProf).map(String);
+    // dnd5e stores tool proficiencies under short keys; the recipe tables
+    // name tools by label. toolProficiencies() maps one onto the other.
+    const tools = toolProficiencies(actor);
 
     return {
       abilities,
