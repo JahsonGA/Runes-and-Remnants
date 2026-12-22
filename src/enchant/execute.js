@@ -12,6 +12,7 @@ import { enchantPlan, resolveEnchant, itemKind, normaliseRarity } from "./logic.
 import { partFromItem } from "../craft/logic.js";
 import { pickExecutorId } from "../harvest/logic.js";
 import { summaryCard } from "../ui/summary-card.js";
+import { abilityName, rarityName, hoursLabel } from "../ui/labels.js";
 
 export const MODULE_ID = "runes-and-remnants";
 const REQUEST = "requestEnchant";
@@ -241,8 +242,8 @@ async function report({ actor, item, plan, roll, result }) {
       // carries the enchantment; prefixing it again printed it twice.
       ["Item", gone || item.name.startsWith(`${plan.enchantment} `) ? item.name : `${plan.enchantment} ${item.name}`],
       ["Enchanter", actor.name],
-      ["Binding", `${plan.enchantment} — ${plan.rarity}${plan.upgraded ? " (raised by a stronger remnant)" : ""}`],
-      ["Skill", `${plan.ability ?? "?"} (${plan.skill}), ${plan.hours} hrs`]
+      ["Binding", `${plan.enchantment} — ${rarityName(plan.rarity)}${plan.upgraded ? " (raised by a stronger remnant)" : ""}`],
+      ["Check", `${abilityName(plan.ability)} (${plan.skill}), ${hoursLabel(plan.hours)}`]
     ],
     check: `${roll.total} vs DC ${plan.dc} (${result.margin >= 0 ? "+" : ""}${result.margin})`,
     tableTitle: "Consumed",

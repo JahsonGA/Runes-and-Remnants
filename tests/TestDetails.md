@@ -40,6 +40,7 @@ collects the Playwright files and fails on the missing runner.
 | [`spirit.test.js`](spirit.test.js) | 46 | Spirit ladder integrity, prerequisite chains, awakening, the one-way remnant door |
 | [`craft-grant.test.js`](craft-grant.test.js) | 53 | Item name candidates, fallback types, pack search, brew specialisation and naming |
 | [`dnd5e6-compat.test.js`](dnd5e6-compat.test.js) | 13 | dnd5e 3+ tool proficiencies mapped to the tables' tool labels; brew dice and saves written into dnd5e 4+ activities |
+| [`labels.test.js`](labels.test.js) | 4 | Ability, size, CR, rarity and hour labels shown in place of dnd5e keys |
 | [`craft-panel.test.js`](craft-panel.test.js) | 11 | Reagent include/exclude, and the button promising what the list shows |
 | [`craft-concoct.test.js`](craft-concoct.test.js) | 45 | Formula composition, stacking rules, riders, brew signatures |
 | [`alchemy-pack.test.js`](alchemy-pack.test.js) | 13 | Every brew resolves to a packed item; formulas are rollable |

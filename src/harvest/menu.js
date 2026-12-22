@@ -24,6 +24,7 @@ import {
   HARVEST_SKILL_KEY
 } from "./logic.js";
 import { RewardPanel } from "../ui/reward-panel.js";
+import { crLabel, sizeName } from "../ui/labels.js";
 
 /**
  * The index of every pack harvested items can come from: this module's own,
@@ -213,6 +214,7 @@ export class HarvestMenu extends Application {
     return {
       hasTarget: !!this.targetActor,
       targetName, targetImg, type, cr, sizeKey,
+      crLabel: crLabel(cr), sizeLabel: sizeName(sizeKey),
       componentTiers,
       essence,
       hasComponents: componentTiers.some(t => t.items.length > 0),
@@ -285,7 +287,7 @@ export class HarvestMenu extends Application {
     const { cap } = computeHelperBonus([], skillKey, sizeKey);
 
     if (this.helpers.length >= cap)
-      return ui.notifications.warn(`You cannot assign more than ${cap} helpers for a ${sizeKey} creature.`);
+      return ui.notifications.warn(`You cannot assign more than ${cap} helpers for a ${sizeName(sizeKey)} creature.`);
 
     this.helpers.push({ actorId, name: el.dataset.actorName, img: el.dataset.actorImg });
     this.render(true);
@@ -534,7 +536,7 @@ export class HarvestMenu extends Application {
     // the hub itself is opened for everyone.
     const reward = {
       title: result.label ?? "Harvested",
-      subtitle: `${targetActor?.name ?? "The corpse"}${Number(cr) ? ` · CR ${cr}` : ""}`,
+      subtitle: `${targetActor?.name ?? "The corpse"}${Number(cr) ? ` · CR ${crLabel(cr)}` : ""}`,
       crest: "☠",
       flavour: granted.length
         ? `${harvesterActor.name} worked the carcass over ${harvestList.length} cuts and `
@@ -583,7 +585,7 @@ export class HarvestMenu extends Application {
       <hr>
       <h3><b>Harvest Summary</b></h3>
       ${disadvantageNote}
-      <p><b>Target:</b> ${targetActor.name} (CR ${cr}, ${type})</p>
+      <p><b>Target:</b> ${targetActor.name} (CR ${crLabel(cr)}, ${type})</p>
       <ul>
         <li><b>Assessment:</b> ${assessorActor.name} — ${skillName} (INT) — rolled ${assess.total}</li>
         <li><b>Carving:</b> ${harvesterActor.name} — ${skillName} (DEX) — rolled ${carve.total}</li>
