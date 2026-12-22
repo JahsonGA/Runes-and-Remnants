@@ -24,6 +24,7 @@ import {
   HARVEST_SKILL_KEY
 } from "./logic.js";
 import { RewardPanel } from "../ui/reward-panel.js";
+import { runWithProgress } from "../ui/qol.js";
 
 /**
  * The index of every pack harvested items can come from: this module's own,
@@ -336,7 +337,7 @@ export class HarvestMenu extends Application {
   });
 
   // --- Begin Harvest ---
-  html.on("click", "[data-action='start-harvest']", async () => this._startHarvest());
+  html.on("click", "[data-action='start-harvest']", async ev => this._startHarvest(ev.currentTarget));
 }
 
   // ---------------------- Harvest Request ----------------------
@@ -346,7 +347,7 @@ export class HarvestMenu extends Application {
    * run it. The menu is open on every connected client, so executing here
    * would let each of them grant the same loot again.
    */
-  async _startHarvest() {
+  async _startHarvest(button = null) {
     if (this._submitting) return;
 
     if (!this.targetActor)
@@ -379,12 +380,15 @@ export class HarvestMenu extends Application {
     this._submitting = true;
 
     try {
-      if (game.user.id === executorId) {
-        await HarvestMenu.executeHarvest(payload);
-      } else {
-        game.socket?.emit(`module.${MODULE_ID}`, payload);
-        ui.notifications.info("Harvest sent to the GM.");
-      }
+      // Neutral finish: the harvest's own reward panel says how it went.
+      await runWithProgress(button, async () => {
+        if (game.user.id === executorId) {
+          await HarvestMenu.executeHarvest(payload);
+        } else {
+          game.socket?.emit(`module.${MODULE_ID}`, payload);
+          ui.notifications.info("Harvest sent to the GM.");
+        }
+      }, { judge: () => null });
       this.close();
     } finally {
       this._submitting = false;

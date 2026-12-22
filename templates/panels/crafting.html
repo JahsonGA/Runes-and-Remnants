@@ -8,11 +8,13 @@
   <div class="rnr-card rnr-card-pinned">
     <div class="rnr-loot-header">
       <h3>{{modeLabel}}</h3>
-      <div class="rnr-loot-controls">
+      <div class="rnr-loot-controls" data-glide="craft-mode" role="group" aria-label="Mode">
         <button type="button" data-action="craft-mode" data-mode="manufacturing"
-                class="{{#if (eq craftMode "manufacturing")}}active{{/if}}">Gear</button>
+                class="{{#if (eq craftMode "manufacturing")}}active{{/if}}"
+                aria-pressed="{{#if (eq craftMode "manufacturing")}}true{{else}}false{{/if}}">Gear</button>
         <button type="button" data-action="craft-mode" data-mode="alchemy"
-                class="{{#if (eq craftMode "alchemy")}}active{{/if}}">Alchemy</button>
+                class="{{#if (eq craftMode "alchemy")}}active{{/if}}"
+                aria-pressed="{{#if (eq craftMode "alchemy")}}true{{else}}false{{/if}}">Alchemy</button>
       </div>
     </div>
 

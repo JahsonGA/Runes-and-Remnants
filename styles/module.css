@@ -1267,3 +1267,141 @@ tr.rnr-missing td {
   transition: box-shadow 0.4s ease-in-out;
 }
 .rnr-harvest-summary th { color: var(--rnr-brown-lit); }
+
+/* =========================================================
+   QoL motion
+   The house set from the UX skill (reference 26). The press squash, the
+   skeleton and reduced motion are CSS only; the gliding pill, the tab
+   underline and the progress fill are placed by src/ui/qol.js.
+   ========================================================= */
+
+/* ---- Primary actions ----
+   Craft it, Brew it, Bind it and Start Harvest had no styles of their own,
+   so they fell back to Foundry's light-grey button and read as disabled
+   next to the dark panel. */
+:is(.rnr-hub, .rnr-harvest) .rnr-craft-go,
+:is(.rnr-hub, .rnr-harvest) [data-action="start-harvest"] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #5a1414;
+  color: #fff;
+  border: 1px solid var(--rnr-red);
+  font-weight: bold;
+}
+:is(.rnr-hub, .rnr-harvest) .rnr-craft-go:hover:not(:disabled),
+:is(.rnr-hub, .rnr-harvest) [data-action="start-harvest"]:hover:not(:disabled) {
+  background: #741a1a;
+  box-shadow: 0 0 6px rgba(178, 34, 34, 0.6);
+}
+:is(.rnr-hub, .rnr-harvest) .rnr-craft-go:disabled {
+  background: #2a1d1d;
+  color: #a89e94;
+  border-color: var(--rnr-wood);
+}
+
+/* Secondary actions beside them ("← Harvest components") were light grey too. */
+:is(.rnr-hub, .rnr-harvest) .rnr-craft-actions > button:not(.rnr-craft-go) {
+  background: #1a1010;
+  color: var(--rnr-text);
+  border: 1px solid var(--rnr-wood);
+}
+:is(.rnr-hub, .rnr-harvest) .rnr-craft-actions > button:not(.rnr-craft-go):hover {
+  border-color: var(--rnr-red);
+  color: #fff;
+}
+
+/* ---- Toggle squash: checkboxes press in while held ---- */
+.rnr-check input[type="checkbox"],
+.rnr-check input[type="radio"] {
+  transition: transform 90ms cubic-bezier(.2, .8, .2, 1);
+}
+.rnr-check input[type="checkbox"]:active,
+.rnr-check input[type="radio"]:active {
+  transform: scale(0.86);
+}
+
+/* ---- Pill glide: one highlight per mode switch, one underline per rail ---- */
+.rnr-glide { position: relative; }
+.rnr-pill {
+  position: absolute;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 0;
+  border: 1px solid var(--rnr-red);
+  border-radius: 4px;
+  background: #241616;
+  box-sizing: border-box;
+}
+.rnr-pill-moving {
+  transition: transform 200ms cubic-bezier(.2, .8, .2, 1), width 200ms cubic-bezier(.2, .8, .2, 1);
+}
+.rnr-glide > button { position: relative; z-index: 1; }
+/* The pill carries the active look once it exists; without script the
+   button's own .active style still shows. */
+.rnr-loot-controls.rnr-glide > button.active {
+  background: transparent;
+  border-color: transparent;
+}
+.rnr-pill-underline {
+  border: none;
+  border-radius: 2px;
+  background: var(--rnr-brown-lit);
+  z-index: 2;
+}
+
+/* ---- Progress buttons: fill left to right while the request runs ---- */
+.rnr-progress { pointer-events: none; }
+.rnr-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(181, 124, 34, 0.45);
+  transform-origin: left center;
+  transform: scaleX(0);
+  /* Nothing reports real progress, so it creeps toward 90% and waits. */
+  animation: rnrCreep 8s cubic-bezier(.1, .6, .2, 1) forwards;
+}
+.rnr-progress-done::before { animation: rnrFinish 180ms ease-out forwards; }
+.rnr-progress-ok   { background: #2f5a22 !important; border-color: var(--rnr-good) !important; }
+.rnr-progress-fail { background: #6a1a1a !important; border-color: var(--rnr-red-lit) !important; }
+.rnr-progress-ok::after   { content: " ✔"; }
+.rnr-progress-fail::after { content: " ✕"; }
+@keyframes rnrCreep  { from { transform: scaleX(0); }   to { transform: scaleX(0.9); } }
+@keyframes rnrFinish { from { transform: scaleX(0.9); } to { transform: scaleX(1); } }
+
+/* ---- Skeleton handoff: content-shaped placeholders, no spinner ---- */
+.rnr-skeleton {
+  display: grid;
+  gap: 6px;
+  padding: 4px 0;
+  /* Fast loads never flash: hidden for the first 300ms. */
+  opacity: 0;
+  animation: rnrSkelIn 150ms ease 300ms forwards;
+}
+.rnr-skel-line {
+  height: 22px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #1c1616 0%, #2a2020 50%, #1c1616 100%);
+  background-size: 200% 100%;
+  animation: rnrShimmer 1.4s linear infinite;
+}
+.rnr-skel-head  { height: 12px; width: 40%; margin-top: 4px; }
+.rnr-skel-short { width: 65%; }
+@keyframes rnrSkelIn  { to { opacity: 1; } }
+@keyframes rnrShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* ---- Reduced motion: every animation here, and the older pulses, stop ---- */
+@media (prefers-reduced-motion: reduce) {
+  :is(.rnr-hub, .rnr-harvest) *, :is(.rnr-hub, .rnr-harvest) *::before, :is(.rnr-hub, .rnr-harvest) *::after,
+  .rnr-harvest-summary, .rnr-harvest-summary * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .rnr-check input:active { transform: none; }
+  /* A busy button must still say it is busy. */
+  .rnr-progress::before { transform: scaleX(0.9); }
+}

@@ -22,6 +22,7 @@ import { requestCraft } from "../craft/execute.js";
 import { EnchantPanel } from "../enchant/panel.js";
 import { requestEnchant, casterFrom } from "../enchant/execute.js";
 import { showRewardToOwner } from "../ui/reward-panel.js";
+import { runWithProgress, glidePill } from "../ui/qol.js";
 import { enchantPlan } from "../enchant/logic.js";
 import {
   unlockPatch, canUnlock, earnPatch, spendRemnantPatch, remnantValue,
@@ -300,18 +301,27 @@ export class RunesHub extends HarvestMenu {
     this.craft.activateListeners(html, () => this.render(true));
     this.enchant.activateListeners(html, () => this.render(true));
 
+    // One sliding underline on the tab rail and one sliding pill per mode
+    // switch. The window re-renders on every click; glidePill remembers where
+    // each one last stood and moves it from there.
+    const root = html[0] ?? html;
+    glidePill(root.querySelector?.(".rnr-tabs"), "hub-tabs", { active: ".rnr-tab.active", underline: true });
+    for (const group of root.querySelectorAll?.(".rnr-loot-controls[data-glide]") ?? []) {
+      glidePill(group, group.dataset.glide);
+    }
+
     // Crafting needs the actor, which the panel deliberately does not know
     // about — it is handed shaped data, not documents. So the hub owns this.
-    html.on("click", "[data-action='do-craft']", async () => {
+    html.on("click", "[data-action='do-craft']", async ev => {
       const actorId = this._crafterActor()?.id;
       if (!actorId) return ui.notifications?.warn("Choose who is at the bench first.");
 
       // Nothing is spent until the player has seen what it costs.
       if (!await this._confirmCraft()) return;
 
-      const outcome = await requestCraft(this.craft.mode === "alchemy"
+      const outcome = await runWithProgress(ev.currentTarget, () => requestCraft(this.craft.mode === "alchemy"
         ? { actorId, bench: [...this.craft.bench] }
-        : { actorId, recipe: this.craft.recipe, exclude: this.craft.excludedIds() });
+        : { actorId, recipe: this.craft.recipe, exclude: this.craft.excludedIds() }));
 
       this.render(true);   // inventory changed; the bench must catch up
 
@@ -327,7 +337,7 @@ export class RunesHub extends HarvestMenu {
       }
     });
 
-    html.on("click", "[data-action='do-enchant']", async () => {
+    html.on("click", "[data-action='do-enchant']", async ev => {
       const actorId = this._crafterActor()?.id;
       if (!actorId) return ui.notifications?.warn("Choose who is at the bench first.");
 
@@ -335,7 +345,7 @@ export class RunesHub extends HarvestMenu {
       // component go whatever the roll, and a bad enough miss takes the item.
       if (!await this._confirmEnchant()) return;
 
-      const outcome = await requestEnchant({
+      const outcome = await runWithProgress(ev.currentTarget, () => requestEnchant({
         actorId,
         itemId: this.enchant.itemId,
         enchantment: this.enchant.enchantment,
@@ -343,7 +353,7 @@ export class RunesHub extends HarvestMenu {
         componentId: this.enchant.componentId,
         attunement: this.enchant.attunement,
         consumable: this.enchant.consumable
-      });
+      }));
 
       // The item was renamed and its materials spent; every selection is stale.
       this.enchant.itemId = null;
