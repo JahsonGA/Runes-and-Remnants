@@ -42,6 +42,8 @@ collects the Playwright files and fails on the missing runner.
 | [`dnd5e6-compat.test.js`](dnd5e6-compat.test.js) | 15 | dnd5e 3+ tool proficiencies mapped to the tables' tool labels; brew dice and saves written into dnd5e 4+ activities |
 | [`brew-time.test.js`](brew-time.test.js) | 7 | Brew rarity from the rarest ingredient (either spelling), and brew time: 10 minutes below rare, 1 hour from rare up |
 | [`labels.test.js`](labels.test.js) | 4 | Ability, size, CR, rarity and hour labels shown in place of dnd5e keys |
+| [`help.test.js`](help.test.js) | 8 | Hover help (tooltips, names for icon-only controls, off switch), which elements count as the module's, the help settings and the opening tab |
+| [`guide.test.js`](guide.test.js) | 6 | The guide covers every component, says what each makes, has a valid worked combination for every enchantment, uses the real button labels, and the shipped pack is a current build |
 | [`accessibility.test.js`](accessibility.test.js) | 8 | The accessibility settings: per-user, off by default, applied as body classes and a text-scale variable; the module's Reduce motion counts as reduced motion |
 | [`qol-root.test.js`](qol-root.test.js) | 4 | Finding the hub window in the node list Foundry passes, past the template's leading comment |
 | [`window.test.js`](window.test.js) | 8 | The hub's base window: ApplicationV2 where Foundry has it, V1 on v11; options, listeners, both window registries, and keeping every scroll region's position |

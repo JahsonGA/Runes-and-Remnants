@@ -9,6 +9,7 @@ import { executeCraft, isCraftExecutor } from "./src/craft/execute.js";
 import { executeEnchant, isEnchantExecutor } from "./src/enchant/execute.js";
 import { registerConfirmSetting } from "./src/ui/confirm.js";
 import { registerAccessibilitySettings, initAccessibility } from "./src/ui/accessibility.js";
+import { registerHelpSettings, installHoverHelp, initHelp, openingTab } from "./src/ui/help.js";
 import { RewardPanel, showRewardToOwner } from "./src/ui/reward-panel.js";
 import { isRecipient } from "./src/ui/reward-broadcast.js";
 import { buildApi, READY_HOOK } from "./src/api.js";
@@ -46,6 +47,9 @@ Hooks.once("init", () => registerExtraSettings());
 Hooks.once("init", () => registerConfirmSetting());
 Hooks.once("init", () => registerAccessibilitySettings());
 Hooks.once("ready", () => initAccessibility());
+Hooks.once("init", () => registerHelpSettings());
+Hooks.once("init", () => installHoverHelp());
+Hooks.once("ready", () => initHelp());
 Hooks.once("ready", () => loadExtraRecipes());
 
 /**
@@ -222,8 +226,8 @@ Hooks.on("getSceneControlButtons", (controls) => {
       icon: "fas fa-mortar-pestle",
       button: true,
       visible: true,
-      onClick: () => RunesHub.open({ tab: "harvest" }),
-      onChange: () => RunesHub.open({ tab: "harvest" })
+      onClick: () => RunesHub.open({ tab: openingTab() }),
+      onChange: () => RunesHub.open({ tab: openingTab() })
     };
 
     // v11/v12: controls is an array of groups with a `tools` array.
