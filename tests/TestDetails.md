@@ -42,6 +42,7 @@ collects the Playwright files and fails on the missing runner.
 | [`dnd5e6-compat.test.js`](dnd5e6-compat.test.js) | 15 | dnd5e 3+ tool proficiencies mapped to the tables' tool labels; brew dice and saves written into dnd5e 4+ activities |
 | [`brew-time.test.js`](brew-time.test.js) | 7 | Brew rarity from the rarest ingredient (either spelling), and brew time: 10 minutes below rare, 1 hour from rare up |
 | [`labels.test.js`](labels.test.js) | 4 | Ability, size, CR, rarity and hour labels shown in place of dnd5e keys |
+| [`accessibility.test.js`](accessibility.test.js) | 8 | The accessibility settings: per-user, off by default, applied as body classes and a text-scale variable; the module's Reduce motion counts as reduced motion |
 | [`qol-root.test.js`](qol-root.test.js) | 4 | Finding the hub window in the node list Foundry passes, past the template's leading comment |
 | [`window.test.js`](window.test.js) | 8 | The hub's base window: ApplicationV2 where Foundry has it, V1 on v11; options, listeners, both window registries, and keeping every scroll region's position |
 | [`deprecated-globals.test.js`](deprecated-globals.test.js) | 1 | Template helpers called through `foundry.applications.handlebars`, not the globals v15 removes |
@@ -294,6 +295,7 @@ off-screen. Every existing test passed. It read as four empty rows.
 | [`ui/layout.spec.js`](ui/layout.spec.js) | 15 | Overflow, clipping, unreachable content, scrollbars, scroll restore, narrow windows |
 | [`ui/usable.spec.js`](ui/usable.spec.js) | 36 | Controls present, hittable, keyboard-reachable, legible; catalogue scroll, filter, enchanting flow, crafter picker, bench spacing |
 | [`ui/qol.spec.js`](ui/qol.spec.js) | 6 | Gliding mode pill and tab underline, progress buttons, primary action colour |
+| [`ui/accessibility.spec.js`](ui/accessibility.spec.js) | 26 | In every panel: no text under 12px, active text at AA contrast and at 7:1 with high contrast, nothing clipped at the largest text size with the readable font, the readable font everywhere; reward tiles say rarity in words |
 | [`ui/spacing.spec.js`](ui/spacing.spec.js) | 22 | No clipped text, overflow, overlapping or touching controls, in every panel state at three widths |
 
 **The layout sweep renders every recipe in two states** — with a crafter and
