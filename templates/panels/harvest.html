@@ -29,16 +29,41 @@
     {{#if hasComponents}}
       <p class="muted rnr-hint">Click to add. Numbers are each component's own cost.</p>
 
+      {{#if recommendation.has}}
+        <div class="rnr-recommend" role="group" aria-labelledby="rnr-recommend-title">
+          <div class="rnr-recommend-head">
+            <span id="rnr-recommend-title" class="rnr-recommend-title"><span aria-hidden="true">★</span> Recommended</span>
+            <button type="button" data-action="use-recommended"
+                    title="Replace the harvest list with these parts, in this order. You can still change it afterwards.">
+              {{#if recommendation.inUse}}In use{{else}}Use these{{/if}}
+            </button>
+          </div>
+          <ol class="rnr-recommend-list">
+            {{#each recommendation.picks}}
+              <li><b>{{this.name}}</b> <span class="muted">+{{this.dc}}, adds {{this.addsLabel}}</span></li>
+            {{/each}}
+          </ol>
+          <p class="muted rnr-recommend-why">
+            {{#if recommendation.sized}}
+              Needs {{recommendation.total}}; your Assessor and Harvester roll about {{recommendation.expected}} on average.
+            {{else}}
+              Pick an Assessor and Harvester to fit this to their roll. The full list needs {{recommendation.total}}.
+            {{/if}}
+            Covers {{recommendation.coveredLabel}}.{{#if recommendation.missedLabel}} Out of reach: {{recommendation.missedLabel}}.{{/if}}
+          </p>
+        </div>
+      {{/if}}
+
       {{#each componentTiers}}
         <div class="rnr-tier">
           <div class="rnr-tier-header">Cost {{this.dc}}</div>
           <ul class="rnr-list rnr-pool">
             {{#each this.items}}
               <li>
-                <button type="button" class="rnr-add {{#if this.missing}}rnr-missing{{/if}}"
+                <button type="button" class="rnr-add {{#if this.missing}}rnr-missing{{/if}} {{#if this.recommended}}rnr-recommended{{/if}}"
                         data-action="add-component" data-name="{{this.name}}"
-                        title="{{#if this.missing}}Not found in the Harvest Items compendium{{else}}Add {{this.name}} to the harvest list. Its cost of {{../dc}} adds to the Harvest DC of it and everything after it.{{/if}}">
-                  {{this.name}}{{#if this.missing}} ⚠{{/if}}{{#if this.taken}} <span class="rnr-taken">×{{this.taken}}</span>{{/if}}
+                        title="{{#if this.missing}}Not found in the Harvest Items compendium{{else}}{{#if this.recommended}}Recommended. {{/if}}Add {{this.name}} to the harvest list. Its cost of {{../dc}} adds to the Harvest DC of it and everything after it.{{/if}}">
+                  {{#if this.recommended}}<span class="rnr-rec-star" aria-hidden="true">★</span><span class="rnr-sr-only">Recommended: </span>{{/if}}{{this.name}}{{#if this.missing}} ⚠{{/if}}{{#if this.taken}} <span class="rnr-taken">×{{this.taken}}</span>{{/if}}
                 </button>
               </li>
             {{/each}}

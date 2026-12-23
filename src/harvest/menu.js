@@ -22,8 +22,11 @@ import {
   findCompendiumEntry,
   skillForType,
   harvestPackIds,
+  harvestRollMod,
   HARVEST_SKILL_KEY
 } from "./logic.js";
+import { expectedHarvestTotal, recommendComponents, propertyWeights } from "./recommend.js";
+import { PROPERTY_LABELS } from "../data/reagents.js";
 import { RewardPanel } from "../ui/reward-panel.js";
 import { crLabel, sizeName } from "../ui/labels.js";
 import { runWithProgress } from "../ui/qol.js";
@@ -122,6 +125,41 @@ export class HarvestMenu extends RnrWindow {
     };
   }
 
+  /**
+   * The suggested harvest list for this creature: one part for each kind of
+   * material it offers, sized to the chosen roles' average check. With no
+   * Assessor and Harvester picked yet there is no roll to size it to.
+   */
+  _recommend(type, helperBonus = 0, sameActor = false) {
+    const assessorActor = this.assessor?.actorId ? game.actors.get(this.assessor.actorId) : null;
+    const harvesterActor = this.harvester?.actorId ? game.actors.get(this.harvester.actorId) : null;
+    const sized = !!(assessorActor && harvesterActor);
+    const expected = sized ? expectedHarvestTotal({
+      assessMod: harvestRollMod(assessorActor, "int", type),
+      carveMod: harvestRollMod(harvesterActor, "dex", type),
+      helperBonus,
+      disadvantage: sameActor
+    }) : null;
+
+    const { picks, covered, missed, total } =
+      recommendComponents(getHarvestOptions(type), sized ? expected : Infinity, { weights: propertyWeights() });
+    const label = p => PROPERTY_LABELS[p] ?? p;
+    const names = picks.map(p => p.name);
+    const inUse = names.length === this.harvestList.length && names.every((n, i) => n === this.harvestList[i]);
+
+    return {
+      has: picks.length > 0,
+      sized,
+      expected,
+      total,
+      names,
+      inUse,
+      picks: picks.map(p => ({ ...p, addsLabel: p.adds.map(label).join(", ") })),
+      coveredLabel: covered.map(label).join(", "),
+      missedLabel: missed.map(label).join(", ")
+    };
+  }
+
   _actorSummary(actor) {
     // The whole type object, not just `.value` — a custom type keeps its real
     // name in `.custom` while `.value` reads "custom", and normaliseCreatureType
@@ -215,6 +253,10 @@ export class HarvestMenu extends RnrWindow {
 
 
     const { tiers: componentTiers, essence } = this._buildComponentPool();
+    const recommendation = this._recommend(type, helperBonus, sameActor);
+    const recommended = new Set(recommendation.names);
+    for (const tier of componentTiers)
+      for (const item of tier.items) item.recommended = recommended.has(item.name);
 
     // The ordered list, with each entry's running Harvest DC.
     const harvestList = buildHarvestList(this.harvestList, type, Number(cr) || 0);
@@ -226,6 +268,7 @@ export class HarvestMenu extends RnrWindow {
       crLabel: crLabel(cr), sizeLabel: sizeName(sizeKey),
       componentTiers,
       essence,
+      recommendation,
       hasComponents: componentTiers.some(t => t.items.length > 0),
       harvestList,
       hasHarvestList: harvestList.length > 0,
@@ -339,6 +382,18 @@ export class HarvestMenu extends RnrWindow {
       [this.harvestList[i], this.harvestList[i + 1]] = [this.harvestList[i + 1], this.harvestList[i]];
       this.render(true);
     }
+  });
+
+  // --- Harvest List: take the recommended parts ---
+  // Replaces the list rather than adding to it: the suggestion is a whole
+  // plan, and its order is part of it. The list stays editable afterwards.
+  html.on("click", "[data-action='use-recommended']", () => {
+    const { type } = this._actorSummary(this.targetActor);
+    const { total: helperBonus } = computeHelperBonus(this.helpers, this._skillKeyForType(type).skillKey,
+      this.targetActor?.system?.traits?.size ?? "med");
+    const sameActor = !!(this.assessor?.actorId && this.assessor.actorId === this.harvester?.actorId);
+    this.harvestList = [...this._recommend(type, helperBonus, sameActor).names];
+    this.render(true);
   });
 
   html.on("click", "[data-action='clear-list']", () => {
