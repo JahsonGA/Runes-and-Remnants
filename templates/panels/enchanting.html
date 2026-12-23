@@ -13,9 +13,11 @@
       <h3>{{#if (eq enchantMode "evolve")}}Ancestral Weapon{{else}}Enchanting{{/if}}</h3>
       <div class="rnr-loot-controls" data-glide="enchant-mode" role="group" aria-label="Mode">
         <button type="button" data-action="enchant-mode" data-mode="bind"
+                title="Bind a monster part into an item you own, giving it a magic property"
                 class="{{#if (eq enchantMode "bind")}}active{{/if}}"
                 aria-pressed="{{#if (eq enchantMode "bind")}}true{{else}}false{{/if}}">Bind</button>
         <button type="button" data-action="enchant-mode" data-mode="evolve"
+                title="Grow an ancestral weapon: earn spirit points and unlock its abilities"
                 class="{{#if (eq enchantMode "evolve")}}active{{/if}}"
                 aria-pressed="{{#if (eq enchantMode "evolve")}}true{{else}}false{{/if}}">Evolve</button>
       </div>
@@ -135,11 +137,11 @@
         {{/if}}
       </div>
 
-      <label class="rnr-check">
+      <label class="rnr-check" title="Attuned items are stronger in play. Binding one takes twice as many hours.">
         <input type="checkbox" data-action="enchant-toggle" data-field="attunement"
                {{#if attunement}}checked{{/if}}> Requires attunement (doubles the hours)
       </label>
-      <label class="rnr-check">
+      <label class="rnr-check" title="A single-use item, like a scroll or a charged arrow. Takes a tenth of the hours.">
         <input type="checkbox" data-action="enchant-toggle" data-field="consumable"
                {{#if consumable}}checked{{/if}}> A consumable (far quicker)
       </label>
@@ -328,16 +330,19 @@
               {{#each spiritDeeds}}<li><span class="rnr-add rnr-deed">{{this}}</span></li>{{/each}}
             </ul>
             <div class="rnr-loot-controls">
-              <button type="button" data-action="earn-spirit" data-value="1">+1 point</button>
-              <button type="button" data-action="earn-spirit" data-value="3">+3</button>
-              <button type="button" data-action="earn-spirit" data-value="5">+5</button>
+              <button type="button" data-action="earn-spirit" data-value="1" title="Award 1 spirit point for a deed this weapon took part in">+1 point</button>
+              <button type="button" data-action="earn-spirit" data-value="3" title="Award 3 spirit points for a deed this weapon took part in">+3</button>
+              <button type="button" data-action="earn-spirit" data-value="5" title="Award 5 spirit points for a deed this weapon took part in">+5</button>
             </div>
             <div class="rnr-loot-controls">
               <button type="button" data-action="earn-spirit" data-value="-1"
+                      title="Take back 1 spirit point given by mistake"
                       {{#if spiritAtFloor}}disabled{{/if}}>−1 point</button>
               <button type="button" data-action="earn-spirit" data-value="-3"
+                      title="Take back 3 spirit points given by mistake"
                       {{#if spiritAtFloor}}disabled{{/if}}>−3</button>
               <button type="button" data-action="earn-spirit" data-value="-5"
+                      title="Take back 5 spirit points given by mistake"
                       {{#if spiritAtFloor}}disabled{{/if}}>−5</button>
             </div>
             {{#if spiritAtFloor}}
@@ -371,7 +376,7 @@
             </div>
 
             <div class="actions">
-              <button type="button" data-action="reset-spirit">Reset this weapon entirely</button>
+              <button type="button" data-action="reset-spirit" title="GM only. Clears every spirit point and unlocked ability on this weapon, and asks first.">Reset this weapon entirely</button>
             </div>
           {{/if}}
         {{/if}}
@@ -417,7 +422,7 @@
           {{enchantLabel}}
         </button>
       {{/if}}
-      <button type="button" data-action="switch-tab" data-tab="harvest">← Go gather remnants</button>
+      <button type="button" data-action="switch-tab" data-tab="harvest" title="Go to the Harvest tab to gather components and essences">← Go gather remnants</button>
     </div>
 
     {{#if enchantHint}}

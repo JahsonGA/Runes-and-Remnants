@@ -47,6 +47,12 @@
       "label": "Crafting Recipes",
       "path": "packs/recipes",
       "type": "JournalEntry"
+    },
+    {
+      "name": "guide",
+      "label": "Runes & Remnants Guide",
+      "path": "packs/guide",
+      "type": "JournalEntry"
     }
   ],
   "url": "https://github.com/JahsonGA/Runes-and-Remnants",

@@ -9,7 +9,8 @@
 
     {{#if hasTarget}}
       <div class="rnr-target">
-        <img src="{{targetImg}}" alt="Target Image" class="portrait">
+        <img src="{{targetImg}}" alt="Target Image" class="portrait"
+             title="The creature being harvested. Its type sets the skill everyone rolls; its size sets how many helpers can join.">
         <div class="meta">
           <div class="name">{{targetName}}</div>
           <div class="sub">Type: {{type}} • CR: {{crLabel}}</div>
@@ -36,7 +37,7 @@
               <li>
                 <button type="button" class="rnr-add {{#if this.missing}}rnr-missing{{/if}}"
                         data-action="add-component" data-name="{{this.name}}"
-                        {{#if this.missing}}title="Not found in the Harvest Items compendium"{{/if}}>
+                        title="{{#if this.missing}}Not found in the Harvest Items compendium{{else}}Add {{this.name}} to the harvest list. Its cost of {{../dc}} adds to the Harvest DC of it and everything after it.{{/if}}">
                   {{this.name}}{{#if this.missing}} ⚠{{/if}}{{#if this.taken}} <span class="rnr-taken">×{{this.taken}}</span>{{/if}}
                 </button>
               </li>
@@ -50,7 +51,8 @@
           <div class="rnr-tier-header">Cost {{essence.dc}} — Essence</div>
           <ul class="rnr-list rnr-pool">
             <li>
-              <button type="button" class="rnr-add" data-action="add-component" data-name="{{essence.name}}">
+              <button type="button" class="rnr-add" data-action="add-component" data-name="{{essence.name}}"
+                      title="The creature's essence, its most potent remnant, used for the strongest enchantments. Costs {{essence.dc}}.">
                 {{essence.name}}{{#if essence.taken}} <span class="rnr-taken">×{{essence.taken}}</span>{{/if}}
               </button>
             </li>
@@ -77,7 +79,7 @@
       <h3>Harvest List</h3>
       {{#if hasHarvestList}}
         <div class="rnr-loot-controls">
-          <button type="button" data-action="clear-list">Clear</button>
+          <button type="button" data-action="clear-list" title="Empty the harvest list and start again">Clear</button>
         </div>
       {{/if}}
     </div>
@@ -99,9 +101,9 @@
               <td class="rnr-num">{{#if this.unknown}}—{{else}}+{{this.componentDC}}{{/if}}</td>
               <td class="rnr-num rnr-dc">{{#unless this.unknown}}{{this.harvestDC}}{{/unless}}</td>
               <td class="rnr-row-actions">
-                <button type="button" data-action="move-up" title="Move up">▲</button>
-                <button type="button" data-action="move-down" title="Move down">▼</button>
-                <button type="button" data-action="remove-component" title="Remove">✕</button>
+                <button type="button" data-action="move-up" title="Move up: parts near the top are cut first, so they're the safest">▲</button>
+                <button type="button" data-action="move-down" title="Move down: parts near the bottom are the first lost on a low roll">▼</button>
+                <button type="button" data-action="remove-component" title="Take this part off the harvest list">✕</button>
               </td>
             </tr>
           {{/each}}
@@ -120,7 +122,8 @@
     <!-- Assessor -->
     <div class="rnr-role">
       <h4>
-        <img data-role="assessor" src="icons/sundries/books/book-backed-wood-tan.webp" class="role-icon" alt="Assessor Icon">
+        <img data-role="assessor" src="icons/sundries/books/book-backed-wood-tan.webp" class="role-icon" alt="Assessor Icon"
+             title="Assessor: rolls Intelligence with the creature's skill to judge where to cut">
         Assessor
       </h4>
       {{#if assessor}}
@@ -134,6 +137,7 @@
           {{#each availableForAssessor}}
             <div class="rnr-dropdown-entry"
                  data-action="set-assessor"
+                 title="Make {{name}} the Assessor"
                  data-actor-id="{{id}}"
                  data-actor-name="{{name}}"
                  data-actor-img="{{img}}">
@@ -148,7 +152,8 @@
     <!-- Harvester -->
     <div class="rnr-role">
       <h4>
-        <img data-role="harvester" src="icons/tools/hand/saw-hacksaw-brass-grey.webp" class="role-icon" alt="Harvester Icon">
+        <img data-role="harvester" src="icons/tools/hand/saw-hacksaw-brass-grey.webp" class="role-icon" alt="Harvester Icon"
+             title="Harvester: rolls Dexterity with the same skill to cut the parts free">
         Harvester
       </h4>
       {{#if harvester}}
@@ -162,6 +167,7 @@
           {{#each availableForHarvester}}
             <div class="rnr-dropdown-entry"
                  data-action="set-harvester"
+                 title="Make {{name}} the Harvester"
                  data-actor-id="{{id}}"
                  data-actor-name="{{name}}"
                  data-actor-img="{{img}}">
@@ -176,7 +182,8 @@
     <!-- Helpers -->
     <div class="rnr-role">
       <h4>
-        <img data-role="helper" src="icons/containers/kitchenware/goblet-skeletal-black.webp" class="role-icon" alt="Helper Icon">
+        <img data-role="helper" src="icons/containers/kitchenware/goblet-skeletal-black.webp" class="role-icon" alt="Helper Icon"
+             title="Helpers: each adds a bonus from their proficiency, up to the limit the creature's size allows">
         Helpers
       </h4>
       {{#if helpers.length}}
@@ -197,6 +204,7 @@
         {{#each availableHelpers}}
           <div class="rnr-dropdown-entry"
                data-action="add-helper"
+               title="Add {{name}} as a helper"
                data-actor-id="{{id}}"
                data-actor-name="{{name}}"
                data-actor-img="{{img}}">
@@ -221,7 +229,8 @@
 
     <hr>
     <div class="actions">
-      <button class="primary" data-action="start-harvest">Start Harvest</button>
+      <button class="primary" data-action="start-harvest"
+              title="Roll the Assessor and the Harvester. Their combined total, plus the helpers' bonus, is checked against each part's Harvest DC in list order.">Start Harvest</button>
     </div>
   </div>
 
