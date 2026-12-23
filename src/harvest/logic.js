@@ -503,6 +503,23 @@ export function findCompendiumEntry(loot, itemName, creatureType) {
  * @param {Array<{id: string, active: boolean, isGM: boolean}>} users
  * @returns {string|null} the executor's user id, or null if no GM is connected
  */
+/**
+ * Whether a user may put this actor into a harvest role.
+ *
+ * A GM may pick anyone. A player may pick an actor they can at least see,
+ * and any player character, because party members help each other harvest.
+ * What a player can't pick is an NPC the GM hasn't shown them: listing one
+ * would leak its name and portrait, and its skills would roll for the party.
+ *
+ * @param {object} actor  { canSee, isPC, hasPlayerOwner }
+ * @param {boolean} isGM  whether the user choosing is a GM
+ */
+export function canPickForRole({ canSee = false, isPC = false, hasPlayerOwner = false } = {}, isGM = false) {
+  if (isGM) return true;
+  if (canSee) return true;
+  return isPC && hasPlayerOwner;
+}
+
 export function pickExecutorId(users = []) {
   const gmIds = (users ?? [])
     .filter(u => u?.active && u?.isGM && u?.id)
