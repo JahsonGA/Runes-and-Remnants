@@ -515,7 +515,9 @@ export class HarvestMenu extends Application {
           name: itemDoc.name,
           img: itemDoc.img,
           rarity: itemDoc.system?.rarity ?? "",
-          detail: entry.componentDC ? `DC ${entry.componentDC}` : null
+          // What this part added to the Harvest DC, written the way the chat
+          // card writes it. "DC 5" read as a check still to roll.
+          detail: entry.componentDC ? `+${entry.componentDC} DC` : null
         });
         await grantMaterial({
           item: itemDoc,
