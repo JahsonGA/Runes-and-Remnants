@@ -269,7 +269,9 @@ for (const [i, page] of PAGES.entries()) {
 await db.put(`!journal!${entryId}`, {
   _id: entryId,
   name: ENTRY_NAME,
-  pages: [],
+  // Foundry loads only the pages an entry lists here; left empty, a full
+  // rebuild would ship a journal that opens blank.
+  pages: pageIds,
   folder: null,
   sort: 0,
   ownership: { default: 2 },   // observers can read it; it is player-facing
