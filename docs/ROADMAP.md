@@ -177,9 +177,9 @@ module is two majors stale. Three concrete breakages were found and fixed:
 | `renderTokenHUD` used jQuery (`html.find`) | v13 migrated TokenHUD to ApplicationV2, which passes a native `HTMLElement`. `html.find` is not a function → **the cleaver button never renders, so the module has no entry point at all** | Normalise `html` to an element, build the button with the DOM API |
 | CSS assumed `.window-content` is the themed surface | v13 added CSS Layers and reworked app chrome | Paint the application root as well |
 
-**Good news:** `Application` (ApplicationV1) is supported **through v15** and is
-not removed until **v16**, so `HarvestMenu extends Application` needs no
-rewrite. A single build can span v11–v14.
+**Update:** v14 logs that the V1 `Application` framework is deprecated. The hub
+and the harvest menu now extend `RnrWindow` (`src/ui/window.js`), which is
+ApplicationV2 from v12 and V1 on v11, so a single build still spans v11–v14.
 
 **Still open — requires a real Foundry instance, cannot be verified from the repo:**
 

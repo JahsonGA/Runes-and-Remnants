@@ -26,6 +26,7 @@ import {
 import { RewardPanel } from "../ui/reward-panel.js";
 import { crLabel, sizeName } from "../ui/labels.js";
 import { runWithProgress } from "../ui/qol.js";
+import { RnrWindow, openWindows } from "../ui/window.js";
 
 /**
  * The index of every pack harvested items can come from: this module's own,
@@ -47,7 +48,7 @@ async function loadHarvestIndex() {
   return loot;
 }
 
-export class HarvestMenu extends Application {
+export class HarvestMenu extends RnrWindow {
   constructor(initialTokenDoc = null, options = {}) {
     super(options);
     this.targetToken = initialTokenDoc ?? null;
@@ -67,18 +68,17 @@ export class HarvestMenu extends Application {
     this.helpers = [];
   }
 
-  static get defaultOptions() {
-    return foundry.utils.mergeObject(super.defaultOptions, {
-      id: "rnr-harvest-menu",
-      title: "Harvest Materials",
-      // The harvest panel renders standalone as well as inside the hub, so a
-      // bare HarvestMenu still works for macros and older integrations.
-      template: "modules/runes-and-remnants/templates/panels/harvest.html",
-      width: 700,
-      height: "auto",
-      classes: ["rnr-harvest", "grimdark"]
-    });
-  }
+  // Read by RnrWindow, which turns it into ApplicationV2 or V1 options.
+  static RNR_WINDOW = {
+    id: "rnr-harvest-menu",
+    title: "Harvest Materials",
+    // The harvest panel renders standalone as well as inside the hub, so a
+    // bare HarvestMenu still works for macros and older integrations.
+    template: "modules/runes-and-remnants/templates/panels/harvest.html",
+    width: 700,
+    height: "auto",
+    classes: ["rnr-harvest", "grimdark"]
+  };
 
   // ---------------------- Data Loading ----------------------
 
@@ -646,8 +646,8 @@ export class HarvestMenu extends Application {
 
   /** Closes every Harvest Menu open on this client. */
   static closeAll() {
-    for (const app of Object.values(ui.windows ?? {})) {
-      if (app instanceof HarvestMenu) app.close();
+    for (const app of openWindows()) {
+      if (app instanceof HarvestMenu && app.rendered) app.close();
     }
   }
 }
