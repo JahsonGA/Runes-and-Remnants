@@ -24,6 +24,8 @@ export const FINISH_MS = 450;
 const lastPlace = new Map();
 
 export function prefersReducedMotion(win = globalThis) {
+  // The module's own Reduce motion setting counts as well as the OS one.
+  if (win.document?.body?.classList?.contains("rnr-a11y-motion")) return true;
   return Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
 }
 

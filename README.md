@@ -80,6 +80,16 @@ The loop is **Kill → Harvest → Craft → Enchant → Evolve**. A single **Ru
 - Disabled — Only GMs can initiate harvests.  
 - Regardless, the menu updates **in real-time** for all connected users.
 
+### Accessibility
+Each person sets these for their own screen, under **Configure Settings → Runes & Remnants**. They don't change anyone else's view.
+
+- **Text size:** Normal, Larger (115%) or Largest (130%).
+- **High contrast:** brighter text, solid black backgrounds, light borders and a strong focus outline. All text reaches 7:1 contrast.
+- **Readable font:** a plain font (Verdana) with wider letter and line spacing, which many people with dyslexia find easier to read.
+- **Reduce motion:** stops the sliding, pulsing and shimmering animations. They also stop if your computer's reduced-motion setting is on.
+
+Whatever the settings, no text is smaller than 12px, everything meets WCAG AA contrast, and rarity is always written out as well as shown by colour.
+
 ### Roll Integration
 - Uses Foundry’s built-in 5e skill system (no custom roll formulas required).
 - Rolls automatically post results via `ChatMessage.create()`.

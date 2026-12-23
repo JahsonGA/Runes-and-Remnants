@@ -8,6 +8,7 @@ import { registerExtraSettings, loadExtraRecipes } from "./src/craft/extras.js";
 import { executeCraft, isCraftExecutor } from "./src/craft/execute.js";
 import { executeEnchant, isEnchantExecutor } from "./src/enchant/execute.js";
 import { registerConfirmSetting } from "./src/ui/confirm.js";
+import { registerAccessibilitySettings, initAccessibility } from "./src/ui/accessibility.js";
 import { RewardPanel, showRewardToOwner } from "./src/ui/reward-panel.js";
 import { isRecipient } from "./src/ui/reward-broadcast.js";
 import { buildApi, READY_HOOK } from "./src/api.js";
@@ -43,6 +44,8 @@ Hooks.once("init", () => {
  */
 Hooks.once("init", () => registerExtraSettings());
 Hooks.once("init", () => registerConfirmSetting());
+Hooks.once("init", () => registerAccessibilitySettings());
+Hooks.once("ready", () => initAccessibility());
 Hooks.once("ready", () => loadExtraRecipes());
 
 /**
