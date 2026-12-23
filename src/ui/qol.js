@@ -139,6 +139,18 @@ export function glidePill(container, key, { active = ".active", underline = fals
   return pill;
 }
 
+/**
+ * The first element in what Foundry hands activateListeners. That is a jQuery
+ * list of the template's top-level nodes, and a template that opens with a
+ * comment puts a comment and a text node first, so html[0] is not the window.
+ */
+export function rootElement(html) {
+  const nodes = typeof html?.toArray === "function" ? html.toArray()
+    : (html && typeof html.length === "number" && !html.nodeType) ? Array.from(html)
+    : [html];
+  return nodes.find(n => n?.nodeType === 1) ?? null;
+}
+
 /** Forget remembered places. For tests. */
 export function resetGlide() {
   lastPlace.clear();
