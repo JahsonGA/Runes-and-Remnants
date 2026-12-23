@@ -62,6 +62,8 @@ describe("the shipped Guide pack", () => {
     expect(entries[0].ownership?.default).toBe(2);   // every player can read it
     const shipped = await readJournalPages("packs/guide");
     expect(shipped.map(p => p.name)).toEqual(pages.map(p => p.name));
+    // Foundry loads only the pages the entry lists, so every one must be linked.
+    expect([...entries[0].pages].sort()).toEqual(shipped.map(p => p._id).sort());
     for (const [i, p] of shipped.entries()) {
       expect(p.text.content, `"${p.name}" is stale: run npm run build:guide`).toBe(pages[i].html.trim());
     }

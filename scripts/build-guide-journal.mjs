@@ -47,8 +47,10 @@ const db = new ClassicLevel(PACK, { valueEncoding: "json" });
 await db.open();
 await db.clear();
 
+const pageIds = [];
 for (const [i, page] of pages.entries()) {
   const pageId = idFor(`${GUIDE_NAME}::${page.name}`);
+  pageIds.push(pageId);
   const key = `!journal.pages!${entryId}.${pageId}`;
   await db.put(key, {
     _id: pageId,
@@ -66,7 +68,9 @@ for (const [i, page] of pages.entries()) {
 await db.put(`!journal!${entryId}`, {
   _id: entryId,
   name: GUIDE_NAME,
-  pages: [],
+  // Foundry loads only the pages an entry lists here. Left empty, the pages
+  // sit in the pack but the journal opens blank.
+  pages: pageIds,
   folder: null,
   sort: 0,
   ownership: { default: 2 },   // everyone can read it
