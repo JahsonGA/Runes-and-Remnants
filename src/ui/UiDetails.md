@@ -10,6 +10,7 @@ Shared UI glue that no single system owns.
 | [`reward-broadcast.js`](reward-broadcast.js) | Who a reward is addressed to. Pure |
 | [`summary-card.js`](summary-card.js) | The shared chat card for "what just happened": heading, facts, roll line, one table, outcome, notes. Pure and HTML-escaped; styled by the `.rnr-harvest-summary` rules. Crafting, brewing and enchanting all post through it, so they read like the Harvest Summary |
 | [`labels.js`](labels.js) | Words for dnd5e keys: ability names, sizes, fractional CR, rarity, hours. Pure |
+| [`qol.js`](qol.js) | The motion details that need script: `runWithProgress` (busy button fill, green/red/neutral finish) and `glidePill` (sliding mode highlight and tab underline that survive a re-render). The CSS-only ones live under "QoL motion" in module.css |
 
 ---
 

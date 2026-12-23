@@ -58,7 +58,16 @@
         </div>
       {{/if}}
     {{else}}
-      <p class="muted">Loading compendium (Harvest Items)…</p>
+      <div class="rnr-skeleton" role="status">
+        <span class="rnr-sr-only">Loading harvest items…</span>
+        <div class="rnr-skel-line rnr-skel-head" aria-hidden="true"></div>
+        <div class="rnr-skel-line" aria-hidden="true"></div>
+        <div class="rnr-skel-line" aria-hidden="true"></div>
+        <div class="rnr-skel-line rnr-skel-short" aria-hidden="true"></div>
+        <div class="rnr-skel-line rnr-skel-head" aria-hidden="true"></div>
+        <div class="rnr-skel-line" aria-hidden="true"></div>
+        <div class="rnr-skel-line rnr-skel-short" aria-hidden="true"></div>
+      </div>
     {{/if}}
 
     <hr>

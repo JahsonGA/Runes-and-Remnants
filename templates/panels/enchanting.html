@@ -11,11 +11,13 @@
   <div class="rnr-card rnr-card-pinned">
     <div class="rnr-loot-header">
       <h3>{{#if (eq enchantMode "evolve")}}Ancestral Weapon{{else}}Enchanting{{/if}}</h3>
-      <div class="rnr-loot-controls">
+      <div class="rnr-loot-controls" data-glide="enchant-mode" role="group" aria-label="Mode">
         <button type="button" data-action="enchant-mode" data-mode="bind"
-                class="{{#if (eq enchantMode "bind")}}active{{/if}}">Bind</button>
+                class="{{#if (eq enchantMode "bind")}}active{{/if}}"
+                aria-pressed="{{#if (eq enchantMode "bind")}}true{{else}}false{{/if}}">Bind</button>
         <button type="button" data-action="enchant-mode" data-mode="evolve"
-                class="{{#if (eq enchantMode "evolve")}}active{{/if}}">Evolve</button>
+                class="{{#if (eq enchantMode "evolve")}}active{{/if}}"
+                aria-pressed="{{#if (eq enchantMode "evolve")}}true{{else}}false{{/if}}">Evolve</button>
       </div>
     </div>
 
