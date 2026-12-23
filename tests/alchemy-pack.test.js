@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readPack } from "./read-pack.mjs";
-import { REMEDY_NAME } from "../src/data/alchemy-effects.js";
+import { REMEDY_NAME, REMEDY_ITEM_ID } from "../src/data/alchemy-effects.js";
 import { ALCHEMY_INGREDIENTS, ALCHEMY_SRD_ITEM } from "../src/data/alchemy.js";
 import { analyseConcoction } from "../src/craft/logic.js";
 import { concoctionItemNames } from "../src/craft/grant.js";
@@ -76,6 +76,11 @@ describe("alchemy pack — integrity", () => {
     expect(new Set(items.map(i => i._id)).size).toBe(items.length);
   });
 
+  it("every remedy keeps the id it shipped with, so build:alchemy can't re-id them", () => {
+    expect(Object.keys(REMEDY_ITEM_ID).sort()).toEqual(Object.values(REMEDY_NAME).sort());
+    for (const [name, id] of Object.entries(REMEDY_ITEM_ID)) expect(byName.get(name)?._id, name).toBe(id);
+  });
+
   it("names are unique", () => {
     expect(byName.size).toBe(items.length);
   });
@@ -114,8 +119,17 @@ describe("alchemy pack — integrity", () => {
 
   it("every entry says what it is before saying what it does", () => {
     for (const i of items) {
-      expect(i.system.description?.value?.length ?? 0, `"${i.name}" has no description`)
-        .toBeGreaterThan(60);
+      const html = i.system.description?.value ?? "";
+      // Count the words a reader sees, not the markup around them.
+      const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      expect(text.length, `"${i.name}" has no description`).toBeGreaterThan(60);
+      expect(html, `"${i.name}" should open with its flavour line`).toMatch(/^<p><em>/);
+    }
+  });
+
+  it("no description carries markup pasted in from somewhere else", () => {
+    for (const i of items) {
+      expect(i.system.description?.value ?? "", i.name).not.toMatch(/<pre|<code|style=/);
     }
   });
 

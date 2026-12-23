@@ -67,6 +67,27 @@ export const REMEDY_NAME = {
 };
 
 /**
+ * The compendium id each remedy shipped with.
+ *
+ * Worlds link to these items by id: actors that were given one, journal links
+ * and dnd5e's record of where an item came from. A rebuild that hands out new
+ * ids breaks every one of those links, so build:alchemy reuses these and only
+ * generates an id for a remedy that isn't listed here yet.
+ */
+export const REMEDY_ITEM_ID = {
+  "Sageroot Poultice":        "HLScLFGfuOQZbQsn",
+  "Mandrake Decoction":       "7s1QXLuQfMMWRuSS",
+  "Hyancinth Tincture":       "1FcUf0RcYHMDur42",
+  "Fennel Silk Compress":     "Y8lMtr2auODVqUfc",
+  "Arrow Root Liniment":      "r4vzsdfMbkXgsQG7",
+  "Primordial Balm":          "pKm0VvAjvzfasmQ3",
+  "Silver Hibiscus Infusion": "5DWPU4SFiPL7llyl",
+  "Bloodgrass Mash":          "netzZNbD15sDuUAS",
+  "Wyrmtongue Extract":       "YH3JfZ0C22BpqTcw",
+  "Basilisk Breath Vapour":   "WeDlTZDTXBk1QkR2"
+};
+
+/**
  * What a base effect rolls.
  *
  * `mod: true` means the crafter's Alchemy modifier is added — that is what
