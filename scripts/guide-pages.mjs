@@ -111,7 +111,7 @@ function gettingStarted() {
 <ol>
   <li><strong>Harvest:</strong> pick parts from the corpse, assign who does the work, and roll.</li>
   <li><strong>Crafting:</strong> build weapons, armour and kit from those parts, or brew potions and poisons.</li>
-  <li><strong>Enchanting:</strong> bind a part into an item you own to give it a magic property, or grow an ancestral weapon.</li>
+  <li><strong>Enchanting:</strong> bind a part into an item you own to give it a magic property.</li>
 </ol>
 <h2>A first session</h2>
 <ol>
@@ -193,9 +193,7 @@ function enchantingPage() {
 <p>A poor roll can still bind the enchantment, but with a <strong>flaw</strong>: a drawback that comes with it.</p>
 <h2>Remnant tiers</h2>
 <table><thead><tr><th>Remnant</th><th>Rarity</th><th>DC</th><th>Hours</th></tr></thead><tbody>${tiers}</tbody></table>
-<p>Attunement doubles the hours. A consumable takes a tenth of them.</p>
-<h2>Evolve</h2>
-<p>An ancestral weapon grows with its wielder. The GM awards spirit points for deeds it takes part in, and each point unlocks abilities on the weapon. Spending a remnant on it also gives spirit points, but then the weapon can't be enchanted the ordinary way.</p>`;
+<p>Attunement doubles the hours. A consumable takes a tenth of them.</p>`;
 }
 
 function settingsPage() {

@@ -1,14 +1,11 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { buildApi, API_VERSION, CONTENT_TYPES, READY_HOOK } from "../src/api.js";
 import { clearExtraRecipes, getRecipe, allRecipes, registerExtraRecipes } from "../src/craft/logic.js";
-import { clearSpiritAbilities, getAbility } from "../src/enchant/spirit.js";
 import { MANUFACTURING_TABLE } from "../src/data/manufacturing.js";
-import { SPIRIT_ABILITIES } from "../src/data/spirit.js";
 import { PACK_OWNER } from "../src/craft/extras.js";
 
 afterEach(() => {
   clearExtraRecipes();
-  clearSpiritAbilities();
 });
 
 const blade = { name: "Hollowsteel Blade", category: "Expansion Weapons", tools: ["Smith's tools"], hours: 12, dc: 16 };
@@ -50,12 +47,9 @@ describe("public API", () => {
     expect(api.registered.recipes()).toHaveLength(1);
   });
 
-  it("registers spirit abilities that the enchanting code then finds", () => {
-    const api = buildApi();
-    api.register.spiritAbilities([{ name: "Emberwake", tier: "lesser", kinds: ["weapon"], effect: "Warm." }],
-      { source: "Test Expansion" });
-    expect(getAbility("Emberwake")).toBeTruthy();
-    expect(api.list.spiritAbilities()).toHaveLength(SPIRIT_ABILITIES.length + 1);
+  it("has no spirit-ability registry now that ancestral weapons are gone", () => {
+    expect(CONTENT_TYPES).toEqual(["recipes", "harvestTables"]);
+    expect(buildApi().register.spiritAbilities).toBeUndefined();
   });
 
   it("unregister removes only that owner's entries", () => {

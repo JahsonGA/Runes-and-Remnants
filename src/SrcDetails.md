@@ -23,9 +23,8 @@ by editing `data/`:
 
 ```js
 Hooks.once("runesAndRemnants.ready", (api) => {
-  if (!api.version.startsWith("1.")) return;            // major = breaking
+  if (!api.version.startsWith("2.")) return;            // major = breaking
   api.register.recipes([...], { source: "My Expansion" });
-  api.register.spiritAbilities([...], { source: "My Expansion" });
 
   // API 1.1+: creature harvest tables
   api.register.harvestTables([
