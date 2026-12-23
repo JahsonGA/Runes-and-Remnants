@@ -4,7 +4,8 @@
 ![FoundryVTT](https://img.shields.io/badge/FoundryVTT-Compatible-success?style=flat-square)
 ![License: MPL-2.0](https://img.shields.io/badge/License-MPL--2.0-green.svg?style=flat-square)
 ![CI](https://img.shields.io/github/actions/workflow/status/JahsonGA/Runes-and-Remnants/ci.yml?label=CI&style=flat-square)
-![Static Badge](https://img.shields.io/badge/Development_Stage-Beta_(v2.0.2v4)--Active-orange?style=flat-square)
+![Stable release](https://img.shields.io/github/v/release/JahsonGA/Runes-and-Remnants?label=stable&style=flat-square)
+![Beta release](https://img.shields.io/github/v/release/JahsonGA/Runes-and-Remnants?include_prereleases&label=beta&color=orange&style=flat-square)
 
 ---
 
