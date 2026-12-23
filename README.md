@@ -1,5 +1,5 @@
 # Runes and Remnants  
-*A Foundry VTT module inspired by Heliana’s Guide to Monster Hunting and the legacy of Ancestral Weapons.*
+*A Foundry VTT module inspired by Heliana’s Guide to Monster Hunting.*
 
 ![FoundryVTT](https://img.shields.io/badge/FoundryVTT-v11--v14-success?style=flat-square)
 ![License: MPL-2.0](https://img.shields.io/badge/License-MPL--2.0-green.svg?style=flat-square)
@@ -13,7 +13,7 @@
 **Runes and Remnants** introduces a modular **monster harvesting** and **upgradable weapon** system for Foundry VTT.  
 Game Masters and players can harvest slain creatures using a **streamlined, grimdark Harvest Menu** that automates rolls, helper bonuses, and loot generation.
 
-Inspired by *Heliana’s Guide to Monster Hunting* and *Ancestral Weapons*, this module forms the foundation of a complete **Rynok-style monster hunting and forging system**, designed for flexibility and future expansions.
+Inspired by *Heliana’s Guide to Monster Hunting*, this module forms the foundation of a complete **Rynok-style monster hunting and forging system**, designed for flexibility and future expansions.
 
 The loop is **Kill → Harvest → Craft → Enchant**. A single **Runes Hub** window holds the Harvest, Crafting and Enchanting tabs. Crafting covers manufactured gear and alchemy (potions and brews), enchanting binds a remnant to an item, and every craft, brew and binding posts a summary card to chat in the same layout as the Harvest Summary. A reward panel shows what each action yielded.
 
