@@ -34,6 +34,18 @@ describe("alchemy pack ↔ what the code asks for", () => {
     expect(strays, `dead weight in the pack: ${strays.join(", ")}`).toEqual([]);
   });
 
+  it("each packed remedy is as rare as the ingredient that makes it", () => {
+    // Basilisk Breath is very rare, but its item was packed as common while
+    // the code misread "very-rare". The pack is what the compendium shows.
+    const wrong = [];
+    for (const [ingredient, name] of Object.entries(REMEDY_NAME)) {
+      const item = byName.get(name);
+      const want = analyseConcoction(benchFor(ingredient)).rarity;
+      if (item && item.system?.rarity !== want) wrong.push(`${name}: ${item.system?.rarity}, want ${want}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
   it("every brew with no SRD equivalent resolves to a packed item", () => {
     // The real contract, walked end to end: compose the bench the way the
     // crafting tab would, ask for the names it would ask for, and confirm
