@@ -8,7 +8,7 @@ foundation layer the crafting/rune systems will build on.
 | File | Lines | Purpose |
 |---|---|---|
 | [`logic.js`](logic.js) | ~330 | Pure game logic: modifiers, essence table, rolls, DC/unlock resolution, item granting |
-| [`menu.js`](menu.js) | ~390 | `HarvestMenu extends Application` — UI, role assignment, harvest execution |
+| [`menu.js`](menu.js) | ~390 | `HarvestMenu extends RnrWindow` (ApplicationV2 from Foundry v12, V1 on v11) — UI, role assignment, harvest execution |
 
 Deep dives: [`LogicBreakdown.md`](LogicBreakdown.md) · [`MenuBreakdown.md`](MenuBreakdown.md)
 
@@ -62,7 +62,7 @@ Each helper adds full proficiency if trained, half (floored) if not.
 
 ## `menu.js`
 
-`HarvestMenu extends Application`. Registered as `rnr-harvest-menu`, renders
+`HarvestMenu extends RnrWindow` ([`src/ui/window.js`](../ui/window.js)): ApplicationV2 from Foundry v12, V1 `Application` on v11. Registered as `rnr-harvest-menu`, renders
 [`templates/panels/harvest.html`](../../templates/panels/harvest.html). Subclassed by [`RunesHub`](../hub/HubDetails.md), which renders it inside the tabbed shell.
 
 ### Instance state

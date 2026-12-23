@@ -43,6 +43,7 @@ collects the Playwright files and fails on the missing runner.
 | [`brew-time.test.js`](brew-time.test.js) | 7 | Brew rarity from the rarest ingredient (either spelling), and brew time: 10 minutes below rare, 1 hour from rare up |
 | [`labels.test.js`](labels.test.js) | 4 | Ability, size, CR, rarity and hour labels shown in place of dnd5e keys |
 | [`qol-root.test.js`](qol-root.test.js) | 4 | Finding the hub window in the node list Foundry passes, past the template's leading comment |
+| [`window.test.js`](window.test.js) | 8 | The hub's base window: ApplicationV2 where Foundry has it, V1 on v11; options, listeners, both window registries, and keeping every scroll region's position |
 | [`deprecated-globals.test.js`](deprecated-globals.test.js) | 1 | Template helpers called through `foundry.applications.handlebars`, not the globals v15 removes |
 | [`craft-panel.test.js`](craft-panel.test.js) | 11 | Reagent include/exclude, and the button promising what the list shows |
 | [`craft-concoct.test.js`](craft-concoct.test.js) | 45 | Formula composition, stacking rules, riders, brew signatures |

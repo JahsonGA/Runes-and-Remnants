@@ -26,7 +26,7 @@ import { rewardData } from "../../src/ui/reward.js";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const read = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
 
-/** The size the hub actually opens at. See RunesHub.defaultOptions. */
+/** The size the hub actually opens at. See RunesHub.RNR_WINDOW. */
 export const HUB_WIDTH = 760;
 export const HUB_HEIGHT = 720;
 

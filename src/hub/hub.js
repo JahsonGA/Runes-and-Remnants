@@ -23,6 +23,7 @@ import { EnchantPanel } from "../enchant/panel.js";
 import { requestEnchant, casterFrom } from "../enchant/execute.js";
 import { showRewardToOwner } from "../ui/reward-panel.js";
 import { runWithProgress, glidePill, rootElement } from "../ui/qol.js";
+import { openWindows } from "../ui/window.js";
 import { enchantPlan } from "../enchant/logic.js";
 import {
   unlockPatch, canUnlock, earnPatch, spendRemnantPatch, remnantValue,
@@ -50,25 +51,24 @@ export class RunesHub extends HarvestMenu {
     this.crafter = null;
   }
 
-  static get defaultOptions() {
-    return foundry.utils.mergeObject(super.defaultOptions, {
-      id: "rnr-hub",
-      title: "Runes & Remnants",
-      template: "modules/runes-and-remnants/templates/hub.html",
-      width: 760,
-      // Not "auto". The crafting catalogue runs to a hundred entries, and an
-      // auto-height window grows to fit all of them — off the bottom of the
-      // screen. A fixed frame with the catalogue scrolling inside it keeps
-      // the workbench visible while you browse.
-      height: 720,
-      resizable: true,
-      // Foundry rebuilds the DOM on every render, which drops scroll position.
-      // Without this, adding the fourth component to a harvest list throws you
-      // back to the top before you can pick the fifth.
-      scrollY: SCROLL_REGIONS,
-      classes: ["rnr-harvest", "grimdark", "rnr-hub-app"]
-    });
-  }
+  // Read by RnrWindow, which turns it into ApplicationV2 or V1 options.
+  static RNR_WINDOW = {
+    id: "rnr-hub",
+    title: "Runes & Remnants",
+    template: "modules/runes-and-remnants/templates/hub.html",
+    width: 760,
+    // Not "auto". The crafting catalogue runs to a hundred entries, and an
+    // auto-height window grows to fit all of them — off the bottom of the
+    // screen. A fixed frame with the catalogue scrolling inside it keeps
+    // the workbench visible while you browse.
+    height: 720,
+    resizable: true,
+    // Foundry rebuilds the content on every render, which drops scroll
+    // position. Without this, adding the fourth component to a harvest list
+    // throws you back to the top before you can pick the fifth.
+    scrollY: SCROLL_REGIONS,
+    classes: ["rnr-harvest", "grimdark", "rnr-hub-app"]
+  };
 
   /**
    * Opens the hub, reusing the window if it is already up.
@@ -76,7 +76,9 @@ export class RunesHub extends HarvestMenu {
    * otherwise fight the first over the same DOM node.
    */
   static open({ tokenDoc = null, tab = "harvest" } = {}) {
-    const existing = Object.values(ui.windows ?? {}).find(a => a instanceof RunesHub);
+    // Open ones only: ApplicationV2 can keep a closed window registered, and
+    // reopening that would bring back a stale harvest list.
+    const existing = openWindows().find(a => a instanceof RunesHub && a.rendered);
 
     if (existing) {
       if (tokenDoc) {
