@@ -58,9 +58,15 @@ Hooks.once("init", async () => {
     rnrCrafterPicker:   `modules/${MODULE_ID}/templates/partials/crafter.html`
   };
 
-  await loadTemplates([...Object.values(panels), `modules/${MODULE_ID}/templates/reward.html`]);
+  // v13 moved these under foundry.applications.handlebars and v15 drops the
+  // old globals. The globals are only read on v11 and v12.
+  const hb = foundry?.applications?.handlebars;
+  const load = hb?.loadTemplates ?? globalThis.loadTemplates;
+  const get  = hb?.getTemplate ?? globalThis.getTemplate;
+
+  await load([...Object.values(panels), `modules/${MODULE_ID}/templates/reward.html`]);
   for (const [name, path] of Object.entries(panels)) {
-    Handlebars.registerPartial(name, Handlebars.partials[path] ?? (await getTemplate(path)));
+    Handlebars.registerPartial(name, Handlebars.partials[path] ?? (await get(path)));
   }
 });
 
