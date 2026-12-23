@@ -991,7 +991,25 @@ tr.rnr-missing td {
   text-transform: uppercase;
   color: var(--rnr-brown-lit);
 }
-.rnr-recommend-head button {
+.rnr-recommend-plan {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--rnr-wood);
+}
+.rnr-recommend-plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.rnr-recommend-plan-title {
+  font-weight: bold;
+  font-size: calc(0.85rem * var(--rnr-text-scale, 1));
+  overflow-wrap: anywhere;
+}
+.rnr-recommend-plan-title .muted { font-weight: normal; }
+.rnr-recommend-plan-head button {
   flex: none;
   width: auto;
   min-height: 24px;

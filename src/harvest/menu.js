@@ -25,7 +25,7 @@ import {
   harvestRollMod,
   HARVEST_SKILL_KEY
 } from "./logic.js";
-import { expectedHarvestTotal, recommendComponents, propertyWeights } from "./recommend.js";
+import { expectedHarvestTotal, lowHarvestTotal, propertyWeights, buildRecommendation } from "./recommend.js";
 import { PROPERTY_LABELS } from "../data/reagents.js";
 import { RewardPanel } from "../ui/reward-panel.js";
 import { crLabel, sizeName } from "../ui/labels.js";
@@ -127,37 +127,27 @@ export class HarvestMenu extends RnrWindow {
 
   /**
    * The suggested harvest list for this creature: one part for each kind of
-   * material it offers, sized to the chosen roles' average check. With no
-   * Assessor and Harvester picked yet there is no roll to size it to.
+   * material it offers. With both roles chosen there are two plans, one that
+   * fits a low roll (made 3 times in 4) and one that fits the average roll;
+   * with no roles yet, one plan with no limit.
    */
   _recommend(type, helperBonus = 0, sameActor = false) {
     const assessorActor = this.assessor?.actorId ? game.actors.get(this.assessor.actorId) : null;
     const harvesterActor = this.harvester?.actorId ? game.actors.get(this.harvester.actorId) : null;
-    const sized = !!(assessorActor && harvesterActor);
-    const expected = sized ? expectedHarvestTotal({
+    const roll = assessorActor && harvesterActor ? {
       assessMod: harvestRollMod(assessorActor, "int", type),
       carveMod: harvestRollMod(harvesterActor, "dex", type),
       helperBonus,
       disadvantage: sameActor
-    }) : null;
+    } : null;
 
-    const { picks, covered, missed, total } =
-      recommendComponents(getHarvestOptions(type), sized ? expected : Infinity, { weights: propertyWeights() });
-    const label = p => PROPERTY_LABELS[p] ?? p;
-    const names = picks.map(p => p.name);
-    const inUse = names.length === this.harvestList.length && names.every((n, i) => n === this.harvestList[i]);
-
-    return {
-      has: picks.length > 0,
-      sized,
-      expected,
-      total,
-      names,
-      inUse,
-      picks: picks.map(p => ({ ...p, addsLabel: p.adds.map(label).join(", ") })),
-      coveredLabel: covered.map(label).join(", "),
-      missedLabel: missed.map(label).join(", ")
-    };
+    return buildRecommendation({
+      tiers: getHarvestOptions(type),
+      rolls: roll && { low: lowHarvestTotal(roll), average: expectedHarvestTotal(roll) },
+      weights: propertyWeights(),
+      labels: PROPERTY_LABELS,
+      current: this.harvestList
+    });
   }
 
   _actorSummary(actor) {
@@ -387,12 +377,14 @@ export class HarvestMenu extends RnrWindow {
   // --- Harvest List: take the recommended parts ---
   // Replaces the list rather than adding to it: the suggestion is a whole
   // plan, and its order is part of it. The list stays editable afterwards.
-  html.on("click", "[data-action='use-recommended']", () => {
+  html.on("click", "[data-action='use-recommended']", ev => {
     const { type } = this._actorSummary(this.targetActor);
     const { total: helperBonus } = computeHelperBonus(this.helpers, this._skillKeyForType(type).skillKey,
       this.targetActor?.system?.traits?.size ?? "med");
     const sameActor = !!(this.assessor?.actorId && this.assessor.actorId === this.harvester?.actorId);
-    this.harvestList = [...this._recommend(type, helperBonus, sameActor).names];
+    const plan = this._recommend(type, helperBonus, sameActor).plans
+      .find(p => p.id === ev.currentTarget.dataset.plan);
+    if (plan) this.harvestList = [...plan.names];
     this.render(true);
   });
 

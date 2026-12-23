@@ -62,10 +62,12 @@ No Foundry dependency at module scope, so every export below is unit-testable.
 | Export | Signature | Purpose |
 |---|---|---|
 | `expectedHarvestTotal` | `({ assessMod, carveMod, helperBonus, disadvantage }) → number` | Average Assessment + Carving + helpers, rounded down. 10.5 per d20, 7.175 at disadvantage |
+| `lowHarvestTotal` | `({ assessMod, carveMod, helperBonus, disadvantage }, chance = 0.75) → number` | The highest total the dice reach `chance` of the time, worked out exactly. 15 on two straight d20s, 9 at disadvantage |
+| `buildRecommendation` | `({ tiers, rolls, weights, properties, labels, current }) → { has, sized, plans, names }` | What the menu shows: a Safe and an Average plan with roles picked, one unlimited plan without |
 | `propertyWeights` | `(recipes?, enchantments?) → Record<property, number>` | How many recipes, potions and enchantments ask for each property. Registered recipes count |
 | `recommendComponents` | `(tiers, budget?, { properties?, weights? }) → { picks, covered, missed, total }` | Greedy cover: the part whose new properties are worth most per point of cost, until nothing new fits the budget |
 
-The menu shows the picks above the component pool, stars them in the pool, and *Use these* replaces the harvest list with them in pick order. With no Assessor and Harvester chosen the budget is unlimited and the text says so.
+The menu shows the plans above the component pool and stars their parts in the pool. Each plan's Use button replaces the harvest list with that plan, in pick order. With no Assessor and Harvester chosen there is one plan with no limit, and the text says so.
 
 **Helper size caps** (`computeHelperBonus`): tiny 0 · sm 1 · med 2 · lg 4 · huge 6 · grg 10 · unknown 3.
 Each helper adds full proficiency if trained, half (floored) if not.

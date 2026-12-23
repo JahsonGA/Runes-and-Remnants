@@ -134,7 +134,7 @@ function harvestingPage() {
   <li>Click parts on the left to add them to the list. You can add the same part more than once.</li>
   <li>Each part's <strong>Harvest DC</strong> is its own cost plus the cost of everything above it. Order matters: put what you want most at the top.</li>
   <li>Use ▲ and ▼ to reorder, ✕ to remove.</li>
-  <li><strong>Recommended</strong> parts are marked ★. They are one part for each kind of material the creature offers, cheapest first, with the kinds most things are made from ahead of the rest. Once you pick an Assessor and a Harvester, the suggestion only goes as far as their average roll reaches. <em>Use these</em> puts them on the list in that order; you can still change it.</li>
+  <li><strong>Recommended</strong> parts are marked ★. They are one part for each kind of material the creature offers, cheapest first, with the kinds most things are made from ahead of the rest. Once you pick an Assessor and a Harvester there are two plans: <em>Safe</em> fits a roll they make 3 times in 4, and <em>Average</em> fits their average roll. The Use button on a plan puts its parts on the list in that order; you can still change it.</li>
 </ul>
 <h2>Roles</h2>
 <ul>
