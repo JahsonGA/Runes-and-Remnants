@@ -47,6 +47,23 @@
     "Mortflesh Powder": { "form": "powder", "text": "A dark purple powder that grows on moss in cold, dark places. Vain nobles paint it on to hide their years, never knowing what a catalyst could make of it." },
     "Tail Leaf": { "form": "leaf", "text": "A very fuzzy, dark green leaf shaped like a disc with three thick strands hanging from it, which hums in the hand." },
     "Voidroot": { "form": "root", "text": "A thick, dark grey root from the harshest deserts and ice fields that strains upward as it’s pulled, as if it wants to fly away. Herbalists tie it down before they dig." },
-    "Wisp Stalks": { "form": "fungus", "text": "An incredibly rare fungus that has become something of a fable among herbalists: a large, translucent-blue bulbous cap on a thin stem, in small clusters deep in damp caves and forests." }
+    "Wisp Stalks": { "form": "fungus", "text": "An incredibly rare fungus that has become something of a fable among herbalists: a large, translucent-blue bulbous cap on a thin stem, in small clusters deep in damp caves and forests." },
+
+    "Ashpetal": { "form": "leaf", "text": "Grey petals that flake like ash from a cold fire, found on dry slopes after a burn. Chewed, they numb the mouth; brewed, they put a hard skin over a body's aches for an hour or so." },
+    "Clotwort": { "form": "leaf", "text": "A low, rubbery weed with dark red sap that sets like wax in the air. Pressed into a wound, it closes the bleeding before anything else can be done for it." },
+    "Cindermint": { "form": "leaf", "text": "A pale mint whose leaves feel cold to the touch even at noon. Caravan drovers tuck sprigs under their collars, and flies give anyone wearing it a wide berth." },
+    "Drowsy Bellcap": { "form": "fungus", "text": "A small mushroom with a drooping, bell-shaped cap that grows on rotting logs and cave floors. Its smell alone makes the eyelids heavy, and the sleep it brings is the kind that actually mends." },
+    "Owl's Lantern": { "form": "seed", "text": "Round yellow seed heads that hold a faint glow long after they are picked, like an owl's eye in the dark. Scouts and tunnel crews swallow the brew before they put out their light." },
+    "Steelheart Clover": { "form": "leaf", "text": "A clover with leaves the colour of polished iron, growing in the thin soil of high passes. Old soldiers keep one pressed in a pocket and swear by it more than by any prayer." },
+    "Blindweed Milk": { "form": "liquid", "text": "A white milk that weeps from the cut stems of a marsh weed. It stings like brine, and a splash across the eyes leaves a body blind until the tears wash it out." },
+    "Dreamfern Sap": { "form": "liquid", "text": "Clear, slow sap drawn from the curled heads of a swamp fern. One drop on the tongue and the world goes soft and far away; kidnappers and surgeons both carry it." },
+    "Witchglass Pollen": { "form": "powder", "text": "A glittering, faintly green pollen that drifts off a hillside flower in late summer. Breathed in, it fills the head with a dread that has no cause and will not be argued with." },
+    "Ghostcap Spores": { "form": "fungus", "text": "Fine white spores puffed from a translucent mushroom that grows only where no light has ever reached. Those who breathe them start seeing shapes at the edge of every shadow." },
+    "Bitterbark": { "form": "wood", "text": "Thin strips of a dark, oily bark with a taste so bitter it lingers for days. Mixed into a poison, it stops the body from healing until the poison has run its course." },
+    "Lingerroot": { "form": "root", "text": "A knotted brown root that keeps growing in the jar after it is pulled. Whatever it is brewed with seems to take its stubbornness and stays in the blood twice as long." },
+    "Heartsbloom": { "form": "leaf", "text": "A rose-red bloom shaped like a cupped hand, found in sunny glades and meadows. Its scent makes strangers seem like old friends, and the brew goes much further than that." },
+    "Wardmoss": { "form": "leaf", "text": "A dense moss that grows on rock struck by lightning, frost or fire, and takes on the colour of whatever struck it. Brewed, it lends the drinker the same toughness against that element." },
+    "Clearwater Lily": { "form": "leaf", "text": "A white lily that only opens on water so clean the bottom can be seen. Its brew flushes sickness and poison from the body as surely as a spring flushes a stream." },
+    "Veilthorn": { "form": "wood", "text": "A grey, half-transparent thorn bush that seems to fade when looked at directly. Rubbed on the skin, the oil from its stems lets a body slip partway out of the world." }
   }
 }

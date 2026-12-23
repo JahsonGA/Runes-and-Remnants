@@ -57,6 +57,7 @@ export function composeEffect(effectName, modifierNames = [], alchemyMod = null)
 
   const out = {
     kind: base.kind,
+    healType: base.healType ?? null,
     count: base.count ?? null,
     die: base.die ?? null,
     mod: Boolean(base.mod),
@@ -89,6 +90,14 @@ export function composeEffect(effectName, modifierNames = [], alchemyMod = null)
         out.die = stepDie(out.die, t.stepDie);
       }
       if (t.halveDuration && out.duration?.flat) out.duration = { ...out.duration, flat: out.duration.flat / 2 };
+    }
+
+    // Lingerroot. A rolled duration (Mandrake's 2d12 hours) doubles its dice,
+    // the same way a doubled healing roll does.
+    if (t.doubleDuration && out.duration) {
+      out.duration = out.duration.flat != null
+        ? { ...out.duration, flat: out.duration.flat * 2 }
+        : { ...out.duration, count: (out.duration.count ?? 1) * 2 };
     }
 
     if (t.dropMod) out.mod = false;
@@ -193,7 +202,9 @@ export function describeEffect(effect) {
   const verb = { heal: "Heals", damage: "Deals", buff: "Grants", control: "", utility: "" }[effect.kind] ?? "";
   const parts = [];
 
-  if (effect.formula) {
+  if (effect.formula && effect.healType === "temphp") {
+    parts.push(`Grants ${effect.formula} temporary hit points${effect.perRound ? " per round" : ""}.`);
+  } else if (effect.formula) {
     const type = effect.damageType ? ` ${effect.damageType}` : "";
     const per = effect.perRound ? " per round" : "";
     parts.push(`${verb} ${effect.formula}${type}${effect.kind === "damage" ? " damage" : ""}${per}.`.trim());
@@ -225,6 +236,9 @@ function formatDuration(d) {
     const rounds = Math.floor(d.flat * ROUNDS_PER_MINUTE);
     return `${rounds} round${rounds === 1 ? "" : "s"}`;
   }
+
+  // Half of a 1-round effect is still the round it lands in.
+  if (d.flat < 1 && /^rounds?$/.test(unit)) return "1 round";
 
   const plural = d.flat === 1 ? unit.replace(/s$/, "") : unit.replace(/([^s])$/, "$1s");
   return `${d.flat} ${plural}`;

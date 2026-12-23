@@ -63,7 +63,19 @@ export const REMEDY_NAME = {
 
   // ---- poison and debuff ----
   "Wyrmtongue Petals": "Wyrmtongue Extract",
-  "Basilisk Breath":   "Basilisk Breath Vapour"
+  "Basilisk Breath":   "Basilisk Breath Vapour",
+
+  // ---- Runes & Remnants originals ----
+  "Ashpetal":          "Ashpetal Tincture",
+  "Clotwort":          "Clotwort Poultice",
+  "Cindermint":        "Cindermint Compress",
+  "Drowsy Bellcap":    "Bellcap Infusion",
+  "Owl's Lantern":     "Owl's Lantern Tincture",
+  "Steelheart Clover": "Steelheart Infusion",
+  "Blindweed Milk":    "Blindweed Extract",
+  "Dreamfern Sap":     "Dreamfern Extract",
+  "Witchglass Pollen": "Witchglass Vapour",
+  "Ghostcap Spores":   "Ghostcap Vapour"
 };
 
 /**
@@ -84,7 +96,17 @@ export const REMEDY_ITEM_ID = {
   "Silver Hibiscus Infusion": "5DWPU4SFiPL7llyl",
   "Bloodgrass Mash":          "netzZNbD15sDuUAS",
   "Wyrmtongue Extract":       "YH3JfZ0C22BpqTcw",
-  "Basilisk Breath Vapour":   "WeDlTZDTXBk1QkR2"
+  "Basilisk Breath Vapour":   "WeDlTZDTXBk1QkR2",
+  "Ashpetal Tincture":       "Z2gn0i5C3WFCfnKd",
+  "Bellcap Infusion":        "2X3KJyt3u9hIpjQ8",
+  "Blindweed Extract":       "KmPvpfQiQ6zlzG2C",
+  "Cindermint Compress":     "vSgnJuq9hIBcyRsl",
+  "Clotwort Poultice":       "qs9Gy2kyqaLIXweN",
+  "Dreamfern Extract":       "Ka1eN1sNq2JwhfiZ",
+  "Ghostcap Vapour":         "2DW7Le0qCTGCb9Bg",
+  "Owl's Lantern Tincture":  "5SfDrtlqboYoSjUU",
+  "Steelheart Infusion":     "ue50EWTnG2pkd4Qm",
+  "Witchglass Vapour":       "x5tJQdG0lJu6fKrk"
 };
 
 /**
@@ -96,6 +118,9 @@ export const REMEDY_ITEM_ID = {
  *
  * An effect with no dice is not broken; some do their work through a
  * condition or a duration, and `rider` carries that instead.
+ *
+ * `healType: "temphp"` makes a heal grant temporary hit points instead —
+ * dnd5e's own healing type for them, so the roll applies the right way.
  */
 export const EFFECT_FORMULA = {
   // ---- potions ----
@@ -142,6 +167,55 @@ export const EFFECT_FORMULA = {
   "Silver Hibiscus": {
     kind: "utility", uses: 3,
     rider: "Grants a random elemental breath weapon."
+  },
+
+  // ---- Runes & Remnants originals: potions ----
+  "Ashpetal": {
+    kind: "heal", healType: "temphp", count: 1, die: 6, mod: true,
+    duration: { flat: 1, unit: "hour" },
+    rider: "The hit points are temporary and fade when the effect ends."
+  },
+  "Clotwort": {
+    kind: "utility",
+    rider: "Stabilises a creature at 0 hit points and stops any bleeding."
+  },
+  "Cindermint": {
+    kind: "utility", duration: { flat: 8, unit: "hours" },
+    rider: "Keeps the body cool in extreme heat, and biting insects keep their distance."
+  },
+  "Drowsy Bellcap": {
+    kind: "utility", duration: { flat: 8, unit: "hours" },
+    rider: "A long rest started before it wears off removes one extra level of exhaustion."
+  },
+  "Owl's Lantern": {
+    kind: "buff", duration: { flat: 1, unit: "hour" },
+    rider: "Darkvision out to 60 feet, or 30 feet more if the drinker already has it."
+  },
+  "Steelheart Clover": {
+    kind: "buff", duration: { flat: 1, unit: "hour" },
+    rider: "Advantage on saving throws against being frightened."
+  },
+
+  // ---- Runes & Remnants originals: poisons ----
+  "Blindweed Milk": {
+    kind: "control", save: { ability: "con", base: 8, mod: true },
+    duration: { flat: 1, unit: "round" },
+    rider: "On a failed save the target is blinded."
+  },
+  "Dreamfern Sap": {
+    kind: "control", save: { ability: "con", base: 8, mod: true },
+    duration: { flat: 1, unit: "minute" },
+    rider: "On a failed save the target falls unconscious. Taking damage, or someone using an action to shake it, wakes it."
+  },
+  "Witchglass Pollen": {
+    kind: "control", save: { ability: "wis", base: 8, mod: true },
+    duration: { flat: 1, unit: "minute" },
+    rider: "On a failed save the target is frightened of the creature that exposed it, and repeats the save at the end of each of its turns."
+  },
+  "Ghostcap Spores": {
+    kind: "control", save: { ability: "wis", base: 8, mod: true },
+    duration: { flat: 1, unit: "minute" },
+    rider: "On a failed save the target sees things that are not there: disadvantage on attack rolls and Wisdom (Perception) checks."
   }
 };
 
@@ -176,5 +250,9 @@ export const MODIFIER_TRANSFORM = {
   // ---- either ----
   "Lavender Sprig":      { craftingOnly: true, rider: "Steadied during brewing — no change to the finished effect." },
   "Emetic Wax":          { delay: { count: 1, die: 6, unit: "rounds" } },
-  "Chromus Slime":       { inverts: true, rider: "The effect is inverted entirely — the GM adjudicates what that means here." }
+  "Chromus Slime":       { inverts: true, rider: "The effect is inverted entirely — the GM adjudicates what that means here." },
+
+  // ---- Runes & Remnants originals ----
+  "Bitterbark":          { rider: "While poisoned, the target can't regain hit points." },
+  "Lingerroot":          { doubleDuration: true }
 };

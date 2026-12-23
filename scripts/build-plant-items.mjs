@@ -3,7 +3,7 @@
 //
 //   npm run build:plants
 //
-// Writes one item per ingredient in ALCHEMY_INGREDIENTS (42) into
+// Writes one item per ingredient in ALCHEMY_INGREDIENTS (58) into
 // packs/alchemy-ingredients, so a table can hand players the actual plants.
 //
 // Two sources, and each owns its part:

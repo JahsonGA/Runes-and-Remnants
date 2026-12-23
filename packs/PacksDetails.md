@@ -7,8 +7,8 @@ Foundry compendium packs shipped with the module.
 | Pack | Entries | Type | Declared as |
 |---|---|---|---|
 | `harvest-items/` | 70 | `Item` (dnd5e) | `runes-and-remnants.harvest-items` |
-| `alchemy-items/` | 10 | `Item` (dnd5e) | `runes-and-remnants.alchemy-items` |
-| `alchemy-ingredients/` | 42 | `Item` (dnd5e) | `runes-and-remnants.alchemy-ingredients` |
+| `alchemy-items/` | 20 | `Item` (dnd5e) | `runes-and-remnants.alchemy-items` |
+| `alchemy-ingredients/` | 58 | `Item` (dnd5e) | `runes-and-remnants.alchemy-ingredients` |
 | `recipes/` | 1 entry, 10 pages | `JournalEntry` | `runes-and-remnants.recipes` |
 | `guide/` | 1 entry, 8 pages | `JournalEntry` | `runes-and-remnants.guide`, built by `npm run build:guide` |
 
@@ -126,7 +126,7 @@ inert for consumers but explain the file's size.
 
 ## alchemy-ingredients
 
-The 42 plants and reagents of `ALCHEMY_INGREDIENTS`, one `loot` item
+The 58 plants and reagents of `ALCHEMY_INGREDIENTS`, one `loot` item
 (`system.type.value: "material"`) each. **Generated, not hand-edited**: run
 `npm run build:plants` (see [Scripts](../scripts/ScriptsDetails.md)) and commit
 the result.
