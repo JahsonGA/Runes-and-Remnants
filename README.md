@@ -80,6 +80,12 @@ The loop is **Kill → Harvest → Craft → Enchant → Evolve**. A single **Ru
 - Disabled — Only GMs can initiate harvests.  
 - Regardless, the menu updates **in real-time** for all connected users.
 
+### Help and the guide
+- **Runes & Remnants Guide:** a journal in the module's *Runes & Remnants Guide* compendium. It covers how to harvest, craft, brew and enchant; every component, with its properties, cost and the creatures that drop it; what each component can make; and a worked gear combination for every enchantment. Open it from **Configure Settings → Runes & Remnants → Open the guide**.
+- **Hover help:** hover over, or tab to, any field, icon or button in the hub for a short explanation. Turn it off with *Show hover help*.
+- **Opening tab:** choose which tab the toolbar button opens the hub on.
+- **Getting-started message:** the first time the world loads with the module, each user gets a short chat message, to them only, pointing to the guide.
+
 ### Accessibility
 Each person sets these for their own screen, under **Configure Settings → Runes & Remnants**. They don't change anyone else's view.
 
