@@ -1,7 +1,7 @@
 # Runes and Remnants  
 *A Foundry VTT module inspired by Heliana’s Guide to Monster Hunting and the legacy of Ancestral Weapons.*
 
-![FoundryVTT](https://img.shields.io/badge/FoundryVTT-Compatible-success?style=flat-square)
+![FoundryVTT](https://img.shields.io/badge/FoundryVTT-v11--v14-success?style=flat-square)
 ![License: MPL-2.0](https://img.shields.io/badge/License-MPL--2.0-green.svg?style=flat-square)
 ![CI](https://img.shields.io/github/actions/workflow/status/JahsonGA/Runes-and-Remnants/ci.yml?label=CI&style=flat-square)
 ![Stable release](https://img.shields.io/github/v/release/JahsonGA/Runes-and-Remnants?label=stable&style=flat-square)
