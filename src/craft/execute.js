@@ -199,7 +199,14 @@ async function craftConcoction({ actorId, bench = [] }) {
     if (data && composed) data = specialiseBrew(data, composed, { brewer: actor.name });
 
     if (data) {
-      data.system = { ...(data.system ?? {}), quantity: 1 };
+      // A brew is as rare as its rarest ingredient. An authored item serves
+      // every brew of its name, so its own rarity can't say that; a Basilisk
+      // Breath vial came out common because the packed item was.
+      data.system = {
+        ...(data.system ?? {}),
+        quantity: 1,
+        ...(concoction.rarity ? { rarity: concoction.rarity } : {})
+      };
       data.flags = {
         ...(data.flags ?? {}),
         [MODULE_ID]: {

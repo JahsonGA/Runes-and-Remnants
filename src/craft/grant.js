@@ -427,7 +427,8 @@ export function concoctionItemData(concoction, bench = [], crafterName = "someon
     system: {
       quantity: 1,
       // A brew is only as refined as its rarest ingredient.
-      rarity: highestRarity([base, ...modifiers].filter(Boolean)),
+      // Elemental Water under an enchantment counts too: brew time does.
+      rarity: concoction.rarity ?? highestRarity([base, ...modifiers].filter(Boolean)),
       description: { value: lines.join("") }
     },
     flags: {
