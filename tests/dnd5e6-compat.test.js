@@ -91,3 +91,21 @@ describe("specialiseActivities", () => {
     expect(out.system.activities.abc.healing.custom.formula).toBe("2d4 + 3");
   });
 });
+
+describe("damage brews with no save", () => {
+  // Wyrmtongue is a coating: damage, no save. Marked "save", dnd5e 4+
+  // migrated it into a save activity with no ability and DC 0.
+  it("are not marked as save actions", () => {
+    const legacy = { name: "Wyrmtongue Extract", system: { save: { ability: "", dc: null }, damage: { parts: [] }, actionType: "" } };
+    const out = specialiseBrew(legacy, composeEffect("Wyrmtongue Petals", [], null));
+    expect(out.system.actionType).toBe("other");
+    expect(out.system.damage.parts[0][1]).toBe("poison");
+  });
+
+  it("keep save when the effect has one", () => {
+    const legacy = { name: "Basilisk Breath Vapour", system: { save: { ability: "", dc: null }, damage: { parts: [] }, actionType: "" } };
+    const out = specialiseBrew(legacy, composeEffect("Basilisk Breath", [], null));
+    expect(out.system.actionType).toBe("save");
+    expect(out.system.save.ability).toBe("con");
+  });
+});
