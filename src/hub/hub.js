@@ -22,7 +22,7 @@ import { requestCraft } from "../craft/execute.js";
 import { EnchantPanel } from "../enchant/panel.js";
 import { requestEnchant, casterFrom } from "../enchant/execute.js";
 import { showRewardToOwner } from "../ui/reward-panel.js";
-import { runWithProgress, glidePill } from "../ui/qol.js";
+import { runWithProgress, glidePill, rootElement } from "../ui/qol.js";
 import { enchantPlan } from "../enchant/logic.js";
 import {
   unlockPatch, canUnlock, earnPatch, spendRemnantPatch, remnantValue,
@@ -304,7 +304,9 @@ export class RunesHub extends HarvestMenu {
     // One sliding underline on the tab rail and one sliding pill per mode
     // switch. The window re-renders on every click; glidePill remembers where
     // each one last stood and moves it from there.
-    const root = html[0] ?? html;
+    // Not html[0]: the template opens with a comment, so that is a comment
+    // node, and in Foundry nothing below ever ran.
+    const root = rootElement(html);
     glidePill(root.querySelector?.(".rnr-tabs"), "hub-tabs", { active: ".rnr-tab.active", underline: true });
     for (const group of root.querySelectorAll?.(".rnr-loot-controls[data-glide]") ?? []) {
       glidePill(group, group.dataset.glide);
