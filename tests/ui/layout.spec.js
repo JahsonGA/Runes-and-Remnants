@@ -168,6 +168,7 @@ const unreachable = () => {
   for (const el of document.querySelectorAll(".rnr-hub, .rnr-hub *")) {
     if (el.scrollHeight <= el.clientHeight + 1) continue;   // nothing hidden
     if (el.clientHeight === 0) continue;
+    if (el.classList.contains("rnr-sr-only")) continue;     // hidden on purpose, for screen readers
     if (scrolls(el)) continue;                              // it can be scrolled
     if (getComputedStyle(el).overflowY !== "hidden") continue; // it just sticks out
     out.push({

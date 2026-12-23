@@ -6,7 +6,7 @@ The browser half of the suite. Playwright, run with `npm run test:ui`.
 |---|---|---|
 | [`harness.js`](harness.js) | — | Builds a full page for one hub state |
 | [`layout.spec.js`](layout.spec.js) | 19 | Does it fit, can it be reached, does it scroll |
-| [`usable.spec.js`](usable.spec.js) | 59 | Is every control present, hittable and legible |
+| [`usable.spec.js`](usable.spec.js) | 62 | Is every control present, hittable and legible |
 | [`reward.spec.js`](reward.spec.js) | 10 | The reward panel: rarity frames, six-tile grid, legible names without hovering |
 | [`qol.spec.js`](qol.spec.js) | 6 | Gliding mode pill and tab underline, progress buttons (busy, ignored second click, green or neutral finish), dark primary action |
 | [`spacing.spec.js`](spacing.spec.js) | 22 | Every panel state at 760, 560 and 420px: no text cut off, nothing outside the window, no visible controls overlapping or touching (gap under 3px); and the reward panel |

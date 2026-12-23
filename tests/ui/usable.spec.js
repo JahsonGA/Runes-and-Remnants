@@ -743,3 +743,32 @@ test.describe("button labels fit their buttons", () => {
     }
   });
 });
+
+test.describe("recommended components", () => {
+  test("the suggestion lists its parts and offers to use them", async ({ page }) => {
+    await page.setContent(hubPage({ tab: "harvest" }));
+    const box = page.locator(".rnr-recommend");
+    await expect(box).toBeVisible();
+    expect(await box.locator(".rnr-recommend-list li").count()).toBeGreaterThan(0);
+    await expect(box.locator("[data-action='use-recommended']")).toHaveText(/Use these/);
+    await expect(box).toContainText("on average");
+  });
+
+  test("each recommended part is marked with a star, not just a colour", async ({ page }) => {
+    await page.setContent(hubPage({ tab: "harvest" }));
+    const marked = page.locator(".rnr-pool .rnr-recommended");
+    const picks = await page.locator(".rnr-recommend-list li").count();
+    expect(await marked.count()).toBe(picks);
+    for (const el of await marked.all()) {
+      await expect(el.locator(".rnr-rec-star")).toHaveText("★");
+      await expect(el.locator(".rnr-sr-only")).toHaveText(/Recommended/);
+    }
+  });
+
+  test("the use button fits its label", async ({ page }) => {
+    await page.setContent(hubPage({ tab: "harvest" }));
+    const fits = await page.locator("[data-action='use-recommended']")
+      .evaluate(b => b.scrollWidth <= b.clientWidth + 1);
+    expect(fits).toBe(true);
+  });
+});

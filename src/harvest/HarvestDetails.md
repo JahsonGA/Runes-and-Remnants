@@ -8,6 +8,7 @@ foundation layer the crafting/rune systems will build on.
 | File | Lines | Purpose |
 |---|---|---|
 | [`logic.js`](logic.js) | ~330 | Pure game logic: modifiers, essence table, rolls, DC/unlock resolution, item granting |
+| [`recommend.js`](recommend.js) | ~120 | Pure. The recommended harvest list: property coverage weighted by use, sized to the roles' average roll |
 | [`menu.js`](menu.js) | ~390 | `HarvestMenu extends RnrWindow` (ApplicationV2 from Foundry v12, V1 on v11) — UI, role assignment, harvest execution |
 
 Deep dives: [`LogicBreakdown.md`](LogicBreakdown.md) · [`MenuBreakdown.md`](MenuBreakdown.md)
@@ -37,6 +38,7 @@ No Foundry dependency at module scope, so every export below is unit-testable.
 | `computeHarvestDC` | `({ cr, type, rarity, rarityMultiplier, baseDC }) → number` | CR/type/rarity-scaled DC. **Not used by the harvest workflow** — retained for macros and third-party callers |
 | `bestSkillFor` | `(actor, skills[]) → { key, mod }` | Highest-modifier skill from a candidate list |
 | `rollSkillCheck` | `async (actor, skillKey, label) → { total, roll }` | Generic skill roll + chat card. *Uses the Foundry `Roll` global* |
+| `harvestRollMod` | `(actor, "int"\|"dex", creatureType) → number` | Ability mod + proficiency in the type's skill. Shared by the rolls and the recommendation |
 | `rollAssessment` | `async (actor, creatureType, { disadvantage }) → { total, skillName }` | INT + type-skill proficiency. Identifies harvesting method |
 | `rollCarving` | `async (actor, creatureType, { disadvantage }) → { total, skillName }` | DEX + type-skill proficiency. Extracts materials |
 | `computeHelperBonus` | `(helpers[], skillKey, sizeKey) → { total, breakdown, cap }` | Helper contribution, capped by creature size |
@@ -54,6 +56,16 @@ No Foundry dependency at module scope, so every export below is unit-testable.
 | `harvestOutcome` | `(awardedCount, listLength) → string` | Derives the outcome label from how much of the list was extracted |
 | `finalHarvestResult` | `(dc, total) → string` | Legacy single-DC classifier. Retained for macros |
 | `rollOutcome` | `({ rollTotal, dc }) → string` | Legacy alias of `finalHarvestResult` |
+
+## `recommend.js`
+
+| Export | Signature | Purpose |
+|---|---|---|
+| `expectedHarvestTotal` | `({ assessMod, carveMod, helperBonus, disadvantage }) → number` | Average Assessment + Carving + helpers, rounded down. 10.5 per d20, 7.175 at disadvantage |
+| `propertyWeights` | `(recipes?, enchantments?) → Record<property, number>` | How many recipes, potions and enchantments ask for each property. Registered recipes count |
+| `recommendComponents` | `(tiers, budget?, { properties?, weights? }) → { picks, covered, missed, total }` | Greedy cover: the part whose new properties are worth most per point of cost, until nothing new fits the budget |
+
+The menu shows the picks above the component pool, stars them in the pool, and *Use these* replaces the harvest list with them in pick order. With no Assessor and Harvester chosen the budget is unlimited and the text says so.
 
 **Helper size caps** (`computeHelperBonus`): tiny 0 · sm 1 · med 2 · lg 4 · huge 6 · grg 10 · unknown 3.
 Each helper adds full proficiency if trained, half (floored) if not.

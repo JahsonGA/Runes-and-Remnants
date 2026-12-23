@@ -63,6 +63,7 @@ collects the Playwright files and fails on the missing runner.
 | [`api.test.js`](api.test.js) | 10 | The public API's shape and freezing, and that registered recipes / spirit abilities reach the code that reads them; a compendium re-scan leaves expansion content alone |
 | [`harvest-registry.test.js`](harvest-registry.test.js) | 17 | Registered creature tables: new types, extend vs replace, moving a component, stacking owners, skill overrides, pack ids, skill keys |
 | [`harvest-roles.test.js`](harvest-roles.test.js) | 5 | Who a player may put in a harvest role: anyone they can see and party characters, never a hidden NPC |
+| [`harvest-recommend.test.js`](harvest-recommend.test.js) | 14 | The recommended list: average roll, coverage without duplicates, budget, weighting by use, every shipped type, the shared roll modifier |
 | [`check-assets.mjs`](check-assets.mjs) | — | Not Vitest. Standalone packaging guard |
 
 ---
@@ -295,7 +296,7 @@ off-screen. Every existing test passed. It read as four empty rows.
 |---|---|---|
 | [`ui/harness.js`](ui/harness.js) | — | Builds a full page for one hub state |
 | [`ui/layout.spec.js`](ui/layout.spec.js) | 15 | Overflow, clipping, unreachable content, scrollbars, scroll restore, narrow windows |
-| [`ui/usable.spec.js`](ui/usable.spec.js) | 36 | Controls present, hittable, keyboard-reachable, legible; catalogue scroll, filter, enchanting flow, crafter picker, bench spacing |
+| [`ui/usable.spec.js`](ui/usable.spec.js) | 39 | Controls present, hittable, keyboard-reachable, legible; catalogue scroll, filter, enchanting flow, crafter picker, bench spacing, recommended components |
 | [`ui/qol.spec.js`](ui/qol.spec.js) | 6 | Gliding mode pill and tab underline, progress buttons, primary action colour |
 | [`ui/accessibility.spec.js`](ui/accessibility.spec.js) | 26 | In every panel: no text under 12px, active text at AA contrast and at 7:1 with high contrast, nothing clipped at the largest text size with the readable font, the readable font everywhere; reward tiles say rarity in words |
 | [`ui/spacing.spec.js`](ui/spacing.spec.js) | 22 | No clipped text, overflow, overlapping or touching controls, in every panel state at three widths |
