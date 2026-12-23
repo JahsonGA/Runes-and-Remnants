@@ -249,11 +249,11 @@ export function fullReward(over = {}) {
     crest: "☠",
     flavour: "Three cuts went clean before the hide turned the blade.",
     items: [
-      { name: "Pouch of Teeth", rarity: "common", quantity: 4, detail: "DC 10" },
-      { name: "Eye", rarity: "common", detail: "DC 5" },
-      { name: "Heart", rarity: "uncommon", detail: "DC 15" },
-      { name: "Hide", rarity: "rare", detail: "DC 20" },
-      { name: "Breath Sac", rarity: "veryRare", detail: "DC 25" },
+      { name: "Pouch of Teeth", rarity: "common", quantity: 4, detail: "+10 DC" },
+      { name: "Eye", rarity: "common", detail: "+5 DC" },
+      { name: "Heart", rarity: "uncommon", detail: "+15 DC" },
+      { name: "Hide", rarity: "rare", detail: "+20 DC" },
+      { name: "Breath Sac", rarity: "veryRare", detail: "+25 DC" },
       { name: "Remnant (Potent)", rarity: "veryRare", detail: "CR 14" }
     ],
     notes: ["The carcass is spent — nothing else will come away."],
