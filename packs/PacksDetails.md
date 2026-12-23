@@ -10,6 +10,7 @@ Foundry compendium packs shipped with the module.
 | `alchemy-items/` | 10 | `Item` (dnd5e) | `runes-and-remnants.alchemy-items` |
 | `alchemy-ingredients/` | 42 | `Item` (dnd5e) | `runes-and-remnants.alchemy-ingredients` |
 | `recipes/` | 1 entry, 10 pages | `JournalEntry` | `runes-and-remnants.recipes` |
+| `guide/` | 1 entry, 8 pages | `JournalEntry` | `runes-and-remnants.guide`, built by `npm run build:guide` |
 
 Registered in [`module.json`](../module.json) under `packs`, and bundled into
 every release zip.

@@ -1,8 +1,8 @@
 {
   "id": "runes-and-remnants",
   "title": "Runes and Remnants",
-  "description": "Monster Harvesting and Ancestral Weapons system.",
-  "version": "2.0.1v3",
+  "description": "Monster harvesting, crafting and enchanting system.",
+  "version": "2.0.2v9",
   "compatibility": {
     "minimum": "11",
     "verified": "14"
@@ -54,10 +54,16 @@
       "label": "Crafting Recipes",
       "path": "packs/recipes",
       "type": "JournalEntry"
+    },
+    {
+      "name": "guide",
+      "label": "Runes & Remnants Guide",
+      "path": "packs/guide",
+      "type": "JournalEntry"
     }
   ],
   "url": "https://github.com/JahsonGA/Runes-and-Remnants",
   "bugs": "https://github.com/JahsonGA/Runes-and-Remnants/issues/new/choose",
-  "manifest": "https://raw.githubusercontent.com/JahsonGA/Runes-and-Remnants/main/module.json",
-  "download": "https://github.com/JahsonGA/Runes-and-Remnants/releases/download/v2.0.1v3-beta/Runes-and-Remnants-v2.0.1v3-beta.zip"
+  "manifest": "https://github.com/JahsonGA/Runes-and-Remnants/releases/latest/download/module.json",
+  "download": "https://github.com/JahsonGA/Runes-and-Remnants/releases/latest/download/module.zip"
 }

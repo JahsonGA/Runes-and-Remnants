@@ -59,7 +59,7 @@ export const HUB_TABS = [
  * Foundry rebuilds the whole application on render, which drops scroll
  * position — so picking the fourth component off a long harvest list threw
  * you back to the top before you could pick the fifth. Passing these as
- * `scrollY` in defaultOptions makes Foundry save and restore them around
+ * `scrollY` in the hub's RNR_WINDOW makes the window save and restore them around
  * each render.
  *
  * Kept here rather than inline in hub.js so a test can check the list against

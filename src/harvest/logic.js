@@ -268,17 +268,27 @@ export async function rollSkillCheck(actor, skillKey, label = "Harvest Check") {
 --------------------------------------------- */
 
 /**
+ * The modifier on an Assessment ("int") or Carving ("dex") roll: the ability
+ * modifier, plus proficiency when the actor is proficient in the creature
+ * type's harvest skill. The rolls and the recommended list both read this,
+ * so the suggestion is sized to the roll that will actually be made.
+ */
+export function harvestRollMod(actor, ability, creatureType = "other") {
+  const skillName = skillForType(creatureType);
+  const skillKey = HARVEST_SKILL_KEY[skillName] ?? skillName.toLowerCase().slice(0, 3);
+  const abilityMod = actor?.system?.abilities?.[ability]?.mod ?? 0;
+  const skill = actor?.system?.skills?.[skillKey];
+  const prof = skill?.prof > 0 ? (actor?.system?.attributes?.prof ?? 2) : 0;
+  return abilityMod + prof;
+}
+
+/**
  * Performs the Assessment (Intelligence-based) roll.
  * This roll identifies harvesting method and weak points.
  */
 export async function rollAssessment(actor, creatureType = "other", options = {}) {
   const skillName = skillForType(creatureType);
-  const skillKey = skillName.toLowerCase().slice(0, 3);
-
-  const intMod = actor.system?.abilities?.int?.mod ?? 0;
-  const skill = actor.system?.skills?.[skillKey];
-  const prof = skill?.prof > 0 ? (actor.system?.attributes?.prof ?? 2) : 0;
-  const mod = intMod + prof;
+  const mod = harvestRollMod(actor, "int", creatureType);
 
   const formula = options.disadvantage ? "2d20kl1 + @mod" : "1d20 + @mod";
   const roll = await (new Roll(formula, { mod })).evaluate();
@@ -298,12 +308,7 @@ export async function rollAssessment(actor, creatureType = "other", options = {}
  */
 export async function rollCarving(actor, creatureType = "other", options = {}) {
   const skillName = skillForType(creatureType);
-  const skillKey = skillName.toLowerCase().slice(0, 3);
-
-  const dexMod = actor.system?.abilities?.dex?.mod ?? 0;
-  const skill = actor.system?.skills?.[skillKey];
-  const prof = skill?.prof > 0 ? (actor.system?.attributes?.prof ?? 2) : 0;
-  const mod = dexMod + prof;
+  const mod = harvestRollMod(actor, "dex", creatureType);
 
   // Only applies disadvantage if passed from menu.js
   const formula = options.disadvantage ? "2d20kl1 + @mod" : "1d20 + @mod";
@@ -503,6 +508,23 @@ export function findCompendiumEntry(loot, itemName, creatureType) {
  * @param {Array<{id: string, active: boolean, isGM: boolean}>} users
  * @returns {string|null} the executor's user id, or null if no GM is connected
  */
+/**
+ * Whether a user may put this actor into a harvest role.
+ *
+ * A GM may pick anyone. A player may pick an actor they can at least see,
+ * and any player character, because party members help each other harvest.
+ * What a player can't pick is an NPC the GM hasn't shown them: listing one
+ * would leak its name and portrait, and its skills would roll for the party.
+ *
+ * @param {object} actor  { canSee, isPC, hasPlayerOwner }
+ * @param {boolean} isGM  whether the user choosing is a GM
+ */
+export function canPickForRole({ canSee = false, isPC = false, hasPlayerOwner = false } = {}, isGM = false) {
+  if (isGM) return true;
+  if (canSee) return true;
+  return isPC && hasPlayerOwner;
+}
+
 export function pickExecutorId(users = []) {
   const gmIds = (users ?? [])
     .filter(u => u?.active && u?.isGM && u?.id)

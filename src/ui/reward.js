@@ -28,6 +28,12 @@ const RARITY_KEY = {
   artifact: "artifact"
 };
 
+/** What each rarity key reads as, so rarity is said in words, not only colour. */
+const RARITY_LABEL = {
+  common: "Common", uncommon: "Uncommon", rare: "Rare",
+  veryrare: "Very rare", legendary: "Legendary", artifact: "Artifact"
+};
+
 /** Fallback art, so a missing icon is still a tile rather than a gap. */
 const DEFAULT_IMG = "icons/svg/item-bag.svg";
 
@@ -48,11 +54,17 @@ export function rewardItem(entry) {
   // A quantity of one is not worth drawing; the tile already means "one".
   const qty = Number(entry.quantity ?? system.quantity ?? 1) || 1;
 
+  const rarityKey = RARITY_KEY[rarityRaw] ?? "common";
+
   return {
     name,
     img: entry.img ?? entry.icon ?? DEFAULT_IMG,
     quantity: qty > 1 ? qty : null,
-    rarityKey: RARITY_KEY[rarityRaw] ?? "common",
+    rarityKey,
+    // The border colour says rarity to most people, but not to everyone
+    // (WCAG 1.4.1), so the tile says it in words too. Something lost has no
+    // rarity worth stating.
+    rarityLabel: entry.lost ? null : RARITY_LABEL[rarityKey],
     detail: entry.detail ?? null,
     // A binding that came out flawed is still a binding — enchanting shows
     // it in the panel rather than reserving the panel for a clean roll, and

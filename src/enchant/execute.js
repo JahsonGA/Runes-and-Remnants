@@ -12,6 +12,7 @@ import { enchantPlan, resolveEnchant, itemKind, normaliseRarity } from "./logic.
 import { partFromItem } from "../craft/logic.js";
 import { pickExecutorId } from "../harvest/logic.js";
 import { summaryCard } from "../ui/summary-card.js";
+import { abilityName, rarityName, hoursLabel } from "../ui/labels.js";
 
 export const MODULE_ID = "runes-and-remnants";
 const REQUEST = "requestEnchant";
@@ -220,8 +221,7 @@ async function applyEnchantment(item, plan, result) {
       creatureType: plan.creatureType,
       component: plan.component,
       flaws: result.flaws,
-      // Ancestral weapons (Phase 6) need to know an item has already been
-      // bound once, so record it rather than inferring it later.
+      // When it was bound, recorded rather than inferred later.
       boundAt: Date.now()
     }
   });
@@ -237,10 +237,12 @@ async function report({ actor, item, plan, roll, result }) {
   const content = summaryCard({
     heading: "Enchanting Summary",
     facts: [
-      ["Item", gone ? item.name : `${plan.enchantment} ${item.name}`],
+      // applyEnchantment has already renamed a surviving item, so its name
+      // carries the enchantment; prefixing it again printed it twice.
+      ["Item", gone || item.name.startsWith(`${plan.enchantment} `) ? item.name : `${plan.enchantment} ${item.name}`],
       ["Enchanter", actor.name],
-      ["Binding", `${plan.enchantment} — ${plan.rarity}${plan.upgraded ? " (raised by a stronger remnant)" : ""}`],
-      ["Skill", `${plan.ability ?? "?"} (${plan.skill}), ${plan.hours} hrs`]
+      ["Binding", `${plan.enchantment} — ${rarityName(plan.rarity)}${plan.upgraded ? " (raised by a stronger remnant)" : ""}`],
+      ["Skill", `${abilityName(plan.ability)} (${plan.skill}), ${hoursLabel(plan.hours)}`]
     ],
     check: `${roll.total} vs DC ${plan.dc} (${result.margin >= 0 ? "+" : ""}${result.margin})`,
     tableTitle: "Consumed",

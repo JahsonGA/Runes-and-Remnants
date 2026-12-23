@@ -17,13 +17,20 @@ import {
   getEssenceByCR,
   harvestOutcome,
   pickExecutorId,
+  canPickForRole,
   computeHelperBonus,
   findCompendiumEntry,
   skillForType,
   harvestPackIds,
+  harvestRollMod,
   HARVEST_SKILL_KEY
 } from "./logic.js";
+import { expectedHarvestTotal, lowHarvestTotal, propertyWeights, buildRecommendation } from "./recommend.js";
+import { PROPERTY_LABELS } from "../data/reagents.js";
 import { RewardPanel } from "../ui/reward-panel.js";
+import { crLabel, sizeName } from "../ui/labels.js";
+import { runWithProgress } from "../ui/qol.js";
+import { RnrWindow, openWindows } from "../ui/window.js";
 
 /**
  * The index of every pack harvested items can come from: this module's own,
@@ -45,7 +52,7 @@ async function loadHarvestIndex() {
   return loot;
 }
 
-export class HarvestMenu extends Application {
+export class HarvestMenu extends RnrWindow {
   constructor(initialTokenDoc = null, options = {}) {
     super(options);
     this.targetToken = initialTokenDoc ?? null;
@@ -65,18 +72,17 @@ export class HarvestMenu extends Application {
     this.helpers = [];
   }
 
-  static get defaultOptions() {
-    return foundry.utils.mergeObject(super.defaultOptions, {
-      id: "rnr-harvest-menu",
-      title: "Harvest Materials",
-      // The harvest panel renders standalone as well as inside the hub, so a
-      // bare HarvestMenu still works for macros and older integrations.
-      template: "modules/runes-and-remnants/templates/panels/harvest.html",
-      width: 700,
-      height: "auto",
-      classes: ["rnr-harvest", "grimdark"]
-    });
-  }
+  // Read by RnrWindow, which turns it into ApplicationV2 or V1 options.
+  static RNR_WINDOW = {
+    id: "rnr-harvest-menu",
+    title: "Harvest Materials",
+    // The harvest panel renders standalone as well as inside the hub, so a
+    // bare HarvestMenu still works for macros and older integrations.
+    template: "modules/runes-and-remnants/templates/panels/harvest.html",
+    width: 700,
+    height: "auto",
+    classes: ["rnr-harvest", "grimdark"]
+  };
 
   // ---------------------- Data Loading ----------------------
 
@@ -119,6 +125,31 @@ export class HarvestMenu extends Application {
     };
   }
 
+  /**
+   * The suggested harvest list for this creature: one part for each kind of
+   * material it offers. With both roles chosen there are two plans, one that
+   * fits a low roll (made 3 times in 4) and one that fits the average roll;
+   * with no roles yet, one plan with no limit.
+   */
+  _recommend(type, helperBonus = 0, sameActor = false) {
+    const assessorActor = this.assessor?.actorId ? game.actors.get(this.assessor.actorId) : null;
+    const harvesterActor = this.harvester?.actorId ? game.actors.get(this.harvester.actorId) : null;
+    const roll = assessorActor && harvesterActor ? {
+      assessMod: harvestRollMod(assessorActor, "int", type),
+      carveMod: harvestRollMod(harvesterActor, "dex", type),
+      helperBonus,
+      disadvantage: sameActor
+    } : null;
+
+    return buildRecommendation({
+      tiers: getHarvestOptions(type),
+      rolls: roll && { low: lowHarvestTotal(roll), average: expectedHarvestTotal(roll) },
+      weights: propertyWeights(),
+      labels: PROPERTY_LABELS,
+      current: this.harvestList
+    });
+  }
+
   _actorSummary(actor) {
     // The whole type object, not just `.value` — a custom type keeps its real
     // name in `.custom` while `.value` reads "custom", and normaliseCreatureType
@@ -151,7 +182,14 @@ export class HarvestMenu extends Application {
         .filter(Boolean)
     );
 
-    const weighted = allActors.map(a => {
+    const me = game.user;
+    const choosable = allActors.filter(a => canPickForRole({
+      canSee: a.testUserPermission(me, "LIMITED"),
+      isPC: a.type === "character",
+      hasPlayerOwner: game.users.some(u => !u.isGM && a.testUserPermission(u, "OWNER"))
+    }, me.isGM));
+
+    const weighted = choosable.map(a => {
       const isPC = a.type === "character";
       const owners = game.users.filter(u => a.testUserPermission(u, "OWNER"));
       const activeOwners = owners.filter(u => activeUserIds.has(u.id));
@@ -205,6 +243,10 @@ export class HarvestMenu extends Application {
 
 
     const { tiers: componentTiers, essence } = this._buildComponentPool();
+    const recommendation = this._recommend(type, helperBonus, sameActor);
+    const recommended = new Set(recommendation.names);
+    for (const tier of componentTiers)
+      for (const item of tier.items) item.recommended = recommended.has(item.name);
 
     // The ordered list, with each entry's running Harvest DC.
     const harvestList = buildHarvestList(this.harvestList, type, Number(cr) || 0);
@@ -213,8 +255,10 @@ export class HarvestMenu extends Application {
     return {
       hasTarget: !!this.targetActor,
       targetName, targetImg, type, cr, sizeKey,
+      crLabel: crLabel(cr), sizeLabel: sizeName(sizeKey),
       componentTiers,
       essence,
+      recommendation,
       hasComponents: componentTiers.some(t => t.items.length > 0),
       harvestList,
       hasHarvestList: harvestList.length > 0,
@@ -285,7 +329,7 @@ export class HarvestMenu extends Application {
     const { cap } = computeHelperBonus([], skillKey, sizeKey);
 
     if (this.helpers.length >= cap)
-      return ui.notifications.warn(`You cannot assign more than ${cap} helpers for a ${sizeKey} creature.`);
+      return ui.notifications.warn(`You cannot assign more than ${cap} helpers for a ${sizeName(sizeKey)} creature.`);
 
     this.helpers.push({ actorId, name: el.dataset.actorName, img: el.dataset.actorImg });
     this.render(true);
@@ -330,13 +374,27 @@ export class HarvestMenu extends Application {
     }
   });
 
+  // --- Harvest List: take the recommended parts ---
+  // Replaces the list rather than adding to it: the suggestion is a whole
+  // plan, and its order is part of it. The list stays editable afterwards.
+  html.on("click", "[data-action='use-recommended']", ev => {
+    const { type } = this._actorSummary(this.targetActor);
+    const { total: helperBonus } = computeHelperBonus(this.helpers, this._skillKeyForType(type).skillKey,
+      this.targetActor?.system?.traits?.size ?? "med");
+    const sameActor = !!(this.assessor?.actorId && this.assessor.actorId === this.harvester?.actorId);
+    const plan = this._recommend(type, helperBonus, sameActor).plans
+      .find(p => p.id === ev.currentTarget.dataset.plan);
+    if (plan) this.harvestList = [...plan.names];
+    this.render(true);
+  });
+
   html.on("click", "[data-action='clear-list']", () => {
     this.harvestList = [];
     this.render(true);
   });
 
   // --- Begin Harvest ---
-  html.on("click", "[data-action='start-harvest']", async () => this._startHarvest());
+  html.on("click", "[data-action='start-harvest']", async ev => this._startHarvest(ev.currentTarget));
 }
 
   // ---------------------- Harvest Request ----------------------
@@ -346,7 +404,7 @@ export class HarvestMenu extends Application {
    * run it. The menu is open on every connected client, so executing here
    * would let each of them grant the same loot again.
    */
-  async _startHarvest() {
+  async _startHarvest(button = null) {
     if (this._submitting) return;
 
     if (!this.targetActor)
@@ -379,12 +437,15 @@ export class HarvestMenu extends Application {
     this._submitting = true;
 
     try {
-      if (game.user.id === executorId) {
-        await HarvestMenu.executeHarvest(payload);
-      } else {
-        game.socket?.emit(`module.${MODULE_ID}`, payload);
-        ui.notifications.info("Harvest sent to the GM.");
-      }
+      // Neutral finish: the harvest's own reward panel says how it went.
+      await runWithProgress(button, async () => {
+        if (game.user.id === executorId) {
+          await HarvestMenu.executeHarvest(payload);
+        } else {
+          game.socket?.emit(`module.${MODULE_ID}`, payload);
+          ui.notifications.info("Harvest sent to the GM.");
+        }
+      }, { judge: () => null });
       this.close();
     } finally {
       this._submitting = false;
@@ -509,7 +570,9 @@ export class HarvestMenu extends Application {
           name: itemDoc.name,
           img: itemDoc.img,
           rarity: itemDoc.system?.rarity ?? "",
-          detail: entry.componentDC ? `DC ${entry.componentDC}` : null
+          // What this part added to the Harvest DC, written the way the chat
+          // card writes it. "DC 5" read as a check still to roll.
+          detail: entry.componentDC ? `+${entry.componentDC} DC` : null
         });
         await grantMaterial({
           item: itemDoc,
@@ -534,7 +597,7 @@ export class HarvestMenu extends Application {
     // the hub itself is opened for everyone.
     const reward = {
       title: result.label ?? "Harvested",
-      subtitle: `${targetActor?.name ?? "The corpse"}${Number(cr) ? ` · CR ${cr}` : ""}`,
+      subtitle: `${targetActor?.name ?? "The corpse"}${Number(cr) ? ` · CR ${crLabel(cr)}` : ""}`,
       crest: "☠",
       flavour: granted.length
         ? `${harvesterActor.name} worked the carcass over ${harvestList.length} cuts and `
@@ -542,7 +605,9 @@ export class HarvestMenu extends Application {
         : `${harvesterActor.name} found nothing worth the knife.`,
       items: granted,
       notes: missed.length
-        ? [`${missed.length} deeper ${missed.length === 1 ? "cut was" : "cuts were"} beyond them — the carcass keeps those.`]
+        ? [missed.length === 1
+            ? "1 deeper cut was beyond them — the carcass keeps it."
+            : `${missed.length} deeper cuts were beyond them — the carcass keeps those.`]
         : []
     };
     RewardPanel.show(reward);
@@ -581,7 +646,7 @@ export class HarvestMenu extends Application {
       <hr>
       <h3><b>Harvest Summary</b></h3>
       ${disadvantageNote}
-      <p><b>Target:</b> ${targetActor.name} (CR ${cr}, ${type})</p>
+      <p><b>Target:</b> ${targetActor.name} (CR ${crLabel(cr)}, ${type})</p>
       <ul>
         <li><b>Assessment:</b> ${assessorActor.name} — ${skillName} (INT) — rolled ${assess.total}</li>
         <li><b>Carving:</b> ${harvesterActor.name} — ${skillName} (DEX) — rolled ${carve.total}</li>
@@ -636,8 +701,8 @@ export class HarvestMenu extends Application {
 
   /** Closes every Harvest Menu open on this client. */
   static closeAll() {
-    for (const app of Object.values(ui.windows ?? {})) {
-      if (app instanceof HarvestMenu) app.close();
+    for (const app of openWindows()) {
+      if (app instanceof HarvestMenu && app.rendered) app.close();
     }
   }
 }

@@ -97,7 +97,7 @@ export function alchemySummary({ concoction, bench = [], bonus = 0 } = {}) {
     rows: [
       { label: "Check", value: `1d20 + ${signed(bonus)} vs DC ${concoction.dc}` },
       { label: "Tool", value: (concoction.tools ?? []).join(" or ") || "Alchemist's supplies" },
-      { label: "Time", value: formatHours(1) },
+      { label: "Time", value: concoction.timeLabel ?? "10 minutes" },
       { label: "Yield", value: "one vial" }
     ],
     consumed: countUp(bench),

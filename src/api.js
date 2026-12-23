@@ -28,14 +28,12 @@ import {
   RECIPE_REGISTRY, registerExtraRecipes, allRecipes
 } from "./craft/logic.js";
 import {
-  SPIRIT_ABILITY_REGISTRY, registerSpiritAbilities, allAbilities
-} from "./enchant/spirit.js";
-import {
   HARVEST_REGISTRY, registerHarvestTables, allHarvestTables
 } from "./harvest/logic.js";
 
 // 1.1.0 — harvestTables
-export const API_VERSION = "1.1.0";
+// 2.0.0 — spiritAbilities removed, with the ancestral-weapon mechanic
+export const API_VERSION = "2.0.0";
 export const READY_HOOK = "runesAndRemnants.ready";
 
 /**
@@ -48,11 +46,6 @@ const REGISTRIES = {
     register: (entries, { source = "world", owner } = {}) =>
       registerExtraRecipes(entries, source, { owner }),
     list: () => allRecipes()
-  },
-  spiritAbilities: {
-    registry: SPIRIT_ABILITY_REGISTRY,
-    register: (entries, opts = {}) => registerSpiritAbilities(entries, opts),
-    list: () => allAbilities()
   },
   // { type, tiers: [{dc, items}], mode?: "extend"|"replace", skill?, pack? }
   // list() returns the whole table keyed by creature type, not an array.

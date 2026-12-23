@@ -15,11 +15,10 @@ The briefs are self-contained, printable one-pagers. Each ends with kill
 criteria (metric, threshold, date); check those before treating a verdict as
 still standing.
 
-> **Status note.** The phase table below predates the hub, crafting, brewing,
-> enchanting and the spirit-point ladder shipping. Treat Phase 3 as done,
-> Phases 4–5 as largely built, and Phase 6 as started (`src/data/spirit.js`,
-> `src/enchant/spirit.js`). The ROADMAP header has not been brought up to
-> date.
+> **Status note.** The phase table below predates the hub, crafting, brewing
+> and enchanting shipping. Treat Phase 3 as done and Phases 4–5 as largely
+> built. Phase 6 (Ancestral Weapons) was built and then removed for now; see
+> the ROADMAP.
 
 ---
 
@@ -38,7 +37,7 @@ decisions are recorded there with their reasoning.
 | 3 — Main Hub UI | done | Unified Harvest / Crafting / Enchanting shell |
 | 4 — Crafting | partial | Recipes, DCs and alchemy maths live; execution and third-party loading next |
 | 5 — Runes / Enchantment | planned | Socketing, evolution, corruption |
-| 6 — Ancestral Weapons | planned | Unlock trees, rune infusion, milestone evolution |
+| 6 — Ancestral Weapons | removed for now | Built, then taken out on 2026-12-23 |
 
 Phase 1 subsections carry the detail worth reading: § 1.2 explains why two DC
 models existed and how they were reconciled, § 1.4 documents the compendium

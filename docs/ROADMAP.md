@@ -1,7 +1,7 @@
 # Runes & Remnants — Development Roadmap
 
 Grim-dark monster-hunter progression for Foundry VTT (D&D 5e).
-Gameplay loop: **Kill → Harvest → Craft → Enchant → Evolve**.
+Gameplay loop: **Kill → Harvest → Craft → Enchant**.
 
 Build order follows the project philosophy: *functional systems → data architecture → packaging → UX → art*.
 
@@ -177,9 +177,9 @@ module is two majors stale. Three concrete breakages were found and fixed:
 | `renderTokenHUD` used jQuery (`html.find`) | v13 migrated TokenHUD to ApplicationV2, which passes a native `HTMLElement`. `html.find` is not a function → **the cleaver button never renders, so the module has no entry point at all** | Normalise `html` to an element, build the button with the DOM API |
 | CSS assumed `.window-content` is the themed surface | v13 added CSS Layers and reworked app chrome | Paint the application root as well |
 
-**Good news:** `Application` (ApplicationV1) is supported **through v15** and is
-not removed until **v16**, so `HarvestMenu extends Application` needs no
-rewrite. A single build can span v11–v14.
+**Update:** v14 logs that the V1 `Application` framework is deprecated. The hub
+and the harvest menu now extend `RnrWindow` (`src/ui/window.js`), which is
+ApplicationV2 from v12 and V1 on v11, so a single build still spans v11–v14.
 
 **Still open — requires a real Foundry instance, cannot be verified from the repo:**
 
@@ -324,9 +324,15 @@ check.
 Still open: socketed runes and corruption mechanics, which were sketched in
 the original Phase 5 scope and are better placed alongside Phase 6.
 
-## Phase 6 — Ancestral Weapons  ✅ *core done*
+## Phase 6 — Ancestral Weapons  ⏸ *removed for now (2026-12-23)*
 
-The Evolve side of the Enchanting tab. One weapon per character, grown rather
+Taken out of the module: spirit points were only tracked and awarded on the
+Evolve side itself, so the mechanic added weight without feeding anything
+else. The Evolve mode, the spirit-point ladder, the GM award buttons and
+`api.register.spiritAbilities` are gone (API 2.0.0). The design below is kept
+as a record; the code is in git history before the removal.
+
+It was the Evolve side of the Enchanting tab. One weapon per character, grown rather
 than replaced, abilities bought with spirit points earned through deeds.
 
 - Awakens at 20 points earned, finished at 25. Awakening keys off points
@@ -368,7 +374,7 @@ must be original: owning a slot in the API does not license anyone's book.
   `init`. `api.register.<type>`, `api.unregister.<type>(owner)`,
   `api.list.<type>()`, `api.registered.<type>()`.
 - Recipes and spirit abilities moved onto it; their existing functions keep
-  working.
+  working. (Spirit abilities were removed with Phase 6 in API 2.0.0.)
 
 ### 7.2 — To do: registries for the rest
 
@@ -392,10 +398,8 @@ registered content reaches the panel.
   matching `EFFECT_FORMULA` / `MODIFIER_TRANSFORM` entries so a new ingredient
   actually brews something.
 - [ ] **Enchantments and flaws** — `ENCHANTMENTS`, `FLAWS`.
-- [ ] **Spirit abilities and deeds** — abilities are done (7.1); `SPIRIT_DEEDS`
-  still needs a registry.
 - [ ] **Themed setting packs** — a bundle format: one `api.register.pack({...})`
-  call carrying creatures, ingredients, enchantments, flaws and abilities under
+  call carrying creatures, ingredients, enchantments and flaws under
   one owner, plus its compendiums. Built last, on top of the registries above.
 
 ---

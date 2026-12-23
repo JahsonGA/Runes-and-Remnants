@@ -3,8 +3,8 @@
 // =========================================================
 // Runes & Remnants — Content registries
 //
-// Every list of game content this module ships (recipes, spirit abilities,
-// and later creatures, ingredients, enchantments, flaws) is a fixed table in
+// Every list of game content this module ships (recipes, creature harvest
+// tables, and later ingredients, enchantments, flaws) is a fixed table in
 // src/data. A registry sits beside one of those tables and holds what other
 // code has added: a world's own compendium, a homebrew macro, or an expansion
 // module. merge() is the one place the two are put together.

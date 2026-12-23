@@ -8,6 +8,8 @@ import { registerExtraSettings, loadExtraRecipes } from "./src/craft/extras.js";
 import { executeCraft, isCraftExecutor } from "./src/craft/execute.js";
 import { executeEnchant, isEnchantExecutor } from "./src/enchant/execute.js";
 import { registerConfirmSetting } from "./src/ui/confirm.js";
+import { registerAccessibilitySettings, initAccessibility } from "./src/ui/accessibility.js";
+import { registerHelpSettings, installHoverHelp, initHelp, openingTab } from "./src/ui/help.js";
 import { RewardPanel, showRewardToOwner } from "./src/ui/reward-panel.js";
 import { isRecipient } from "./src/ui/reward-broadcast.js";
 import { buildApi, READY_HOOK } from "./src/api.js";
@@ -43,6 +45,11 @@ Hooks.once("init", () => {
  */
 Hooks.once("init", () => registerExtraSettings());
 Hooks.once("init", () => registerConfirmSetting());
+Hooks.once("init", () => registerAccessibilitySettings());
+Hooks.once("ready", () => initAccessibility());
+Hooks.once("init", () => registerHelpSettings());
+Hooks.once("init", () => installHoverHelp());
+Hooks.once("ready", () => initHelp());
 Hooks.once("ready", () => loadExtraRecipes());
 
 /**
@@ -58,9 +65,15 @@ Hooks.once("init", async () => {
     rnrCrafterPicker:   `modules/${MODULE_ID}/templates/partials/crafter.html`
   };
 
-  await loadTemplates([...Object.values(panels), `modules/${MODULE_ID}/templates/reward.html`]);
+  // v13 moved these under foundry.applications.handlebars and v15 drops the
+  // old globals. The globals are only read on v11 and v12.
+  const hb = foundry?.applications?.handlebars;
+  const load = hb?.loadTemplates ?? globalThis.loadTemplates;
+  const get  = hb?.getTemplate ?? globalThis.getTemplate;
+
+  await load([...Object.values(panels), `modules/${MODULE_ID}/templates/reward.html`]);
   for (const [name, path] of Object.entries(panels)) {
-    Handlebars.registerPartial(name, Handlebars.partials[path] ?? (await getTemplate(path)));
+    Handlebars.registerPartial(name, Handlebars.partials[path] ?? (await get(path)));
   }
 });
 
@@ -213,8 +226,8 @@ Hooks.on("getSceneControlButtons", (controls) => {
       icon: "fas fa-mortar-pestle",
       button: true,
       visible: true,
-      onClick: () => RunesHub.open({ tab: "harvest" }),
-      onChange: () => RunesHub.open({ tab: "harvest" })
+      onClick: () => RunesHub.open({ tab: openingTab() }),
+      onChange: () => RunesHub.open({ tab: openingTab() })
     };
 
     // v11/v12: controls is an array of groups with a `tools` array.

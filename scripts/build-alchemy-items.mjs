@@ -20,7 +20,7 @@
 import { ClassicLevel } from "classic-level";
 import fs from "node:fs";
 import path from "node:path";
-import { REMEDY_NAME } from "../src/data/alchemy-effects.js";
+import { REMEDY_NAME, REMEDY_ITEM_ID } from "../src/data/alchemy-effects.js";
 import { ALCHEMY_INGREDIENTS, ALCHEMY_SRD_ITEM } from "../src/data/alchemy.js";
 import { analyseConcoction } from "../src/craft/logic.js";
 import { composeEffect, describeEffect } from "../src/craft/concoct.js";
@@ -140,7 +140,9 @@ function buildItem(ingredient, name) {
   delete item._stats;
   delete item.flags?.exportSource;
 
-  item._id = idFor(`alchemy::${name}`);
+  // Keep the id the remedy shipped with, so links in existing worlds still
+  // work; only a new remedy gets a generated one.
+  item._id = REMEDY_ITEM_ID[name] ?? idFor(`alchemy::${name}`);
   item.name = name;
 
   const mechanics = [describeEffect(composed), ...(composed?.riders ?? [])]
@@ -188,6 +190,24 @@ for (const item of items) {
   const slug = item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   fs.writeFileSync(path.join(OUT_DIR, `fvtt-Item-${slug}.json`),
     JSON.stringify(item, null, 2) + "\n");
+}
+
+// Each remedy's icon and list order were picked by hand in Foundry and live
+// only in the shipped pack. Read them before the pack is wiped, so a rebuild
+// keeps them instead of resetting every remedy to the template's red bottle.
+const kept = new Map();
+if (fs.existsSync(PACK)) {
+  const old = new ClassicLevel(PACK, { valueEncoding: "json" });
+  await old.open();
+  for await (const [key, value] of old.iterator()) {
+    if (key.startsWith("!items!")) kept.set(value._id, { img: value.img, sort: value.sort });
+  }
+  await old.close();
+}
+for (const item of items) {
+  const prev = kept.get(item._id);
+  if (prev?.img) item.img = prev.img;
+  if (prev?.sort !== undefined) item.sort = prev.sort;
 }
 
 fs.rmSync(PACK, { recursive: true, force: true });
