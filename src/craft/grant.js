@@ -249,7 +249,11 @@ export function specialiseBrew(data, composed, { brewer = null } = {}) {
     if (composed.kind === "heal" || composed.kind === "damage") {
       const type = composed.kind === "heal" ? "healing" : (composed.damageType ?? "");
       out.system.damage = { ...(out.system.damage ?? {}), parts: [[composed.dice, type]] };
-      out.system.actionType = composed.kind === "heal" ? "heal" : (out.system.actionType || "save");
+      // Damage with no save (Wyrmtongue's coating) is "other". Marking it
+      // "save" made dnd5e 4+ migrate it into a save activity with no ability
+      // and DC 0, which rolled a pointless STR save.
+      out.system.actionType = composed.kind === "heal" ? "heal"
+        : (out.system.actionType || (composed.save ? "save" : "other"));
     } else {
       // Hyancinth Tincture rolls 1d6 *rounds of poison removed*. That is
       // neither healing nor damage, and dnd5e keeps such rolls in its own

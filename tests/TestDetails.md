@@ -39,7 +39,7 @@ collects the Playwright files and fails on the missing runner.
 | [`craft-summary.test.js`](craft-summary.test.js) | 28 | Confirmation content: hours, cost, what is consumed, escaping |
 | [`spirit.test.js`](spirit.test.js) | 46 | Spirit ladder integrity, prerequisite chains, awakening, the one-way remnant door |
 | [`craft-grant.test.js`](craft-grant.test.js) | 53 | Item name candidates, fallback types, pack search, brew specialisation and naming |
-| [`dnd5e6-compat.test.js`](dnd5e6-compat.test.js) | 13 | dnd5e 3+ tool proficiencies mapped to the tables' tool labels; brew dice and saves written into dnd5e 4+ activities |
+| [`dnd5e6-compat.test.js`](dnd5e6-compat.test.js) | 15 | dnd5e 3+ tool proficiencies mapped to the tables' tool labels; brew dice and saves written into dnd5e 4+ activities |
 | [`brew-time.test.js`](brew-time.test.js) | 7 | Brew rarity from the rarest ingredient (either spelling), and brew time: 10 minutes below rare, 1 hour from rare up |
 | [`craft-panel.test.js`](craft-panel.test.js) | 11 | Reagent include/exclude, and the button promising what the list shows |
 | [`craft-concoct.test.js`](craft-concoct.test.js) | 45 | Formula composition, stacking rules, riders, brew signatures |
@@ -287,6 +287,8 @@ off-screen. Every existing test passed. It read as four empty rows.
 | [`ui/harness.js`](ui/harness.js) | — | Builds a full page for one hub state |
 | [`ui/layout.spec.js`](ui/layout.spec.js) | 15 | Overflow, clipping, unreachable content, scrollbars, scroll restore, narrow windows |
 | [`ui/usable.spec.js`](ui/usable.spec.js) | 36 | Controls present, hittable, keyboard-reachable, legible; catalogue scroll, filter, enchanting flow, crafter picker, bench spacing |
+| [`ui/qol.spec.js`](ui/qol.spec.js) | 6 | Gliding mode pill and tab underline, progress buttons, primary action colour |
+| [`ui/spacing.spec.js`](ui/spacing.spec.js) | 22 | No clipped text, overflow, overlapping or touching controls, in every panel state at three widths |
 
 **The layout sweep renders every recipe in two states** — with a crafter and
 without. That matters: with one, `planManufacture` resolves the single tool

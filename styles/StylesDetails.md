@@ -42,6 +42,7 @@ is meant to stay consistent as crafting and rune UIs are added.
 | Portraits | `.rnr-role-entry`, `.rnr-helper-list` | Assigned-actor rows |
 | Remove buttons | `.rnr-role-entry button` | Circular red ✕ |
 | Helper bonus | `.helper-bonus` | Colour-coded by magnitude |
+| QoL motion | `.rnr-pill`, `.rnr-progress`, `.rnr-skeleton`, `.rnr-craft-go`, `.rnr-check input` | Primary/secondary action colours, checkbox press squash, gliding mode pill and tab underline (placed by `src/ui/qol.js`), progress fill with green/red finish, harvest skeleton, and the reduced-motion block that also stops the older pulses |
 
 ### Role icon animations
 
