@@ -17,6 +17,7 @@ import {
   getEssenceByCR,
   harvestOutcome,
   pickExecutorId,
+  canPickForRole,
   computeHelperBonus,
   findCompendiumEntry,
   skillForType,
@@ -153,7 +154,14 @@ export class HarvestMenu extends RnrWindow {
         .filter(Boolean)
     );
 
-    const weighted = allActors.map(a => {
+    const me = game.user;
+    const choosable = allActors.filter(a => canPickForRole({
+      canSee: a.testUserPermission(me, "LIMITED"),
+      isPC: a.type === "character",
+      hasPlayerOwner: game.users.some(u => !u.isGM && a.testUserPermission(u, "OWNER"))
+    }, me.isGM));
+
+    const weighted = choosable.map(a => {
       const isPC = a.type === "character";
       const owners = game.users.filter(u => a.testUserPermission(u, "OWNER"));
       const activeOwners = owners.filter(u => activeUserIds.has(u.id));
