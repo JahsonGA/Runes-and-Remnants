@@ -37,7 +37,6 @@ collects the Playwright files and fails on the missing runner.
 | [`craft-outcome.test.js`](craft-outcome.test.js) | 22 | Roll grading, graded failure, reagent selection, stack consumption |
 | [`enchant.test.js`](enchant.test.js) | 42 | Remnant tiers, rarity normalising, the plan, flaws on failure |
 | [`craft-summary.test.js`](craft-summary.test.js) | 28 | Confirmation content: hours, cost, what is consumed, escaping |
-| [`spirit.test.js`](spirit.test.js) | 46 | Spirit ladder integrity, prerequisite chains, awakening, the one-way remnant door |
 | [`craft-grant.test.js`](craft-grant.test.js) | 53 | Item name candidates, fallback types, pack search, brew specialisation and naming |
 | [`dnd5e6-compat.test.js`](dnd5e6-compat.test.js) | 15 | dnd5e 3+ tool proficiencies mapped to the tables' tool labels; brew dice and saves written into dnd5e 4+ activities |
 | [`brew-time.test.js`](brew-time.test.js) | 7 | Brew rarity from the rarest ingredient (either spelling), and brew time: 10 minutes below rare, 1 hour from rare up |
@@ -60,7 +59,7 @@ collects the Playwright files and fails on the missing runner.
 | [`summary-card.test.js`](summary-card.test.js) | 5 | The shared chat card: structure, HTML escaping, optional sections |
 | [`pack-committed.test.js`](pack-committed.test.js) | 3 | Packs read back from `git archive HEAD` (tracked files only), so data living only in an uncommitted log fails here, not on a user's machine. Skips outside a git checkout |
 | [`registry.test.js`](registry.test.js) | 12 | `createRegistry`: merge order, override by name, junk filtering, per-owner clearing, `replace` |
-| [`api.test.js`](api.test.js) | 10 | The public API's shape and freezing, and that registered recipes / spirit abilities reach the code that reads them; a compendium re-scan leaves expansion content alone |
+| [`api.test.js`](api.test.js) | 10 | The public API's shape and freezing, that registered recipes reach the code that reads them, and that there is no spirit-ability registry; a compendium re-scan leaves expansion content alone |
 | [`harvest-registry.test.js`](harvest-registry.test.js) | 17 | Registered creature tables: new types, extend vs replace, moving a component, stacking owners, skill overrides, pack ids, skill keys |
 | [`harvest-roles.test.js`](harvest-roles.test.js) | 5 | Who a player may put in a harvest role: anyone they can see and party characters, never a hidden NPC |
 | [`harvest-recommend.test.js`](harvest-recommend.test.js) | 22 | The recommended list: average and low roll, the Safe and Average plans, coverage without duplicates, budget, weighting by use, every shipped type, the shared roll modifier |
@@ -223,31 +222,6 @@ Also covers: a stronger remnant raising rarity, DC and hours together; a
 weaker one blocking outright; every blocker reported at once rather than one
 per reload; and that a natural 1 gives three flaws rather than destroying the
 item — losing a Deific remnant to one die roll is not a risk anyone would take.
-
-### `spirit.test.js`
-
-Ancestral weapon progression, and the balance properties that make it a
-choice rather than a checklist.
-
-Two integrity assertions carry the most weight. **Every prerequisite chain is
-walked** and asserted to cost no more than a weapon can hold — a branch that
-is permanently unreachable is a bug that looks like content. And **the whole
-ladder must cost more than the 25-point budget**, or there is no choice to
-make at all.
-
-**No single remnant may be worth 20 points.** The moment one could awaken a
-weapon on its own, spirit points stop being a currency earned through deeds
-and become another farmable material, which is the one thing they exist not
-to be.
-
-The one-way door gets its own block: spending a remnant must set
-`remnantSpent` in the *same patch* that adds the points. A caller that had to
-remember it separately would eventually forget, and the player would find out
-much later with no way back.
-
-Also covers awakening keying off points **earned** rather than remaining, and
-`registerSpiritAbilities` — the seam a table with the supplement uses to
-replace this module's invented costs with the book's.
 
 ### `craft-summary.test.js`
 

@@ -15,7 +15,7 @@ Game Masters and players can harvest slain creatures using a **streamlined, grim
 
 Inspired by *Heliana’s Guide to Monster Hunting* and *Ancestral Weapons*, this module forms the foundation of a complete **Rynok-style monster hunting and forging system**, designed for flexibility and future expansions.
 
-The loop is **Kill → Harvest → Craft → Enchant → Evolve**. A single **Runes Hub** window holds the Harvest, Crafting and Enchanting tabs. Crafting covers manufactured gear and alchemy (potions and brews), enchanting binds a remnant to an item, and every craft, brew and binding posts a summary card to chat in the same layout as the Harvest Summary. A reward panel shows what each action yielded. Ancestral-weapon spirit points are in progress.
+The loop is **Kill → Harvest → Craft → Enchant**. A single **Runes Hub** window holds the Harvest, Crafting and Enchanting tabs. Crafting covers manufactured gear and alchemy (potions and brews), enchanting binds a remnant to an item, and every craft, brew and binding posts a summary card to chat in the same layout as the Harvest Summary. A reward panel shows what each action yielded.
 
 ---
 
@@ -138,7 +138,7 @@ folder; `*Breakdown.md` files are deep dives into intricate logic.
 | ↳ *deep dive* | [`src/harvest/LogicBreakdown.md`](src/harvest/LogicBreakdown.md) | The DC model, unlock resolution, essence gating |
 | ↳ *deep dive* | [`src/harvest/MenuBreakdown.md`](src/harvest/MenuBreakdown.md) | `_startHarvest()` step by step, render behaviour |
 | **Crafting** | [`src/craft/CraftDetails.md`](src/craft/CraftDetails.md) | Manufacturing, Alchemy, reagents, graded failure |
-| **Enchanting** | [`src/enchant/EnchantDetails.md`](src/enchant/EnchantDetails.md) | Binding remnants, flaws, ancestral weapons |
+| **Enchanting** | [`src/enchant/EnchantDetails.md`](src/enchant/EnchantDetails.md) | Binding remnants, flaws |
 | **Scripts** | [`scripts/ScriptsDetails.md`](scripts/ScriptsDetails.md) | Pack and journal generators, `packs:compact` |
 | **Hub** | [`src/hub/HubDetails.md`](src/hub/HubDetails.md) | The tab shell and who is at the bench |
 | **Shared UI** | [`src/ui/UiDetails.md`](src/ui/UiDetails.md) | The confirmation dialog, version-shimmed |

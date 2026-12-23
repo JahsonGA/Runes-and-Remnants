@@ -8,7 +8,7 @@
 //   runWithProgress — a busy button fills left to right while its request
 //     runs, then finishes green or red. Nothing reports real progress here,
 //     so the fill creeps toward 90% and snaps full when the answer arrives.
-//   glidePill — a segmented switch (Gear/Alchemy, Bind/Evolve) has one
+//   glidePill — a segmented switch (Gear/Alchemy) has one
 //     highlight that slides to the chosen segment, and the tab rail has one
 //     underline that slides to the active tab.
 //

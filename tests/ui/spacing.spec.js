@@ -19,8 +19,7 @@ const STATES = {
   gearEmpty: { tab: "crafting", crafter: null, crafterActor: null },
   wondrous: { tab: "crafting", recipe: "Wondrous item", crafter: fullCrafter(T) },
   alchemy: { tab: "crafting", mode: "alchemy", crafter: fullCrafter(), bench: ["Wild Sageroot", "Milkweed Seeds", "Dried Ephedra"] },
-  bind: { tab: "enchanting", caster: fullCaster(), enchant: { itemId: "a1", enchantment: "Lifedrinker", remnantId: "r2", componentId: "c1" } },
-  evolve: { tab: "enchanting", caster: fullCaster(), enchant: { mode: "evolve", spiritItemId: "w1" } }
+  bind: { tab: "enchanting", caster: fullCaster(), enchant: { itemId: "a1", enchantment: "Lifedrinker", remnantId: "r2", componentId: "c1" } }
 };
 
 function probe() {

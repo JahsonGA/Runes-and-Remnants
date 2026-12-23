@@ -221,8 +221,7 @@ async function applyEnchantment(item, plan, result) {
       creatureType: plan.creatureType,
       component: plan.component,
       flaws: result.flaws,
-      // Ancestral weapons (Phase 6) need to know an item has already been
-      // bound once, so record it rather than inferring it later.
+      // When it was bound, recorded rather than inferred later.
       boundAt: Date.now()
     }
   });
