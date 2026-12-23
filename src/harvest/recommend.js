@@ -37,6 +37,34 @@ export function expectedHarvestTotal({ assessMod = 0, carveMod = 0, helperBonus 
   return Math.floor(die * 2 + Number(assessMod || 0) + Number(carveMod || 0) + Number(helperBonus || 0));
 }
 
+/** How likely a "low roll" is to be beaten: the safe plan fits a roll made 3 times in 4. */
+export const SAFE_CHANCE = 0.75;
+
+/** P(die = k) for k = 1..20, straight or at disadvantage (2d20 keep lowest). */
+function d20Odds(disadvantage) {
+  const odds = [];
+  for (let k = 1; k <= 20; k++) odds[k] = disadvantage ? (41 - 2 * k) / 400 : 1 / 20;
+  return odds;
+}
+
+/**
+ * A low Harvesting check: the highest total the Assessment and Carving dice
+ * plus modifiers reach at least `chance` of the time. Worked out exactly
+ * from the two dice, so it holds at disadvantage too. With no modifiers this
+ * is 15 on two straight d20s (the average is 21).
+ */
+export function lowHarvestTotal({ assessMod = 0, carveMod = 0, helperBonus = 0, disadvantage = false } = {},
+                                chance = SAFE_CHANCE) {
+  const odds = d20Odds(disadvantage);
+  const atLeast = new Array(42).fill(0);   // atLeast[s] = P(dice sum >= s)
+  for (let a = 1; a <= 20; a++)
+    for (let b = 1; b <= 20; b++)
+      for (let s = 2; s <= a + b; s++) atLeast[s] += odds[a] * odds[b];
+  let dice = 2;
+  for (let s = 2; s <= 40; s++) if (atLeast[s] >= chance - 1e-9) dice = s;
+  return dice + Number(assessMod || 0) + Number(carveMod || 0) + Number(helperBonus || 0);
+}
+
 /** The material properties a component carries (empty when it has none). */
 export function propertiesOf(name, table = COMPONENT_PROPERTIES) {
   return table[name] ?? [];
@@ -118,5 +146,47 @@ export function recommendComponents(tiers = [], budget = Infinity,
     covered: offered.filter(x => covered.has(x)),
     missed: offered.filter(x => !covered.has(x)),
     total
+  };
+}
+
+/**
+ * What the harvest menu shows: one plan with no roles picked, or a safe plan
+ * (a low roll) and an average plan once both roles are chosen. Each plan
+ * carries its labels and whether the harvest list already matches it.
+ *
+ * @param {object} args
+ * @param {Array}  args.tiers     the creature's component tiers
+ * @param {{low:number, average:number}|null} args.rolls  null with no roles
+ * @param {Record<string,number>} [args.weights]
+ * @param {Record<string,string[]>} [args.properties]  component → properties
+ * @param {Record<string,string>} [args.labels]  property → display label
+ * @param {string[]} [args.current]  the harvest list as it stands
+ */
+export function buildRecommendation({ tiers = [], rolls = null, weights = null, properties = COMPONENT_PROPERTIES,
+                                      labels = {}, current = [] } = {}) {
+  const label = p => labels[p] ?? p;
+  const shape = (id, title, reach) => {
+    const r = recommendComponents(tiers, reach ?? Infinity, { weights, properties });
+    const names = r.picks.map(p => p.name);
+    return {
+      id, title, reach,
+      total: r.total,
+      names,
+      inUse: names.length > 0 && names.length === current.length && names.every((n, i) => n === current[i]),
+      picks: r.picks.map(p => ({ ...p, addsLabel: p.adds.map(label).join(", ") })),
+      coveredLabel: r.covered.map(label).join(", "),
+      missedLabel: r.missed.map(label).join(", ")
+    };
+  };
+
+  const plans = rolls
+    ? [shape("safe", "Safe", rolls.low), shape("average", "Average", rolls.average)]
+    : [shape("full", "Everything", null)];
+  const shown = plans.filter(p => p.picks.length);
+  return {
+    has: shown.length > 0,
+    sized: !!rolls,
+    plans: shown,
+    names: [...new Set(shown.flatMap(p => p.names))]
   };
 }

@@ -63,7 +63,7 @@ collects the Playwright files and fails on the missing runner.
 | [`api.test.js`](api.test.js) | 10 | The public API's shape and freezing, and that registered recipes / spirit abilities reach the code that reads them; a compendium re-scan leaves expansion content alone |
 | [`harvest-registry.test.js`](harvest-registry.test.js) | 17 | Registered creature tables: new types, extend vs replace, moving a component, stacking owners, skill overrides, pack ids, skill keys |
 | [`harvest-roles.test.js`](harvest-roles.test.js) | 5 | Who a player may put in a harvest role: anyone they can see and party characters, never a hidden NPC |
-| [`harvest-recommend.test.js`](harvest-recommend.test.js) | 14 | The recommended list: average roll, coverage without duplicates, budget, weighting by use, every shipped type, the shared roll modifier |
+| [`harvest-recommend.test.js`](harvest-recommend.test.js) | 22 | The recommended list: average and low roll, the Safe and Average plans, coverage without duplicates, budget, weighting by use, every shipped type, the shared roll modifier |
 | [`check-assets.mjs`](check-assets.mjs) | — | Not Vitest. Standalone packaging guard |
 
 ---

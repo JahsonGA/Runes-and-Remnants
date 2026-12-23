@@ -21,7 +21,7 @@ import { CraftPanel } from "../../src/craft/panel.js";
 import { EnchantPanel } from "../../src/enchant/panel.js";
 import { HUB_TABS } from "../../src/data/hub-tabs.js";
 import { HARVEST_TABLE } from "../../src/data/harvest-table.js";
-import { recommendComponents, propertyWeights } from "../../src/harvest/recommend.js";
+import { buildRecommendation, propertyWeights } from "../../src/harvest/recommend.js";
 import { PROPERTY_LABELS } from "../../src/data/reagents.js";
 import { rewardData } from "../../src/ui/reward.js";
 
@@ -89,22 +89,19 @@ export function fullCaster(over = {}) {
  * renders the busiest case a table would actually see.
  */
 function harvestData() {
-  // Sized to a roll that can't reach everything, so the "out of reach" line
-  // renders too.
-  const rec = recommendComponents(HARVEST_TABLE.dragon, 30, { weights: propertyWeights() });
-  const label = p => PROPERTY_LABELS[p] ?? p;
-  const picked = new Set(rec.picks.map(p => p.name));
+  // Sized to rolls that can't reach everything, so both plans and the
+  // "out of reach" line render.
+  const recommendation = buildRecommendation({
+    tiers: HARVEST_TABLE.dragon,
+    rolls: { low: 25, average: 31 },
+    weights: propertyWeights(),
+    labels: PROPERTY_LABELS
+  });
+  const picked = new Set(recommendation.names);
   const tiers = HARVEST_TABLE.dragon.map(tier => ({
     dc: tier.dc,
     items: tier.items.map(name => ({ name, missing: false, taken: 0, recommended: picked.has(name) }))
   }));
-  const recommendation = {
-    has: rec.picks.length > 0, sized: true, expected: 31, total: rec.total, inUse: false,
-    names: rec.picks.map(p => p.name),
-    picks: rec.picks.map(p => ({ ...p, addsLabel: p.adds.map(label).join(", ") })),
-    coveredLabel: rec.covered.map(label).join(", "),
-    missedLabel: rec.missed.map(label).join(", ")
-  };
 
   const actor = id => ({ actorId: id, name: id, img: "icons/svg/mystery-man.svg" });
 

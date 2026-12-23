@@ -33,24 +33,36 @@
         <div class="rnr-recommend" role="group" aria-labelledby="rnr-recommend-title">
           <div class="rnr-recommend-head">
             <span id="rnr-recommend-title" class="rnr-recommend-title"><span aria-hidden="true">★</span> Recommended</span>
-            <button type="button" data-action="use-recommended"
-                    title="Replace the harvest list with these parts, in this order. You can still change it afterwards.">
-              {{#if recommendation.inUse}}In use{{else}}Use these{{/if}}
-            </button>
           </div>
-          <ol class="rnr-recommend-list">
-            {{#each recommendation.picks}}
-              <li><b>{{this.name}}</b> <span class="muted">+{{this.dc}}, adds {{this.addsLabel}}</span></li>
-            {{/each}}
-          </ol>
-          <p class="muted rnr-recommend-why">
-            {{#if recommendation.sized}}
-              Needs {{recommendation.total}}; your Assessor and Harvester roll about {{recommendation.expected}} on average.
-            {{else}}
-              Pick an Assessor and Harvester to fit this to their roll. The full list needs {{recommendation.total}}.
-            {{/if}}
-            Covers {{recommendation.coveredLabel}}.{{#if recommendation.missedLabel}} Out of reach: {{recommendation.missedLabel}}.{{/if}}
-          </p>
+          {{#unless recommendation.sized}}
+            <p class="muted rnr-recommend-why">Pick an Assessor and Harvester to fit these to their roll.</p>
+          {{/unless}}
+          {{#each recommendation.plans}}
+            <div class="rnr-recommend-plan">
+              <div class="rnr-recommend-plan-head">
+                <span class="rnr-recommend-plan-title">
+                  {{this.title}}
+                  <span class="muted">
+                    {{#if (eq this.id "safe")}}fits {{this.reach}}, a roll made 3 times in 4{{/if}}
+                    {{#if (eq this.id "average")}}fits {{this.reach}}, the average roll{{/if}}
+                    {{#if (eq this.id "full")}}needs {{this.total}}{{/if}}
+                  </span>
+                </span>
+                <button type="button" data-action="use-recommended" data-plan="{{this.id}}"
+                        title="Replace the harvest list with the {{this.title}} parts, in this order. You can still change it afterwards.">
+                  {{#if this.inUse}}In use{{else}}Use {{this.title}}{{/if}}
+                </button>
+              </div>
+              <ol class="rnr-recommend-list">
+                {{#each this.picks}}
+                  <li><b>{{this.name}}</b> <span class="muted">+{{this.dc}}, adds {{this.addsLabel}}</span></li>
+                {{/each}}
+              </ol>
+              <p class="muted rnr-recommend-why">
+                Needs {{this.total}}. Covers {{this.coveredLabel}}.{{#if this.missedLabel}} Out of reach: {{this.missedLabel}}.{{/if}}
+              </p>
+            </div>
+          {{/each}}
         </div>
       {{/if}}
 
