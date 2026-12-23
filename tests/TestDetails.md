@@ -50,6 +50,7 @@ collects the Playwright files and fails on the missing runner.
 | [`recipe-journal.test.js`](recipe-journal.test.js) | 11 | The generated journal still matches the tables it is built from |
 | [`reward.test.js`](reward.test.js) | 14 | Reward shaping: rarity keys, quantities, the empty case |
 | [`reward-broadcast.test.js`](reward-broadcast.test.js) | 10 | Who a reward is addressed to: ownership, the GM fallback, recipient matching |
+| [`reward-panel.test.js`](reward-panel.test.js) | 6 | The reward window: ApplicationV2 where Foundry has it, V1 on v11; resolves once however it closes; stays in front of the hub |
 | [`templates.test.js`](templates.test.js) | 13 | Handlebars templates compile and render against real panel data |
 | [`harvest-authority.test.js`](harvest-authority.test.js) | 11 | `pickExecutorId`: exactly one client executes a harvest, deterministically, so loot is never granted twice |
 | [`summary-card.test.js`](summary-card.test.js) | 5 | The shared chat card: structure, HTML escaping, optional sections |

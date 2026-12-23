@@ -6,7 +6,7 @@ Shared UI glue that no single system owns.
 |---|---|
 | [`confirm.js`](confirm.js) | The "are you sure" dialog, and the setting that turns it off |
 | [`reward.js`](reward.js) | What a reward panel shows. Pure |
-| [`reward-panel.js`](reward-panel.js) | The Application that renders it, plus showRewardToOwner |
+| [`reward-panel.js`](reward-panel.js) | The window that renders it (ApplicationV2 from Foundry v12, V1 on v11), plus showRewardToOwner |
 | [`reward-broadcast.js`](reward-broadcast.js) | Who a reward is addressed to. Pure |
 | [`summary-card.js`](summary-card.js) | The shared chat card for "what just happened": heading, facts, roll line, one table, outcome, notes. Pure and HTML-escaped; styled by the `.rnr-harvest-summary` rules. Crafting, brewing and enchanting all post through it, so they read like the Harvest Summary |
 | [`labels.js`](labels.js) | Words for dnd5e keys: ability names, sizes, fractional CR, rarity, hours. Pure |
