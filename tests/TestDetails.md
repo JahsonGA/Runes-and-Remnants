@@ -1,9 +1,9 @@
 # Test Details
 
-Vitest suite plus a standalone packaging check. **610 tests across 25 files**,
+Vitest suite plus a standalone packaging check. **733 tests across 43 files**,
 all runnable without a Foundry runtime.
 
-A second suite runs in a real browser. **90 Playwright tests** render the
+A second suite runs in a real browser. **135 Playwright tests** render the
 module's own templates and stylesheet and check that the result is usable —
 the class of bug string assertions cannot see.
 
@@ -50,6 +50,8 @@ collects the Playwright files and fails on the missing runner.
 | [`craft-panel.test.js`](craft-panel.test.js) | 11 | Reagent include/exclude, and the button promising what the list shows |
 | [`craft-concoct.test.js`](craft-concoct.test.js) | 45 | Formula composition, stacking rules, riders, brew signatures |
 | [`alchemy-pack.test.js`](alchemy-pack.test.js) | 17 | Every brew resolves to a packed item, as rare as its ingredients; formulas are rollable; ids match the pinned ones; descriptions are clean |
+| [`alchemy-originals.test.js`](alchemy-originals.test.js) | 16 | The module's own plants: all in the table, each brew has an item, temporary hit points, Lingerroot's doubled duration, 8 + modifier poison saves |
+| [`plant-pack.test.js`](plant-pack.test.js) | 10 | One ingredient item per `ALCHEMY_INGREDIENTS` entry with its rules unchanged in flags; known icons; and a brew sharing an ingredient's name (Primordial Balm) still reaches the remedy |
 | [`recipe-journal.test.js`](recipe-journal.test.js) | 11 | The generated journal still matches the tables it is built from |
 | [`reward.test.js`](reward.test.js) | 14 | Reward shaping: rarity keys, quantities, the empty case |
 | [`reward-broadcast.test.js`](reward-broadcast.test.js) | 10 | Who a reward is addressed to: ownership, the GM fallback, recipient matching |
@@ -57,7 +59,7 @@ collects the Playwright files and fails on the missing runner.
 | [`templates.test.js`](templates.test.js) | 13 | Handlebars templates compile and render against real panel data |
 | [`harvest-authority.test.js`](harvest-authority.test.js) | 11 | `pickExecutorId`: exactly one client executes a harvest, deterministically, so loot is never granted twice |
 | [`summary-card.test.js`](summary-card.test.js) | 5 | The shared chat card: structure, HTML escaping, optional sections |
-| [`pack-committed.test.js`](pack-committed.test.js) | 3 | Packs read back from `git archive HEAD` (tracked files only), so data living only in an uncommitted log fails here, not on a user's machine. Skips outside a git checkout |
+| [`pack-committed.test.js`](pack-committed.test.js) | 4 | Packs read back from `git archive HEAD` (tracked files only), so data living only in an uncommitted log fails here, not on a user's machine. Skips outside a git checkout |
 | [`registry.test.js`](registry.test.js) | 12 | `createRegistry`: merge order, override by name, junk filtering, per-owner clearing, `replace` |
 | [`api.test.js`](api.test.js) | 10 | The public API's shape and freezing, that registered recipes reach the code that reads them, and that there is no spirit-ability registry; a compendium re-scan leaves expansion content alone |
 | [`harvest-registry.test.js`](harvest-registry.test.js) | 17 | Registered creature tables: new types, extend vs replace, moving a component, stacking owners, skill overrides, pack ids, skill keys |

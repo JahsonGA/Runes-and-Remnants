@@ -247,7 +247,7 @@ export function specialiseBrew(data, composed, { brewer = null } = {}) {
   // evaluated produces an item that will not roll.
   if (composed.dice) {
     if (composed.kind === "heal" || composed.kind === "damage") {
-      const type = composed.kind === "heal" ? "healing" : (composed.damageType ?? "");
+      const type = composed.kind === "heal" ? (composed.healType ?? "healing") : (composed.damageType ?? "");
       out.system.damage = { ...(out.system.damage ?? {}), parts: [[composed.dice, type]] };
       // Damage with no save (Wyrmtongue's coating) is "other". Marking it
       // "save" made dnd5e 4+ migrate it into a save activity with no ability
@@ -314,7 +314,7 @@ export function specialiseActivities(activities, composed) {
     const dice = composed.dice;
 
     if (dice && composed.kind === "heal" && act.type === "heal") {
-      act.healing = { ...(act.healing ?? {}), ...formulaPart(dice, ["healing"]) };
+      act.healing = { ...(act.healing ?? {}), ...formulaPart(dice, [composed.healType ?? "healing"]) };
     } else if (dice && composed.kind === "damage" && ["damage", "save", "attack"].includes(act.type)) {
       const types = composed.damageType ? [composed.damageType] : [];
       act.damage = { ...(act.damage ?? {}), parts: [formulaPart(dice, types)] };

@@ -2,7 +2,7 @@
   "id": "runes-and-remnants",
   "title": "Runes and Remnants",
   "description": "Monster harvesting, crafting and enchanting system.",
-  "version": "2.0.2v9",
+  "version": "2.0.3v1",
   "compatibility": {
     "minimum": "11",
     "verified": "14"
@@ -32,6 +32,13 @@
       "name": "alchemy-items",
       "label": "Alchemy Items",
       "path": "packs/alchemy-items",
+      "type": "Item",
+      "system": "dnd5e"
+    },
+    {
+      "name": "alchemy-ingredients",
+      "label": "Alchemy Ingredients",
+      "path": "packs/alchemy-ingredients",
       "type": "Item",
       "system": "dnd5e"
     },
