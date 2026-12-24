@@ -9,7 +9,6 @@
     "test:all": "vitest run && playwright test && node tests/check-assets.mjs",
     "build:journal": "node scripts/build-recipe-journal.mjs",
     "build:alchemy": "node scripts/build-alchemy-items.mjs",
-    "build:plants": "node scripts/build-plant-items.mjs",
     "packs:compact": "node scripts/compact-packs.mjs",
     "build:guide": "node scripts/build-guide-journal.mjs"
   },

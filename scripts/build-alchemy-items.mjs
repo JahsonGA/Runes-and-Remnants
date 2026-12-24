@@ -1,5 +1,5 @@
 // =========================================================
-// Runes & Remnants — build the home-remedy items
+// Runes & Remnants — build the ten home-remedy items
 //
 //   npm run build:alchemy
 //
@@ -25,7 +25,6 @@ import { ALCHEMY_INGREDIENTS, ALCHEMY_SRD_ITEM } from "../src/data/alchemy.js";
 import { analyseConcoction } from "../src/craft/logic.js";
 import { composeEffect, describeEffect } from "../src/craft/concoct.js";
 import { concoctionItemData, specialiseBrew } from "../src/craft/grant.js";
-import { idFor, esc } from "./pack-ids.mjs";
 
 const TEMPLATE = "scripts/alchemy-template.json";
 const OUT_DIR  = "scripts/alchemy-items";
@@ -108,46 +107,34 @@ const FLAVOUR = {
   "Primordial Balm":
     "Thick as tallow and slow to rub in. Something in it remembers being a mountain, a furnace, or a winter.",
   "Silver Hibiscus Infusion":
-    "Steeped pale and sipped slowly. Three mouthfuls in the flask, and each one leaves heat somewhere behind the ribs.",
-  "Ashpetal Tincture":
-    "Grey and bitter, taken in a few drops. The aches go quiet, and the body feels harder to hurt for a while.",
-  "Clotwort Poultice":
-    "Red sap worked into a plug of moss and pressed hard into the wound. It sets in moments and holds until a healer can do better.",
-  "Cindermint Compress":
-    "A cloth soaked in cold green water and tied at the neck. It stays cool all day, and smells sharp enough to turn away a cloud of flies.",
-  "Bellcap Infusion":
-    "Steeped dark and sipped before bed. Sleep comes fast and deep, and the drinker wakes more rested than one night should allow.",
-  "Owl's Lantern Tincture":
-    "Faintly glowing drops taken under the tongue. The dark thins out like morning mist, and stays that way for an hour.",
-  "Steelheart Infusion":
-    "Grey-green and metallic on the tongue. Fear still comes, but it finds nothing to hold on to.",
-  "Blindweed Extract":
-    "Thin white milk in a stoppered vial, thrown or flicked rather than drunk. It burns the eyes shut for a moment that can decide a fight.",
-  "Dreamfern Extract":
-    "A clear, slow drop that beads on a blade or dissolves in a cup. Whoever takes it is asleep before they can say what is wrong.",
-  "Witchglass Vapour":
-    "A glittering green dust in a paper twist. Burst in the air, it fills a body with a terror that has no reason behind it.",
-  "Ghostcap Vapour":
-    "White spores sealed in wax. Cracked open, they hang in the air, and everyone who breathes them starts seeing things in the corners."
+    "Steeped pale and sipped slowly. Three mouthfuls in the flask, and each one leaves heat somewhere behind the ribs."
 };
 
-/**
- * The icon a remedy starts with the first time it is built. After that the
- * shipped pack's own icon is kept (see below), so an icon picked by hand in
- * Foundry survives every rebuild.
- */
-const FIRST_ICON = {
-  "Ashpetal Tincture":      "icons/consumables/potions/bottle-round-corked-yellow.webp",
-  "Clotwort Poultice":      "icons/consumables/potions/bottle-round-label-cork-red.webp",
-  "Cindermint Compress":    "icons/consumables/potions/bottle-round-corked-green.webp",
-  "Bellcap Infusion":       "icons/consumables/potions/bottle-conical-corked-purple.webp",
-  "Owl's Lantern Tincture": "icons/consumables/potions/potion-tube-corked-orange.webp",
-  "Steelheart Infusion":    "icons/consumables/potions/bottle-corked-blue.webp",
-  "Blindweed Extract":      "icons/consumables/potions/vial-cork-empty.webp",
-  "Dreamfern Extract":      "icons/consumables/potions/bottle-conical-corked-cyan.webp",
-  "Witchglass Vapour":      "icons/consumables/potions/bottle-bulb-corked-green.webp",
-  "Ghostcap Vapour":        "icons/consumables/potions/potion-jar-corked-labeled-poison-skull-green.webp"
-};
+/* ---------------------------------------------
+   Deterministic ids
+--------------------------------------------- */
+
+const ALPHABET = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+/** Stable 16-character id, so rebuilding an unchanged item writes the same bytes. */
+function idFor(text) {
+  let h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (let i = 0; i < text.length; i++) {
+    h1 = Math.imul(h1 ^ text.charCodeAt(i), 0x01000193) >>> 0;
+    h2 = Math.imul(h2 + text.charCodeAt(i) + i, 0x85ebca6b) >>> 0;
+  }
+  let id = "";
+  for (let i = 0; i < 16; i++) {
+    const mix = (i % 2 ? h1 : h2) >>> ((i % 8) * 3);
+    id += ALPHABET[(mix + i * 7) % ALPHABET.length];
+    if (i % 2) h1 = Math.imul(h1, 0x27220a95) >>> 0;
+    else h2 = Math.imul(h2, 0x165667b1) >>> 0;
+  }
+  return id;
+}
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /* ---------------------------------------------
    Build one
@@ -242,12 +229,10 @@ if (fs.existsSync(PACK)) {
   }
   await old.close();
 }
-// A remedy new to this build goes after the ones already in the list.
-let nextSort = Math.max(0, ...[...kept.values()].map(k => k.sort ?? 0));
 for (const item of items) {
   const prev = kept.get(item._id);
-  item.img = prev?.img ?? FIRST_ICON[item.name] ?? item.img;
-  item.sort = prev?.sort ?? (nextSort += 100000);
+  if (prev?.img) item.img = prev.img;
+  if (prev?.sort !== undefined) item.sort = prev.sort;
 }
 
 fs.rmSync(PACK, { recursive: true, force: true });

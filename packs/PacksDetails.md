@@ -7,8 +7,7 @@ Foundry compendium packs shipped with the module.
 | Pack | Entries | Type | Declared as |
 |---|---|---|---|
 | `harvest-items/` | 70 | `Item` (dnd5e) | `runes-and-remnants.harvest-items` |
-| `alchemy-items/` | 20 | `Item` (dnd5e) | `runes-and-remnants.alchemy-items` |
-| `alchemy-ingredients/` | 58 | `Item` (dnd5e) | `runes-and-remnants.alchemy-ingredients` |
+| `alchemy-items/` | 10 | `Item` (dnd5e) | `runes-and-remnants.alchemy-items` |
 | `recipes/` | 1 entry, 10 pages | `JournalEntry` | `runes-and-remnants.recipes` |
 | `guide/` | 1 entry, 8 pages | `JournalEntry` | `runes-and-remnants.guide`, built by `npm run build:guide` |
 
@@ -123,33 +122,6 @@ Entries still carry `flags` from the world they were authored in —
 `scene-packer`, `rest-recovery`, `midiProperties`, `midi-qol`, and an
 `exportSource` naming world `dividedecay`, dnd5e 3.3.1, core 11.315. These are
 inert for consumers but explain the file's size.
-
-## alchemy-ingredients
-
-The 58 plants and reagents of `ALCHEMY_INGREDIENTS`, one `loot` item
-(`system.type.value: "material"`) each. **Generated, not hand-edited**: run
-`npm run build:plants` (see [Scripts](../scripts/ScriptsDetails.md)) and commit
-the result.
-
-| Part of the item | Comes from |
-|---|---|
-| Name, rarity, terrain, role, DC, lock, effect | `src/data/alchemy.js` |
-| Description text and icon | `scripts/data/plant-entries.json` |
-
-Each item repeats its rules under `flags["runes-and-remnants"].ingredient`
-(`role`, `rarity`, `dc`, `terrain`, `locked`, `effect`, `note`), so crafting
-can later read ingredients from items. **Nothing reads this pack yet**: the
-bench still works from the table.
-
-Its icons are ones already shipped in `harvest-items`, chosen by the entry's
-`form` (root, leaf, seed, powder, fungus, liquid, slime, wood). Swap in
-plant-specific art once each path has been checked in Foundry.
-
-**Pack order matters.** `findCraftedItem` looks brews up by name in every Item
-pack except `harvest-items`, and *Primordial Balm* is both an ingredient and a
-remedy. The remedy wins only because `alchemy-items` is declared before
-`alchemy-ingredients` in `module.json`. `tests/plant-pack.test.js` checks
-both the shared names and that order.
 
 ## Planned
 
