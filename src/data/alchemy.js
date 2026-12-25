@@ -2,9 +2,7 @@
 // Runes & Remnants — Alchemy Ingredients
 //
 // Potions, poisons and enchantment brews. Follows the Herbalism & Alchemy
-// fan supplement (Dalagrath, v1.2), which is free/fan-made. The block marked
-// "Runes & Remnants originals" at the end is this module's own: names, text
-// and rules written here, not taken from any book.
+// fan supplement (Dalagrath, v1.2), which is free/fan-made.
 //
 // The rule that drives everything here:
 //
@@ -149,53 +147,7 @@ export const ALCHEMY_INGREDIENTS = [
   { name: "Voidroot", rarity: "very-rare", role: "enchantment", dc: 5,
     terrain: ["Arctic", "Desert"], effect: "Potion of flying." },
   { name: "Wisp Stalks", rarity: "very-rare", role: "enchantment", dc: 5,
-    terrain: ["Forest", "Underdark"], effect: "Potion of invisibility." },
-
-  // =========== Runes & Remnants originals ===========
-  // Same shape and the same rules as everything above. Their poison saves
-  // use 8 + the Alchemy modifier, the usual 5e scale, rather than Basilisk
-  // Breath's 5.
-
-  // ---------------- Potion ----------------
-  { name: "Ashpetal", rarity: "common", role: "potion-effect", dc: 1,
-    terrain: ["Grasslands", "Hills"], effect: "1d6 + Alchemy modifier temporary hit points, which fade after 1 hour." },
-  { name: "Clotwort", rarity: "common", role: "potion-effect", dc: 0, locked: true,
-    terrain: ["Forest", "Swamp"], effect: "Stabilises a creature at 0 hit points and stops any bleeding." },
-  { name: "Cindermint", rarity: "common", role: "potion-effect", dc: 1, locked: true,
-    terrain: ["Desert", "Grasslands"], effect: "Keeps the body cool in extreme heat, and biting insects away, for 8 hours." },
-  { name: "Drowsy Bellcap", rarity: "uncommon", role: "potion-effect", dc: 2, locked: true,
-    terrain: ["Forest", "Underdark"], effect: "A long rest started within 8 hours removes one extra level of exhaustion." },
-  { name: "Owl's Lantern", rarity: "uncommon", role: "potion-effect", dc: 2,
-    terrain: ["Forest", "Underdark"], effect: "Darkvision out to 60 feet for 1 hour, or 30 feet more if the drinker already has it." },
-  { name: "Steelheart Clover", rarity: "uncommon", role: "potion-effect", dc: 2,
-    terrain: ["Hills", "Mountain"], effect: "Advantage on saving throws against being frightened for 1 hour." },
-
-  // ---------------- Poison ----------------
-  { name: "Blindweed Milk", rarity: "common", role: "toxin-effect", dc: 1,
-    terrain: ["Coastal", "Swamp"], effect: "Con save or blinded for 1 round. Save DC 8 + Alchemy modifier." },
-  { name: "Dreamfern Sap", rarity: "uncommon", role: "toxin-effect", dc: 3, locked: true,
-    terrain: ["Forest", "Swamp"], effect: "Con save or unconscious for 1 minute; damage or a firm shake wakes the target. Save DC 8 + Alchemy modifier." },
-  { name: "Witchglass Pollen", rarity: "uncommon", role: "toxin-effect", dc: 3,
-    terrain: ["Grasslands", "Hills"], effect: "Wis save or frightened for 1 minute, repeating the save each turn. Save DC 8 + Alchemy modifier." },
-  { name: "Ghostcap Spores", rarity: "rare", role: "toxin-effect", dc: 4, locked: true,
-    terrain: ["Underdark"], effect: "Wis save or see things that are not there for 1 minute: disadvantage on attacks and Perception. Save DC 8 + Alchemy modifier." },
-
-  { name: "Bitterbark", rarity: "common", role: "toxin-modifier", dc: 1,
-    terrain: ["Forest", "Hills"], effect: "While poisoned, the target can't regain hit points." },
-
-  // ---------------- Works on either ----------------
-  { name: "Lingerroot", rarity: "uncommon", role: "both-modifier", dc: 2,
-    terrain: ["Forest", "Swamp"], effect: "Doubles how long the effect lasts." },
-
-  // ---------------- Enchantment ----------------
-  { name: "Heartsbloom", rarity: "uncommon", role: "enchantment", dc: 2,
-    terrain: ["Forest", "Grasslands"], effect: "Acts as a philter of love." },
-  { name: "Wardmoss", rarity: "uncommon", role: "enchantment", dc: 3,
-    terrain: ["Hills", "Mountain", "Underdark"], effect: "Potion of resistance." },
-  { name: "Clearwater Lily", rarity: "rare", role: "enchantment", dc: 4,
-    terrain: ["Coastal", "Swamp"], effect: "Elixir of health." },
-  { name: "Veilthorn", rarity: "rare", role: "enchantment", dc: 4,
-    terrain: ["Swamp", "Underdark"], effect: "Acts as oil of etherealness." }
+    terrain: ["Forest", "Underdark"], effect: "Potion of invisibility." }
 ];
 
 /** Tools that can make each kind of concoction. */
@@ -231,11 +183,7 @@ export const ALCHEMY_SRD_ITEM = {
   "Mortflesh Powder":   "Potion of Longevity",
   "Tail Leaf":          "Potion of Speed",
   "Voidroot":           "Potion of Flying",
-  "Wisp Stalks":        "Potion of Invisibility",
-  "Heartsbloom":        "Philter of Love",
-  "Wardmoss":           "Potion of Resistance",
-  "Clearwater Lily":    "Elixir of Health",
-  "Veilthorn":          "Oil of Etherealness"
+  "Wisp Stalks":        "Potion of Invisibility"
 };
 
 export const ALCHEMY_TOOLS = {

@@ -139,12 +139,6 @@ one third of the finished value.
 Alchemy Attempt DC = 10 + the DC modifier of every ingredient used
 ```
 
-The table has 42 ingredients from Herbalism & Alchemy and 16 of this module's
-own (marked "Runes & Remnants originals" in `alchemy.js`). The originals use
-the same rules, with two additions: a heal can grant temporary hit points
-(`healType: "temphp"`, Ashpetal), and Lingerroot's `doubleDuration` doubles
-how long an effect lasts. Their poison saves are 8 + the Alchemy modifier.
-
 A concoction is **one effect plus up to three modifiers**. `analyseConcoction`
 works out what the ingredients make and whether the combination is legal,
 returning every rule violation rather than just the first.
