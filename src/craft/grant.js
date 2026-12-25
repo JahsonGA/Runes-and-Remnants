@@ -18,10 +18,9 @@
 // functions touch Foundry.
 // =========================================================
 
-import { ALCHEMY_SRD_ITEM } from "../data/alchemy.js";
 import { potionIconFor, concoctionIconFor } from "../data/icons.js";
 import { composeEffect, describeEffect, brewSignature } from "./concoct.js";
-import { REMEDY_NAME } from "../data/alchemy-effects.js";
+import { remedyName, srdItemFor, runBrewHook } from "./alchemy-registry.js";
 import { highestRarity } from "./logic.js";
 
 export const MODULE_ID = "runes-and-remnants";
@@ -290,7 +289,9 @@ export function specialiseBrew(data, composed, { brewer = null } = {}) {
     out.system.activities = specialiseActivities(out.system.activities, composed);
   }
 
-  return out;
+  // Expansion rules get the last word on the item, after the core has
+  // written everything it knows how to.
+  return runBrewHook("item", out, composed);
 }
 
 /** A dnd5e damage or healing part that rolls a fixed formula. */
@@ -372,7 +373,7 @@ export function concoctionItemNames(concoction) {
   const names = [];
 
   if (base && !(concoction.modifiers ?? []).length) {
-    const srd = ALCHEMY_SRD_ITEM[base.name];
+    const srd = srdItemFor(base.name);
     if (srd) names.push(srd);
   }
 
@@ -390,7 +391,7 @@ export function concoctionItemData(concoction, bench = [], crafterName = "someon
   // out of what grew nearby rather than bought off a shelf. Falls back to the
   // generic pattern so a new ingredient works with no entry at all.
   const name = base
-    ? (REMEDY_NAME[base.name] ?? `${kind} of ${base.name}`)
+    ? (remedyName(base.name) ?? `${kind} of ${base.name}`)
     : kind;
   const modifiers = concoction.modifiers ?? [];
 

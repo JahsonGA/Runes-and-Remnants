@@ -393,9 +393,11 @@ registered content reaches the panel.
   Follow-up: registered components have no reagent properties yet, so they
   harvest and enchant but add nothing in crafting until reagents get a
   registry.
-- [ ] **Alchemy ingredients and effects** — `ALCHEMY_INGREDIENTS`, with the
-  matching `EFFECT_FORMULA` / `MODIFIER_TRANSFORM` entries so a new ingredient
-  actually brews something.
+- [x] **Alchemy ingredients and effects** — `api.register.alchemyIngredients`
+  (API 2.1.0). An ingredient carries its own `formula`, `transform`,
+  `remedyName` and `srdItem`, so a new ingredient actually brews something.
+  Plus `api.register.brewRules`: `compose` / `describe` / `item` hooks,
+  so an expansion adds its own mechanics without the core knowing them.
 - [ ] **Enchantments and flaws** — `ENCHANTMENTS`, `FLAWS`.
 - [ ] **Themed setting packs** — a bundle format: one `api.register.pack({...})`
   call carrying creatures, ingredients, enchantments and flaws under
