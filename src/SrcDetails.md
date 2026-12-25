@@ -32,6 +32,22 @@ Hooks.once("runesAndRemnants.ready", (api) => {
       tiers: [{ dc: 10, items: ["Umbral Ichor"] }, { dc: 20, items: ["Shade Heart"] }] },
     { type: "beast", tiers: [{ dc: 5, items: ["Whisker"] }] }   // extends beast
   ], { source: "My Expansion" });
+
+  // API 2.1+: alchemy ingredients, with the mechanics that make them brew
+  api.register.alchemyIngredients([
+    { name: "Moonvetch", role: "potion-effect", rarity: "uncommon", dc: 2,
+      terrain: ["Forest"], effect: "Heals 1d8 + the Alchemy modifier.",
+      formula: { kind: "heal", count: 1, die: 8, mod: true },
+      remedyName: "Moonvetch Poultice" }
+  ], { source: "My Expansion" });
+
+  // API 2.1+: brew rules, for mechanics the core doesn't have
+  api.register.brewRules([{
+    name: "my-rule",
+    compose(effect, { base, modifiers, alchemyMod }) { /* change the brew; keep state on effect.extra */ },
+    describe(parts, effect) { /* change the description lines */ },
+    item(data, effect) { /* change the granted item */ }
+  }], { source: "My Expansion" });
 });
 // later, to take it back out:
 api.unregister.recipes("My Expansion");
@@ -40,7 +56,15 @@ api.unregister.recipes("My Expansion");
 Registered entries replace shipped ones of the same name. Each is filed under
 an owner (default: its `source`), and `unregister` clears only that owner, so
 the GM's compendium re-scan and an expansion never remove each other's
-content. Content types still to come are listed in the
+content.
+
+Alchemy ingredients use the shipped ingredient fields (`effect` is the prose)
+plus `formula` (the EFFECT_FORMULA shape), `transform` (the
+MODIFIER_TRANSFORM shape), `remedyName` and `srdItem`. Brew rules run in
+registration order; each hook may change its value in place or return a new
+one, and a rule that throws is skipped with a warning. State a rule keeps on
+`effect.extra` is part of the brew's signature, so brews that differ there
+don't stack. Content types still to come are listed in the
 [roadmap, Phase 7](../docs/ROADMAP.md).
 
 ## Architectural rule

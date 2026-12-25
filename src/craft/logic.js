@@ -12,7 +12,6 @@
 
 import { MANUFACTURING_TABLE, MANUFACTURING_CATEGORIES, TOOL_ABILITY } from "../data/manufacturing.js";
 import {
-  ALCHEMY_INGREDIENTS,
   ALCHEMY_TOOLS,
   ENCHANTMENT_BASE,
   MAX_MODIFIERS
@@ -31,6 +30,7 @@ import {
   UNPRICED_POTENCY
 } from "../data/reagents.js";
 import { createRegistry } from "../registry.js";
+import { allIngredients } from "./alchemy-registry.js";
 
 /* ---------------------------------------------
    THIRD-PARTY RECIPES
@@ -458,12 +458,12 @@ export function componentsWithProperty(properties) {
 export function getIngredient(name) {
   if (!name) return null;
   const key = String(name).toLowerCase();
-  return ALCHEMY_INGREDIENTS.find(i => i.name.toLowerCase() === key) ?? null;
+  return allIngredients().find(i => i.name.toLowerCase() === key) ?? null;
 }
 
 /** Ingredients filtered by the role they play. */
 export function ingredientsByRole(role) {
-  return ALCHEMY_INGREDIENTS.filter(i => i.role === role);
+  return allIngredients().filter(i => i.role === role);
 }
 
 const EFFECT_ROLES = ["potion-effect", "toxin-effect"];

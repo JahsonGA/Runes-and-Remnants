@@ -1,9 +1,9 @@
 # Test Details
 
-Vitest suite plus a standalone packaging check. **610 tests across 25 files**,
+Vitest suite plus a standalone packaging check. **717 tests across 42 files**,
 all runnable without a Foundry runtime.
 
-A second suite runs in a real browser. **90 Playwright tests** render the
+A second suite runs in a real browser. **135 Playwright tests** render the
 module's own templates and stylesheet and check that the result is usable —
 the class of bug string assertions cannot see.
 
@@ -59,6 +59,7 @@ collects the Playwright files and fails on the missing runner.
 | [`summary-card.test.js`](summary-card.test.js) | 5 | The shared chat card: structure, HTML escaping, optional sections |
 | [`pack-committed.test.js`](pack-committed.test.js) | 3 | Packs read back from `git archive HEAD` (tracked files only), so data living only in an uncommitted log fails here, not on a user's machine. Skips outside a git checkout |
 | [`registry.test.js`](registry.test.js) | 12 | `createRegistry`: merge order, override by name, junk filtering, per-owner clearing, `replace` |
+| [`alchemy-registry.test.js`](alchemy-registry.test.js) | 11 | Registered alchemy ingredients brew with their own formula, transform and remedy name; re-registering a shipped name keeps its mechanics; brew rules' compose, describe and item hooks reach the brew, their state changes the signature, a throwing rule is skipped; all through the public API |
 | [`api.test.js`](api.test.js) | 10 | The public API's shape and freezing, that registered recipes reach the code that reads them, and that there is no spirit-ability registry; a compendium re-scan leaves expansion content alone |
 | [`harvest-registry.test.js`](harvest-registry.test.js) | 17 | Registered creature tables: new types, extend vs replace, moving a component, stacking owners, skill overrides, pack ids, skill keys |
 | [`harvest-roles.test.js`](harvest-roles.test.js) | 5 | Who a player may put in a harvest role: anyone they can see and party characters, never a hidden NPC |

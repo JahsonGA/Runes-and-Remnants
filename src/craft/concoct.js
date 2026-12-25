@@ -11,7 +11,8 @@
 // its ingredients and left the drinker to work it out.
 // =========================================================
 
-import { EFFECT_FORMULA, MODIFIER_TRANSFORM, DIE_LADDER } from "../data/alchemy-effects.js";
+import { DIE_LADDER } from "../data/alchemy-effects.js";
+import { effectFormula, modifierTransform, runBrewHook } from "./alchemy-registry.js";
 
 /** Next die up the ladder. Nothing in 5e steps past d12, so it stops there. */
 export function stepDie(die, steps = 1) {
@@ -39,7 +40,7 @@ export function applyCounts(modifierNames = []) {
 
   const counts = new Map();
   for (const [name, n] of seen) {
-    counts.set(name, MODIFIER_TRANSFORM[name]?.stacks ? n : 1);
+    counts.set(name, modifierTransform(name)?.stacks ? n : 1);
   }
   return counts;
 }
@@ -52,7 +53,7 @@ export function applyCounts(modifierNames = []) {
  * @param {number|null} alchemyMod  the crafter's Alchemy modifier, if known
  */
 export function composeEffect(effectName, modifierNames = [], alchemyMod = null) {
-  const base = EFFECT_FORMULA[effectName];
+  const base = effectFormula(effectName);
   if (!base) return null;
 
   const out = {
@@ -72,12 +73,17 @@ export function composeEffect(effectName, modifierNames = [], alchemyMod = null)
     delay: null,
     inverted: false,
     riders: base.rider ? [base.rider] : [],
-    notes: []
+    notes: [],
+    // Room for expansion brew rules to keep their own state. Part of the
+    // signature, so brews that differ only here still don't stack.
+    extra: {}
   };
 
+  const applied = [];
   for (const [name, times] of applyCounts(modifierNames)) {
-    const t = MODIFIER_TRANSFORM[name];
+    const t = modifierTransform(name);
     if (!t) continue;
+    applied.push({ name, transform: t, times });
 
     // Lavender Sprig only ever steadied the brewing; it changes nothing here.
     if (t.craftingOnly) { if (t.rider) out.riders.push(t.rider); continue; }
@@ -100,22 +106,26 @@ export function composeEffect(effectName, modifierNames = [], alchemyMod = null)
     if (t.rider) out.riders.push(times > 1 ? `${t.rider} (×${times})` : t.rider);
   }
 
+  // Expansion rules run last, on the fully modified brew, and before the
+  // dice are rendered so a rule that changes them is reflected everywhere.
+  const composed = runBrewHook("compose", out, { base, modifiers: applied, alchemyMod });
+
   // Two forms, because they go to different places. `formula` is for reading
   // and may say "+ the Alchemy modifier" when the brewer is unknown; `dice`
   // has to be something Foundry can actually evaluate, so it drops the
   // modifier rather than naming it. Writing the prose into a damage field
   // produces an item that cannot roll.
-  out.formula = renderFormula(out, alchemyMod);
-  out.dice = renderFormula(out, Number.isFinite(alchemyMod) ? alchemyMod : undefined, true);
+  composed.formula = renderFormula(composed, alchemyMod);
+  composed.dice = renderFormula(composed, Number.isFinite(alchemyMod) ? alchemyMod : undefined, true);
 
   // A poison's save DC scales with whoever brewed it, so it can only be a
   // real number once the brewer is known. Resolved here rather than at the
   // item, so the arithmetic lives where it is tested.
-  if (out.save && Number.isFinite(alchemyMod)) {
-    out.saveDC = out.save.base + (out.save.mod ? alchemyMod : 0);
+  if (composed.save && Number.isFinite(alchemyMod)) {
+    composed.saveDC = composed.save.base + (composed.save.mod ? alchemyMod : 0);
   }
 
-  return out;
+  return composed;
 }
 
 /**
@@ -171,7 +181,9 @@ export function brewSignature(composed) {
     composed.uses ?? null,
     composed.duration ?? null,
     Boolean(composed.inverted),
-    [...(composed.riders ?? [])].sort()
+    [...(composed.riders ?? [])].sort(),
+    // Only when a rule used it, so every existing brew keeps its signature.
+    ...(composed.extra && Object.keys(composed.extra).length ? [composed.extra] : [])
   ]);
 
   // FNV-1a, rendered base36 and padded. Four characters is 1.7 million
@@ -208,7 +220,7 @@ export function describeEffect(effect) {
   if (effect.delay) parts.push(`Takes hold after ${effect.delay.count}d${effect.delay.die} ${effect.delay.unit}.`);
   if (effect.uses) parts.push(`${effect.uses} uses.`);
 
-  return parts.join(" ");
+  return runBrewHook("describe", parts, effect).join(" ");
 }
 
 /** 5e rounds in a minute — how a halved duration stays sayable. */

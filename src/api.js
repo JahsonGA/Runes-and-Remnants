@@ -30,10 +30,15 @@ import {
 import {
   HARVEST_REGISTRY, registerHarvestTables, allHarvestTables
 } from "./harvest/logic.js";
+import {
+  INGREDIENT_REGISTRY, registerAlchemyIngredients, allIngredients,
+  BREW_RULE_REGISTRY, registerBrewRules, brewRules
+} from "./craft/alchemy-registry.js";
 
 // 1.1.0 — harvestTables
 // 2.0.0 — spiritAbilities removed, with the ancestral-weapon mechanic
-export const API_VERSION = "2.0.0";
+// 2.1.0 — alchemyIngredients and brewRules
+export const API_VERSION = "2.1.0";
 export const READY_HOOK = "runesAndRemnants.ready";
 
 /**
@@ -53,6 +58,18 @@ const REGISTRIES = {
     registry: HARVEST_REGISTRY,
     register: (entries, opts = {}) => registerHarvestTables(entries, opts),
     list: () => allHarvestTables()
+  },
+  // { name, role, rarity, dc, ...ingredient, formula?, transform?, remedyName?, srdItem? }
+  alchemyIngredients: {
+    registry: INGREDIENT_REGISTRY,
+    register: (entries, opts = {}) => registerAlchemyIngredients(entries, opts),
+    list: () => allIngredients()
+  },
+  // { name, compose?(effect, ctx), describe?(effect, parts), item?(data, effect) }
+  brewRules: {
+    registry: BREW_RULE_REGISTRY,
+    register: (entries, opts = {}) => registerBrewRules(entries, opts),
+    list: () => brewRules()
   }
 };
 

@@ -48,7 +48,7 @@ describe("public API", () => {
   });
 
   it("has no spirit-ability registry now that ancestral weapons are gone", () => {
-    expect(CONTENT_TYPES).toEqual(["recipes", "harvestTables"]);
+    expect(CONTENT_TYPES).toEqual(["recipes", "harvestTables", "alchemyIngredients", "brewRules"]);
     expect(buildApi().register.spiritAbilities).toBeUndefined();
   });
 

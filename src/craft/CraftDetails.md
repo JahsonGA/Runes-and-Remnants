@@ -22,6 +22,7 @@ not here.
 | [`summary.js`](summary.js) | What the confirmation says. Pure |
 | [`grant.js`](grant.js) | Finds the real dnd5e item a recipe produces |
 | [`concoct.js`](concoct.js) | Composes a brew into a rollable formula. Pure |
+| [`alchemy-registry.js`](alchemy-registry.js) | Registered alchemy ingredients and brew rules, and the lookups the engine reads through. Pure |
 
 Data lives in [`src/data/manufacturing.js`](../data/DataDetails.md) and
 [`src/data/alchemy.js`](../data/DataDetails.md).
