@@ -16,6 +16,7 @@ import {
   planManufacture,
   selectReagents,
   partsFromActor,
+  toolProficiencies,
   analyseConcoction,
   alchemyModifier,
   hasAnyTool
@@ -198,7 +199,14 @@ async function craftConcoction({ actorId, bench = [] }) {
     if (data && composed) data = specialiseBrew(data, composed, { brewer: actor.name });
 
     if (data) {
-      data.system = { ...(data.system ?? {}), quantity: 1 };
+      // A brew is as rare as its rarest ingredient. An authored item serves
+      // every brew of its name, so its own rarity can't say that; a Basilisk
+      // Breath vial came out common because the packed item was.
+      data.system = {
+        ...(data.system ?? {}),
+        quantity: 1,
+        ...(concoction.rarity ? { rarity: concoction.rarity } : {})
+      };
       data.flags = {
         ...(data.flags ?? {}),
         [MODULE_ID]: {
@@ -249,7 +257,7 @@ async function craftConcoction({ actorId, bench = [] }) {
   await report({
     actor,
     title: brewed?.name ?? concoction.kindLabel ?? "Concoction",
-    plan: { dc: concoction.dc, hours: 1, tool: concoction.tools?.[0] ?? "Alchemist's supplies" },
+    plan: { dc: concoction.dc, time: concoction.timeLabel ?? "10 minutes", tool: concoction.tools?.[0] ?? "Alchemist's supplies" },
     heading: "Brewing Summary", roll, result,
     materials: bench, usedLabel: "used",
     footer: `Ingredients used: ${bench.join(", ")}. Deduct them by hand — alchemy stock is not tracked yet.`
@@ -282,13 +290,13 @@ function abilityMods(actor) {
 }
 
 function hasTool(actor, tools = []) {
-  return hasAnyTool(actor.system?.traits?.toolProf?.value ?? [], tools);
+  return hasAnyTool(toolProficiencies(actor), tools);
 }
 
 function crafterFrom(actor) {
   return {
     abilities: abilityMods(actor),
-    tools: Array.from(actor.system?.traits?.toolProf?.value ?? []).map(String),
+    tools: toolProficiencies(actor),
     proficiency: actor.system?.attributes?.prof ?? 2,
     parts: partsFromActor(actor)
   };
@@ -337,7 +345,7 @@ async function report({ actor, title, heading = "Crafting Summary", plan, roll, 
     facts: [
       ["Item", title],
       ["Crafter", actor.name],
-      ["Time", `${plan.hours} hrs at the ${plan.tool ?? "bench"}`]
+      ["Time", `${plan.time ?? `${plan.hours} hrs`} at the ${plan.tool ?? "bench"}`]
     ],
     check: `${roll.total} vs DC ${plan.dc} (${result.margin >= 0 ? "+" : ""}${result.margin})`,
     tableTitle: "Materials",

@@ -1,9 +1,9 @@
 # Test Details
 
-Vitest suite plus a standalone packaging check. **610 tests across 25 files**,
+Vitest suite plus a standalone packaging check. **717 tests across 42 files**,
 all runnable without a Foundry runtime.
 
-A second suite runs in a real browser. **90 Playwright tests** render the
+A second suite runs in a real browser. **135 Playwright tests** render the
 module's own templates and stylesheet and check that the result is usable —
 the class of bug string assertions cannot see.
 
@@ -37,18 +37,33 @@ collects the Playwright files and fails on the missing runner.
 | [`craft-outcome.test.js`](craft-outcome.test.js) | 22 | Roll grading, graded failure, reagent selection, stack consumption |
 | [`enchant.test.js`](enchant.test.js) | 42 | Remnant tiers, rarity normalising, the plan, flaws on failure |
 | [`craft-summary.test.js`](craft-summary.test.js) | 28 | Confirmation content: hours, cost, what is consumed, escaping |
-| [`spirit.test.js`](spirit.test.js) | 46 | Spirit ladder integrity, prerequisite chains, awakening, the one-way remnant door |
 | [`craft-grant.test.js`](craft-grant.test.js) | 53 | Item name candidates, fallback types, pack search, brew specialisation and naming |
+| [`dnd5e6-compat.test.js`](dnd5e6-compat.test.js) | 15 | dnd5e 3+ tool proficiencies mapped to the tables' tool labels; brew dice and saves written into dnd5e 4+ activities |
+| [`brew-time.test.js`](brew-time.test.js) | 7 | Brew rarity from the rarest ingredient (either spelling), and brew time: 10 minutes below rare, 1 hour from rare up |
+| [`labels.test.js`](labels.test.js) | 4 | Ability, size, CR, rarity and hour labels shown in place of dnd5e keys |
+| [`help.test.js`](help.test.js) | 8 | Hover help (tooltips, names for icon-only controls, off switch), which elements count as the module's, the help settings and the opening tab |
+| [`guide.test.js`](guide.test.js) | 6 | The guide covers every component, says what each makes, has a valid worked combination for every enchantment, uses the real button labels, and the shipped pack is a current build |
+| [`accessibility.test.js`](accessibility.test.js) | 8 | The accessibility settings: per-user, off by default, applied as body classes and a text-scale variable; the module's Reduce motion counts as reduced motion |
+| [`qol-root.test.js`](qol-root.test.js) | 4 | Finding the hub window in the node list Foundry passes, past the template's leading comment |
+| [`window.test.js`](window.test.js) | 8 | The hub's base window: ApplicationV2 where Foundry has it, V1 on v11; options, listeners, both window registries, and keeping every scroll region's position |
+| [`deprecated-globals.test.js`](deprecated-globals.test.js) | 1 | Template helpers called through `foundry.applications.handlebars`, not the globals v15 removes |
 | [`craft-panel.test.js`](craft-panel.test.js) | 11 | Reagent include/exclude, and the button promising what the list shows |
 | [`craft-concoct.test.js`](craft-concoct.test.js) | 45 | Formula composition, stacking rules, riders, brew signatures |
-| [`alchemy-pack.test.js`](alchemy-pack.test.js) | 13 | Every brew resolves to a packed item; formulas are rollable |
+| [`alchemy-pack.test.js`](alchemy-pack.test.js) | 17 | Every brew resolves to a packed item, as rare as its ingredients; formulas are rollable; ids match the pinned ones; descriptions are clean |
 | [`recipe-journal.test.js`](recipe-journal.test.js) | 11 | The generated journal still matches the tables it is built from |
 | [`reward.test.js`](reward.test.js) | 14 | Reward shaping: rarity keys, quantities, the empty case |
 | [`reward-broadcast.test.js`](reward-broadcast.test.js) | 10 | Who a reward is addressed to: ownership, the GM fallback, recipient matching |
+| [`reward-panel.test.js`](reward-panel.test.js) | 6 | The reward window: ApplicationV2 where Foundry has it, V1 on v11; resolves once however it closes; stays in front of the hub |
 | [`templates.test.js`](templates.test.js) | 13 | Handlebars templates compile and render against real panel data |
 | [`harvest-authority.test.js`](harvest-authority.test.js) | 11 | `pickExecutorId`: exactly one client executes a harvest, deterministically, so loot is never granted twice |
 | [`summary-card.test.js`](summary-card.test.js) | 5 | The shared chat card: structure, HTML escaping, optional sections |
 | [`pack-committed.test.js`](pack-committed.test.js) | 3 | Packs read back from `git archive HEAD` (tracked files only), so data living only in an uncommitted log fails here, not on a user's machine. Skips outside a git checkout |
+| [`registry.test.js`](registry.test.js) | 12 | `createRegistry`: merge order, override by name, junk filtering, per-owner clearing, `replace` |
+| [`alchemy-registry.test.js`](alchemy-registry.test.js) | 11 | Registered alchemy ingredients brew with their own formula, transform and remedy name; re-registering a shipped name keeps its mechanics; brew rules' compose, describe and item hooks reach the brew, their state changes the signature, a throwing rule is skipped; all through the public API |
+| [`api.test.js`](api.test.js) | 10 | The public API's shape and freezing, that registered recipes reach the code that reads them, and that there is no spirit-ability registry; a compendium re-scan leaves expansion content alone |
+| [`harvest-registry.test.js`](harvest-registry.test.js) | 17 | Registered creature tables: new types, extend vs replace, moving a component, stacking owners, skill overrides, pack ids, skill keys |
+| [`harvest-roles.test.js`](harvest-roles.test.js) | 5 | Who a player may put in a harvest role: anyone they can see and party characters, never a hidden NPC |
+| [`harvest-recommend.test.js`](harvest-recommend.test.js) | 22 | The recommended list: average and low roll, the Safe and Average plans, coverage without duplicates, budget, weighting by use, every shipped type, the shared roll modifier |
 | [`check-assets.mjs`](check-assets.mjs) | — | Not Vitest. Standalone packaging guard |
 
 ---
@@ -209,31 +224,6 @@ weaker one blocking outright; every blocker reported at once rather than one
 per reload; and that a natural 1 gives three flaws rather than destroying the
 item — losing a Deific remnant to one die roll is not a risk anyone would take.
 
-### `spirit.test.js`
-
-Ancestral weapon progression, and the balance properties that make it a
-choice rather than a checklist.
-
-Two integrity assertions carry the most weight. **Every prerequisite chain is
-walked** and asserted to cost no more than a weapon can hold — a branch that
-is permanently unreachable is a bug that looks like content. And **the whole
-ladder must cost more than the 25-point budget**, or there is no choice to
-make at all.
-
-**No single remnant may be worth 20 points.** The moment one could awaken a
-weapon on its own, spirit points stop being a currency earned through deeds
-and become another farmable material, which is the one thing they exist not
-to be.
-
-The one-way door gets its own block: spending a remnant must set
-`remnantSpent` in the *same patch* that adds the points. A caller that had to
-remember it separately would eventually forget, and the player would find out
-much later with no way back.
-
-Also covers awakening keying off points **earned** rather than remaining, and
-`registerSpiritAbilities` — the seam a table with the supplement uses to
-replace this module's invented costs with the book's.
-
 ### `craft-summary.test.js`
 
 The content of the "are you sure" dialog. These matter more than they look:
@@ -281,7 +271,10 @@ off-screen. Every existing test passed. It read as four empty rows.
 |---|---|---|
 | [`ui/harness.js`](ui/harness.js) | — | Builds a full page for one hub state |
 | [`ui/layout.spec.js`](ui/layout.spec.js) | 15 | Overflow, clipping, unreachable content, scrollbars, scroll restore, narrow windows |
-| [`ui/usable.spec.js`](ui/usable.spec.js) | 36 | Controls present, hittable, keyboard-reachable, legible; catalogue scroll, filter, enchanting flow, crafter picker, bench spacing |
+| [`ui/usable.spec.js`](ui/usable.spec.js) | 39 | Controls present, hittable, keyboard-reachable, legible; catalogue scroll, filter, enchanting flow, crafter picker, bench spacing, recommended components |
+| [`ui/qol.spec.js`](ui/qol.spec.js) | 6 | Gliding mode pill and tab underline, progress buttons, primary action colour |
+| [`ui/accessibility.spec.js`](ui/accessibility.spec.js) | 26 | In every panel: no text under 12px, active text at AA contrast and at 7:1 with high contrast, nothing clipped at the largest text size with the readable font, the readable font everywhere; reward tiles say rarity in words |
+| [`ui/spacing.spec.js`](ui/spacing.spec.js) | 22 | No clipped text, overflow, overlapping or touching controls, in every panel state at three widths |
 
 **The layout sweep renders every recipe in two states** — with a crafter and
 without. That matters: with one, `planManufacture` resolves the single tool

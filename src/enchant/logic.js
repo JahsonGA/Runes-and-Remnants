@@ -16,7 +16,7 @@ import {
   ITEM_KINDS
 } from "../data/enchanting.js";
 import { componentProperties } from "../craft/logic.js";
-import { HARVEST_SKILL_BY_TYPE } from "../harvest/logic.js";
+import { skillForType } from "../harvest/logic.js";
 
 /* ---------------------------------------------
    Rarity
@@ -171,7 +171,9 @@ export function enchantPlan({
   // "Only a spellcaster can do it" — the panel has said so from the start.
   if (caster && !caster.isCaster) blockers.push("Only a spellcaster can bind a remnant.");
 
-  const skill = HARVEST_SKILL_BY_TYPE[String(remnant?.creatureType ?? "").toLowerCase()] ?? "Survival";
+  // Registered creature types carry their own skill, so read it through the
+  // same lookup the harvest uses.
+  const skill = skillForType(remnant?.creatureType ?? "");
   const bonus = caster
     ? (caster.abilityMod ?? 0) + (caster.skills?.includes(skill) ? (caster.proficiency ?? 2) : 0)
     : 0;

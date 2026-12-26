@@ -12,7 +12,6 @@
 
 import { MANUFACTURING_TABLE, MANUFACTURING_CATEGORIES, TOOL_ABILITY } from "../data/manufacturing.js";
 import {
-  ALCHEMY_INGREDIENTS,
   ALCHEMY_TOOLS,
   ENCHANTMENT_BASE,
   MAX_MODIFIERS
@@ -30,6 +29,8 @@ import {
   MATERIAL_POTENCY,
   UNPRICED_POTENCY
 } from "../data/reagents.js";
+import { createRegistry } from "../registry.js";
+import { allIngredients } from "./alchemy-registry.js";
 
 /* ---------------------------------------------
    THIRD-PARTY RECIPES
@@ -44,47 +45,45 @@ import {
    registerExtraRecipes().
 --------------------------------------------- */
 
-/** @type {Recipe[]} */
-let EXTRA_RECIPES = [];
+export const RECIPE_REGISTRY = createRegistry({
+  kind: "recipes",
+  isValid: r => !!r.category,
+  prepare: (r, source) => ({ srd: false, source, ...r })
+});
 
 /**
- * Add recipes loaded from the world. Later calls replace earlier ones for the
- * same name, so a world can override a shipped recipe rather than duplicate
- * it — a table using Grim Hollow's armour rules wants *its* Plate, not two.
+ * Add recipes from outside the module: a world compendium, a macro, or an
+ * expansion. Later calls replace earlier ones for the same name, so a world
+ * can override a shipped recipe rather than duplicate it — a table using Grim
+ * Hollow's armour rules wants *its* Plate, not two.
  *
  * @param {object[]} recipes
- * @param {string}   [source] Where they came from, shown in the UI
+ * @param {string}   [source]       Where they came from, shown in the UI
+ * @param {object}   [opts]
+ * @param {string}   [opts.owner]   Who to file them under, so a reload clears
+ *                                  only its own; defaults to source
  * @returns {number} how many were accepted
  */
-export function registerExtraRecipes(recipes = [], source = "world") {
-  const accepted = (recipes ?? []).filter(r => r?.name && r?.category)
-    .map(r => ({ srd: false, source, ...r }));
-  const names = new Set(accepted.map(r => r.name.toLowerCase()));
-  EXTRA_RECIPES = EXTRA_RECIPES
-    .filter(r => !names.has(r.name.toLowerCase()))
-    .concat(accepted);
-  return accepted.length;
+export function registerExtraRecipes(recipes = [], source = "world", { owner } = {}) {
+  return RECIPE_REGISTRY.register(recipes, { source, owner: owner ?? source });
 }
 
-/** Everything loaded from the world, in load order. */
+/** Everything registered from outside the module, in load order. */
 export function getExtraRecipes() {
-  return EXTRA_RECIPES.slice();
+  return RECIPE_REGISTRY.entries();
 }
 
-/** Drop every world-loaded recipe. Used on reload and by tests. */
-export function clearExtraRecipes() {
-  EXTRA_RECIPES = [];
+/** Drop one owner's recipes, or all of them. Used on reload and by tests. */
+export function clearExtraRecipes(owner) {
+  RECIPE_REGISTRY.clear(owner);
 }
 
 /**
- * Shipped recipes plus world-loaded ones, with world entries winning on a
+ * Shipped recipes plus registered ones, with registered entries winning on a
  * name collision.
  */
 export function allRecipes() {
-  const overridden = new Set(EXTRA_RECIPES.map(r => r.name.toLowerCase()));
-  return MANUFACTURING_TABLE
-    .filter(r => !overridden.has(r.name.toLowerCase()))
-    .concat(EXTRA_RECIPES);
+  return RECIPE_REGISTRY.merge(MANUFACTURING_TABLE);
 }
 
 /* ---------------------------------------------
@@ -459,16 +458,46 @@ export function componentsWithProperty(properties) {
 export function getIngredient(name) {
   if (!name) return null;
   const key = String(name).toLowerCase();
-  return ALCHEMY_INGREDIENTS.find(i => i.name.toLowerCase() === key) ?? null;
+  return allIngredients().find(i => i.name.toLowerCase() === key) ?? null;
 }
 
 /** Ingredients filtered by the role they play. */
 export function ingredientsByRole(role) {
-  return ALCHEMY_INGREDIENTS.filter(i => i.role === role);
+  return allIngredients().filter(i => i.role === role);
 }
 
 const EFFECT_ROLES = ["potion-effect", "toxin-effect"];
 const MODIFIER_ROLES = ["potion-modifier", "toxin-modifier", "both-modifier"];
+
+/** Weakest to strongest. Ingredient data writes "very-rare"; dnd5e writes "veryRare". */
+export const RARITY_RANK = Object.freeze(["common", "uncommon", "rare", "veryRare", "legendary", "artifact"]);
+
+/** One spelling for a rarity, whichever way the data wrote it. */
+export function normaliseRarity(rarity) {
+  const key = String(rarity ?? "").toLowerCase().replace(/[\s_-]+/g, "");
+  return RARITY_RANK.find(r => r.toLowerCase() === key) ?? "common";
+}
+
+/** The rarest of a set of ingredients; common when there are none. */
+export function highestRarity(ingredients = []) {
+  let best = 0;
+  for (const i of ingredients) best = Math.max(best, RARITY_RANK.indexOf(normaliseRarity(i?.rarity)));
+  return RARITY_RANK[best];
+}
+
+/**
+ * Brewing time splits at rare. Common and uncommon work is a quick job
+ * (10 minutes); rare and above is careful work (1 hour). There is no
+ * formal potion tier, so the rarest ingredient stands in for one.
+ */
+export const BREW_MINUTES = Object.freeze({ low: 10, high: 60 });
+
+export function brewTime(ingredients = []) {
+  const rarity = highestRarity(ingredients);
+  const high = RARITY_RANK.indexOf(rarity) >= RARITY_RANK.indexOf("rare");
+  const minutes = high ? BREW_MINUTES.high : BREW_MINUTES.low;
+  return { rarity, minutes, timeLabel: minutes >= 60 ? `${minutes / 60} hour${minutes === 60 ? "" : "s"}` : `${minutes} minutes` };
+}
 
 /**
  * Alchemy Attempt DC = 10 + every ingredient's DC modifier.
@@ -487,7 +516,7 @@ export function computeAlchemyDC(names = []) {
  * Works out what a set of ingredients actually makes, and whether the
  * combination is legal.
  *
- * @returns {{ kind, valid, errors, dc, effects, modifiers, unknown, tools, locked }}
+ * @returns {{ kind, valid, errors, dc, effects, modifiers, unknown, tools, locked, rarity, minutes, timeLabel }}
  */
 export function analyseConcoction(names = []) {
   const unknown = names.filter(n => !getIngredient(n));
@@ -518,7 +547,8 @@ export function analyseConcoction(names = []) {
       modifiers: [],
       unknown,
       tools: ALCHEMY_TOOLS.enchantment,
-      locked: true
+      locked: true,
+      ...brewTime(found)
     };
   }
 
@@ -574,7 +604,8 @@ export function analyseConcoction(names = []) {
     modifiers,
     unknown,
     tools: kind === "poison" ? ALCHEMY_TOOLS.poison : ALCHEMY_TOOLS.potion,
-    locked: Boolean(lockedEffect)
+    locked: Boolean(lockedEffect),
+    ...brewTime(found)
   };
 }
 
@@ -609,4 +640,54 @@ export function alchemyModifier({ int = 0, wis = 0, proficient = false, proficie
 export function hasAnyTool(heldTools = [], requiredTools = []) {
   const held = Array.from(heldTools ?? []).map(String);
   return (requiredTools ?? []).some(t => held.includes(String(t)));
+}
+
+/**
+ * dnd5e's tool keys, mapped to the labels the recipe tables use.
+ *
+ * The tables name tools the way the books do ("Leatherworker's tools");
+ * dnd5e files the proficiency under a short key ("leatherworker", "herb",
+ * "pois"). Without this map the two never matched, so every crafter rolled
+ * as though they had never held the tool.
+ */
+export const DND5E_TOOL_LABEL = Object.freeze({
+  alchemist: "Alchemist's supplies",
+  brewer: "Brewer's supplies",
+  calligrapher: "Calligrapher's supplies",
+  carpenter: "Carpenter's tools",
+  cartographer: "Cartographer's tools",
+  cobbler: "Cobbler's tools",
+  cook: "Cook's utensils",
+  glassblower: "Glassblower's tools",
+  herb: "Herbalism kit",
+  jeweler: "Jeweller's tools",
+  leatherworker: "Leatherworker's tools",
+  mason: "Mason's tools",
+  painter: "Painter's supplies",
+  pois: "Poisoner's kit",
+  potter: "Potter's tools",
+  smith: "Smith's tools",
+  tinker: "Tinker's tools",
+  weaver: "Weaver's tools",
+  woodcarver: "Woodcarver's tools"
+});
+
+/**
+ * The tool labels an actor is proficient with.
+ *
+ * dnd5e 3 and later keep tool proficiencies in `system.tools`, keyed by tool,
+ * each with a proficiency multiplier (`value`: 0, 0.5, 1 or 2). Older
+ * versions kept a `traits.toolProf` set instead; both are read, so a world
+ * that has not migrated still works. Half proficiency (Jack of All Trades)
+ * does not count — the rules ask for proficiency with the tool itself.
+ */
+export function toolProficiencies(actor) {
+  const labels = new Set();
+  for (const [key, data] of Object.entries(actor?.system?.tools ?? {})) {
+    if ((Number(data?.value) || 0) >= 1) labels.add(DND5E_TOOL_LABEL[key] ?? key);
+  }
+  for (const key of Array.from(actor?.system?.traits?.toolProf?.value ?? [])) {
+    labels.add(DND5E_TOOL_LABEL[key] ?? String(key));
+  }
+  return [...labels];
 }

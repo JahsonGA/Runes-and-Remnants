@@ -8,7 +8,8 @@ foundation layer the crafting/rune systems will build on.
 | File | Lines | Purpose |
 |---|---|---|
 | [`logic.js`](logic.js) | ~330 | Pure game logic: modifiers, essence table, rolls, DC/unlock resolution, item granting |
-| [`menu.js`](menu.js) | ~390 | `HarvestMenu extends Application` — UI, role assignment, harvest execution |
+| [`recommend.js`](recommend.js) | ~120 | Pure. The recommended harvest list: property coverage weighted by use, sized to the roles' average roll |
+| [`menu.js`](menu.js) | ~390 | `HarvestMenu extends RnrWindow` (ApplicationV2 from Foundry v12, V1 on v11) — UI, role assignment, harvest execution |
 
 Deep dives: [`LogicBreakdown.md`](LogicBreakdown.md) · [`MenuBreakdown.md`](MenuBreakdown.md)
 
@@ -37,18 +38,36 @@ No Foundry dependency at module scope, so every export below is unit-testable.
 | `computeHarvestDC` | `({ cr, type, rarity, rarityMultiplier, baseDC }) → number` | CR/type/rarity-scaled DC. **Not used by the harvest workflow** — retained for macros and third-party callers |
 | `bestSkillFor` | `(actor, skills[]) → { key, mod }` | Highest-modifier skill from a candidate list |
 | `rollSkillCheck` | `async (actor, skillKey, label) → { total, roll }` | Generic skill roll + chat card. *Uses the Foundry `Roll` global* |
+| `harvestRollMod` | `(actor, "int"\|"dex", creatureType) → number` | Ability mod + proficiency in the type's skill. Shared by the rolls and the recommendation |
 | `rollAssessment` | `async (actor, creatureType, { disadvantage }) → { total, skillName }` | INT + type-skill proficiency. Identifies harvesting method |
 | `rollCarving` | `async (actor, creatureType, { disadvantage }) → { total, skillName }` | DEX + type-skill proficiency. Extracts materials |
 | `computeHelperBonus` | `(helpers[], skillKey, sizeKey) → { total, breakdown, cap }` | Helper contribution, capped by creature size |
 | `grantMaterial` | `async ({ item, qty, toActor, dropAt })` | Item-Piles-aware granting, falls back to `createEmbeddedDocuments` |
 | `findCompendiumEntry` | `(loot[], itemName, creatureType) → entry\|null` | Name lookup with duplicate-variant disambiguation |
-| `getHarvestOptions` | `(type) → HarvestTier[]` | Reads `HARVEST_TABLE`; falls back to `other` |
+| `getHarvestOptions` | `(type) → HarvestTier[]` | Reads `allHarvestTables()`; falls back to `other` |
+| `registerHarvestTables` | `(tables[], { source, owner }) → number` | Add or extend creature tables. Public as `api.register.harvestTables` |
+| `allHarvestTables` | `() → Record<type, HarvestTier[]>` | Shipped `HARVEST_TABLE` with every registered table applied in order |
+| `harvestSkillTable` / `skillForType` | `() → Record<type, skill>` / `(type) → skill` | Skill per type, registered overrides included |
+| `harvestPackIds` | `() → string[]` | The module's pack, then every pack a registered table names. `menu.js` loads items from all of them |
+| `HARVEST_SKILL_KEY` | `Record<label, key>` | dnd5e skill label → key (`Perception` → `prc`) |
 | `getComponentDC` | `(type, name, cr) → number|null` | One component's own cost |
 | `buildHarvestList` | `(orderedNames, type, cr) → entries[]` | Ordered list with running Harvest DCs |
 | `resolveHarvest` | `(harvestList, total) → { awarded, missed }` | What the check actually extracted |
 | `harvestOutcome` | `(awardedCount, listLength) → string` | Derives the outcome label from how much of the list was extracted |
 | `finalHarvestResult` | `(dc, total) → string` | Legacy single-DC classifier. Retained for macros |
 | `rollOutcome` | `({ rollTotal, dc }) → string` | Legacy alias of `finalHarvestResult` |
+
+## `recommend.js`
+
+| Export | Signature | Purpose |
+|---|---|---|
+| `expectedHarvestTotal` | `({ assessMod, carveMod, helperBonus, disadvantage }) → number` | Average Assessment + Carving + helpers, rounded down. 10.5 per d20, 7.175 at disadvantage |
+| `lowHarvestTotal` | `({ assessMod, carveMod, helperBonus, disadvantage }, chance = 0.75) → number` | The highest total the dice reach `chance` of the time, worked out exactly. 15 on two straight d20s, 9 at disadvantage |
+| `buildRecommendation` | `({ tiers, rolls, weights, properties, labels, current }) → { has, sized, plans, names }` | What the menu shows: a Safe and an Average plan with roles picked, one unlimited plan without |
+| `propertyWeights` | `(recipes?, enchantments?) → Record<property, number>` | How many recipes, potions and enchantments ask for each property. Registered recipes count |
+| `recommendComponents` | `(tiers, budget?, { properties?, weights? }) → { picks, covered, missed, total }` | Greedy cover: the part whose new properties are worth most per point of cost, until nothing new fits the budget |
+
+The menu shows the plans above the component pool and stars their parts in the pool. Each plan's Use button replaces the harvest list with that plan, in pick order. With no Assessor and Harvester chosen there is one plan with no limit, and the text says so.
 
 **Helper size caps** (`computeHelperBonus`): tiny 0 · sm 1 · med 2 · lg 4 · huge 6 · grg 10 · unknown 3.
 Each helper adds full proficiency if trained, half (floored) if not.
@@ -57,7 +76,7 @@ Each helper adds full proficiency if trained, half (floored) if not.
 
 ## `menu.js`
 
-`HarvestMenu extends Application`. Registered as `rnr-harvest-menu`, renders
+`HarvestMenu extends RnrWindow` ([`src/ui/window.js`](../ui/window.js)): ApplicationV2 from Foundry v12, V1 `Application` on v11. Registered as `rnr-harvest-menu`, renders
 [`templates/panels/harvest.html`](../../templates/panels/harvest.html). Subclassed by [`RunesHub`](../hub/HubDetails.md), which renders it inside the tabbed shell.
 
 ### Instance state

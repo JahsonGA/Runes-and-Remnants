@@ -3,8 +3,12 @@
 // =========================================================
 
 import { HARVEST_TABLE } from "../data/harvest-table.js";
+import { createRegistry } from "../registry.js";
 
 export const MODULE_ID = "runes-and-remnants";
+
+/** The compendium every shipped component lives in. */
+export const HARVEST_PACK_ID = `${MODULE_ID}.harvest-items`;
 
 /* ---------------------------------------------
    TYPE & RARITY MODIFIERS
@@ -33,6 +37,124 @@ export const HARVEST_SKILL_BY_TYPE = {
   undead: "Medicine",
   other: "Survival"
 };
+
+/**
+ * dnd5e skill label → its key. Every skill a creature type may be read with.
+ * Keys are not the label's first three letters (Perception is "prc", Sleight
+ * of Hand "slt"), so they are spelled out.
+ */
+export const HARVEST_SKILL_KEY = Object.freeze({
+  "Acrobatics": "acr", "Animal Handling": "ani", "Arcana": "arc", "Athletics": "ath",
+  "Deception": "dec", "History": "his", "Insight": "ins", "Intimidation": "itm",
+  "Investigation": "inv", "Medicine": "med", "Nature": "nat", "Perception": "prc",
+  "Performance": "prf", "Persuasion": "per", "Religion": "rel", "Sleight of Hand": "slt",
+  "Stealth": "ste", "Survival": "sur"
+});
+
+export const HARVEST_SKILLS = Object.freeze(Object.keys(HARVEST_SKILL_KEY));
+
+/* ---------------------------------------------
+   REGISTERED CREATURE TABLES
+
+   An expansion, or a GM's homebrew, adds creature harvest tables here rather
+   than editing HARVEST_TABLE. One entry:
+
+     { type: "beast",               creature type, as normaliseCreatureType reads it
+       tiers: [{ dc, items[] }],    components, same shape as HARVEST_TABLE
+       mode: "extend" | "replace",  default: extend an existing type, add a new one
+       skill: "Survival",           optional; the skill the type is read with
+       pack: "my-mod.harvest-items" optional; compendium the new items live in }
+
+   Extending moves a component rather than duplicating it: an entry putting
+   Heart at DC 20 takes it out of the DC 15 tier first. Entries are keyed by
+   owner + type, so two expansions both extending "beast" stack rather than
+   the second overwriting the first, and they apply in registration order.
+--------------------------------------------- */
+
+const cleanTiers = (tiers) => (Array.isArray(tiers) ? tiers : [])
+  .filter(t => Number.isFinite(t?.dc) && t.dc > 0 && Array.isArray(t.items))
+  .map(t => ({ dc: t.dc, items: [...new Set(t.items.filter(i => typeof i === "string" && i.trim()).map(i => i.trim()))] }))
+  .filter(t => t.items.length);
+
+const cleanType = (type) => String(type ?? "").toLowerCase().trim();
+
+export const HARVEST_REGISTRY = createRegistry({
+  kind: "creatures",
+  isValid: e => !!cleanType(e.type) && cleanTiers(e.tiers).length > 0,
+  prepare: (e, source) => ({
+    name: e.name,
+    source,
+    type: cleanType(e.type),
+    tiers: cleanTiers(e.tiers),
+    mode: e.mode === "replace" ? "replace" : "extend",
+    skill: HARVEST_SKILLS.includes(e.skill) ? e.skill : null,
+    pack: typeof e.pack === "string" && e.pack.trim() ? e.pack.trim() : null
+  })
+});
+
+/**
+ * Register creature harvest tables.
+ *
+ * @param {object[]} tables  see the shape above
+ * @param {object}   [opts]
+ * @param {string}   [opts.source] shown in the UI
+ * @param {string}   [opts.owner]  who to file them under; defaults to source
+ * @returns {number} how many were accepted
+ */
+export function registerHarvestTables(tables = [], { source = "world", owner } = {}) {
+  const who = owner ?? source;
+  const named = (Array.isArray(tables) ? tables : [])
+    .map(t => (t && typeof t === "object" ? { ...t, name: `${who}/${cleanType(t.type)}` } : t));
+  return HARVEST_REGISTRY.register(named, { source, owner: who });
+}
+
+/** Drop one owner's tables, or all of them. */
+export function clearHarvestTables(owner) {
+  HARVEST_REGISTRY.clear(owner);
+}
+
+/** Fold incoming tiers into a type's tiers, moving any component they name. */
+function extendTiers(base, incoming) {
+  const moved = new Set(incoming.flatMap(t => t.items.map(i => i.toLowerCase())));
+  const tiers = base
+    .map(t => ({ dc: t.dc, items: t.items.filter(i => !moved.has(i.toLowerCase())) }));
+  for (const add of incoming) {
+    const same = tiers.find(t => t.dc === add.dc);
+    if (same) same.items.push(...add.items);
+    else tiers.push({ dc: add.dc, items: add.items.slice() });
+  }
+  return tiers.filter(t => t.items.length).sort((a, b) => a.dc - b.dc);
+}
+
+/**
+ * The harvest table the module actually uses: shipped types, with every
+ * registered table applied in the order it was registered.
+ *
+ * @returns {Record<string, {dc:number, items:string[]}[]>}
+ */
+export function allHarvestTables() {
+  const table = Object.fromEntries(Object.entries(HARVEST_TABLE)
+    .map(([type, tiers]) => [type, tiers.map(t => ({ dc: t.dc, items: t.items.slice() }))]));
+  for (const e of HARVEST_REGISTRY.entries()) {
+    table[e.type] = e.mode === "replace" || !table[e.type]
+      ? e.tiers.map(t => ({ dc: t.dc, items: t.items.slice() })).sort((a, b) => a.dc - b.dc)
+      : extendTiers(table[e.type], e.tiers);
+  }
+  return table;
+}
+
+/** Shipped skill per type, overridden by the last registered table to name one. */
+export function harvestSkillTable() {
+  const skills = { ...HARVEST_SKILL_BY_TYPE };
+  for (const e of HARVEST_REGISTRY.entries()) if (e.skill) skills[e.type] = e.skill;
+  return skills;
+}
+
+/** The module's own pack first, then every pack a registered table names. */
+export function harvestPackIds() {
+  const extra = HARVEST_REGISTRY.entries().map(e => e.pack).filter(Boolean);
+  return [...new Set([HARVEST_PACK_ID, ...extra])];
+}
 
 /** Rarity difficulty modifiers */
 export const RARITY_MOD = {
@@ -146,17 +268,27 @@ export async function rollSkillCheck(actor, skillKey, label = "Harvest Check") {
 --------------------------------------------- */
 
 /**
+ * The modifier on an Assessment ("int") or Carving ("dex") roll: the ability
+ * modifier, plus proficiency when the actor is proficient in the creature
+ * type's harvest skill. The rolls and the recommended list both read this,
+ * so the suggestion is sized to the roll that will actually be made.
+ */
+export function harvestRollMod(actor, ability, creatureType = "other") {
+  const skillName = skillForType(creatureType);
+  const skillKey = HARVEST_SKILL_KEY[skillName] ?? skillName.toLowerCase().slice(0, 3);
+  const abilityMod = actor?.system?.abilities?.[ability]?.mod ?? 0;
+  const skill = actor?.system?.skills?.[skillKey];
+  const prof = skill?.prof > 0 ? (actor?.system?.attributes?.prof ?? 2) : 0;
+  return abilityMod + prof;
+}
+
+/**
  * Performs the Assessment (Intelligence-based) roll.
  * This roll identifies harvesting method and weak points.
  */
 export async function rollAssessment(actor, creatureType = "other", options = {}) {
   const skillName = skillForType(creatureType);
-  const skillKey = skillName.toLowerCase().slice(0, 3);
-
-  const intMod = actor.system?.abilities?.int?.mod ?? 0;
-  const skill = actor.system?.skills?.[skillKey];
-  const prof = skill?.prof > 0 ? (actor.system?.attributes?.prof ?? 2) : 0;
-  const mod = intMod + prof;
+  const mod = harvestRollMod(actor, "int", creatureType);
 
   const formula = options.disadvantage ? "2d20kl1 + @mod" : "1d20 + @mod";
   const roll = await (new Roll(formula, { mod })).evaluate();
@@ -176,12 +308,7 @@ export async function rollAssessment(actor, creatureType = "other", options = {}
  */
 export async function rollCarving(actor, creatureType = "other", options = {}) {
   const skillName = skillForType(creatureType);
-  const skillKey = skillName.toLowerCase().slice(0, 3);
-
-  const dexMod = actor.system?.abilities?.dex?.mod ?? 0;
-  const skill = actor.system?.skills?.[skillKey];
-  const prof = skill?.prof > 0 ? (actor.system?.attributes?.prof ?? 2) : 0;
-  const mod = dexMod + prof;
+  const mod = harvestRollMod(actor, "dex", creatureType);
 
   // Only applies disadvantage if passed from menu.js
   const formula = options.disadvantage ? "2d20kl1 + @mod" : "1d20 + @mod";
@@ -243,7 +370,7 @@ export function lowestComponentDC(name) {
   if (!name) return null;
   const key = String(name).toLowerCase();
   let lowest = null;
-  for (const tiers of Object.values(HARVEST_TABLE)) {
+  for (const tiers of Object.values(allHarvestTables())) {
     for (const tier of tiers) {
       if (!tier.items.some(i => i.toLowerCase() === key)) continue;
       if (lowest === null || tier.dc < lowest) lowest = tier.dc;
@@ -381,6 +508,23 @@ export function findCompendiumEntry(loot, itemName, creatureType) {
  * @param {Array<{id: string, active: boolean, isGM: boolean}>} users
  * @returns {string|null} the executor's user id, or null if no GM is connected
  */
+/**
+ * Whether a user may put this actor into a harvest role.
+ *
+ * A GM may pick anyone. A player may pick an actor they can at least see,
+ * and any player character, because party members help each other harvest.
+ * What a player can't pick is an NPC the GM hasn't shown them: listing one
+ * would leak its name and portrait, and its skills would roll for the party.
+ *
+ * @param {object} actor  { canSee, isPC, hasPlayerOwner }
+ * @param {boolean} isGM  whether the user choosing is a GM
+ */
+export function canPickForRole({ canSee = false, isPC = false, hasPlayerOwner = false } = {}, isGM = false) {
+  if (isGM) return true;
+  if (canSee) return true;
+  return isPC && hasPlayerOwner;
+}
+
 export function pickExecutorId(users = []) {
   const gmIds = (users ?? [])
     .filter(u => u?.active && u?.isGM && u?.id)
@@ -424,29 +568,34 @@ export function normaliseCreatureType(type) {
 
   const text = String(raw ?? "").toLowerCase().trim();
   if (!text) return "other";
-  if (HARVEST_TABLE[text]) return text;
+  // Registered types count too, so an expansion's "shadowborn" is recognised.
+  const table = allHarvestTables();
+  if (table[text]) return text;
 
   // "monstrosity (shapechanger)" → "monstrosity"
   const bare = text.replace(/\s*\(.*$/, "").trim();
-  if (HARVEST_TABLE[bare]) return bare;
+  if (table[bare]) return bare;
 
   // "swarm of tiny beasts" and friends — the first word that names a type,
   // singularised, since a swarm is described in the plural.
   for (const word of text.split(/[^a-z]+/)) {
-    if (HARVEST_TABLE[word]) return word;
+    if (table[word]) return word;
     const singular = word.replace(/s$/, "");
-    if (HARVEST_TABLE[singular]) return singular;
+    if (table[singular]) return singular;
   }
   return "other";
 }
 
 /** The skill a creature's type is read with. Normalised, so subtypes work. */
 export function skillForType(type) {
-  return HARVEST_SKILL_BY_TYPE[normaliseCreatureType(type)] ?? HARVEST_SKILL_BY_TYPE.other;
+  const skills = harvestSkillTable();
+  return skills[normaliseCreatureType(type)] ?? skills.other;
 }
 
+/** The type's component tiers — shipped plus registered. Falls back to "other". */
 export function getHarvestOptions(type) {
-  return HARVEST_TABLE[normaliseCreatureType(type)] ?? HARVEST_TABLE.other ?? [];
+  const table = allHarvestTables();
+  return table[normaliseCreatureType(type)] ?? table.other ?? [];
 }
 
 /* ---------------------------------------------

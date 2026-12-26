@@ -8,17 +8,22 @@
   <div class="rnr-card rnr-card-pinned">
     <div class="rnr-loot-header">
       <h3>{{modeLabel}}</h3>
-      <div class="rnr-loot-controls">
+      <div class="rnr-loot-controls" data-glide="craft-mode" role="group" aria-label="Mode">
         <button type="button" data-action="craft-mode" data-mode="manufacturing"
-                class="{{#if (eq craftMode "manufacturing")}}active{{/if}}">Gear</button>
+                title="Weapons, armour, ammunition and kit, made from monster parts and a tool"
+                class="{{#if (eq craftMode "manufacturing")}}active{{/if}}"
+                aria-pressed="{{#if (eq craftMode "manufacturing")}}true{{else}}false{{/if}}">Gear</button>
         <button type="button" data-action="craft-mode" data-mode="alchemy"
-                class="{{#if (eq craftMode "alchemy")}}active{{/if}}">Alchemy</button>
+                title="Potions, poisons and remedies, brewed from gathered ingredients"
+                class="{{#if (eq craftMode "alchemy")}}active{{/if}}"
+                aria-pressed="{{#if (eq craftMode "alchemy")}}true{{else}}false{{/if}}">Alchemy</button>
       </div>
     </div>
 
     <input type="search" class="rnr-filter" data-action="filter"
            placeholder="Filter {{filterNoun}}…" value="{{filter}}"
-           aria-label="Filter the catalogue">
+           aria-label="Filter the catalogue"
+           title="Type part of a name to narrow the list. Clear it to see everything again.">
 
     <div class="rnr-catalogue">
     {{#if (eq craftMode "manufacturing")}}
@@ -78,7 +83,7 @@
       <h3>Workbench</h3>
       {{#if hasBench}}
         <div class="rnr-loot-controls">
-          <button type="button" data-action="clear-bench">Clear</button>
+          <button type="button" data-action="clear-bench" title="Take everything off the workbench. Nothing is used up.">Clear</button>
         </div>
       {{/if}}
     </div>
@@ -204,7 +209,7 @@
                 <td class="muted">{{this.roleLabel}}</td>
                 <td class="rnr-num">{{this.sign}}{{this.dc}}</td>
                 <td class="rnr-row-actions">
-                  <button type="button" data-action="remove-ingredient" title="Remove">✕</button>
+                  <button type="button" data-action="remove-ingredient" title="Take this ingredient off the workbench">✕</button>
                 </td>
               </tr>
             {{/each}}
@@ -222,7 +227,7 @@
           </ul>
         {{else}}
           <div class="rnr-formula">
-            Tool: {{concoction.toolLabel}} · 10 minutes · yields one vial
+            Tool: {{concoction.toolLabel}} · {{concoction.timeLabel}} · yields one vial
           </div>
         {{/if}}
       {{else}}
@@ -243,7 +248,7 @@
           {{craftLabel}}
         </button>
       {{/if}}
-      <button type="button" data-action="switch-tab" data-tab="harvest">← Harvest components</button>
+      <button type="button" data-action="switch-tab" data-tab="harvest" title="Go to the Harvest tab to strip a corpse for parts">← Harvest components</button>
     </div>
 
     {{#if craftHint}}

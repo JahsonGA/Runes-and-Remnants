@@ -9,11 +9,12 @@
 
     {{#if hasTarget}}
       <div class="rnr-target">
-        <img src="{{targetImg}}" alt="Target Image" class="portrait">
+        <img src="{{targetImg}}" alt="Target Image" class="portrait"
+             title="The creature being harvested. Its type sets the skill everyone rolls; its size sets how many helpers can join.">
         <div class="meta">
           <div class="name">{{targetName}}</div>
-          <div class="sub">Type: {{type}} • CR: {{cr}}</div>
-          <div class="sub">Size: {{sizeKey}} • Max Helpers: {{helperCap}}</div>
+          <div class="sub">Type: {{type}} • CR: {{crLabel}}</div>
+          <div class="sub">Size: {{sizeLabel}} • Max Helpers: {{helperCap}}</div>
         </div>
       </div>
     {{else}}
@@ -28,16 +29,53 @@
     {{#if hasComponents}}
       <p class="muted rnr-hint">Click to add. Numbers are each component's own cost.</p>
 
+      {{#if recommendation.has}}
+        <div class="rnr-recommend" role="group" aria-labelledby="rnr-recommend-title">
+          <div class="rnr-recommend-head">
+            <span id="rnr-recommend-title" class="rnr-recommend-title"><span aria-hidden="true">★</span> Recommended</span>
+          </div>
+          {{#unless recommendation.sized}}
+            <p class="muted rnr-recommend-why">Pick an Assessor and Harvester to fit these to their roll.</p>
+          {{/unless}}
+          {{#each recommendation.plans}}
+            <div class="rnr-recommend-plan">
+              <div class="rnr-recommend-plan-head">
+                <span class="rnr-recommend-plan-title">
+                  {{this.title}}
+                  <span class="muted">
+                    {{#if (eq this.id "safe")}}fits {{this.reach}}, a roll made 3 times in 4{{/if}}
+                    {{#if (eq this.id "average")}}fits {{this.reach}}, the average roll{{/if}}
+                    {{#if (eq this.id "full")}}needs {{this.total}}{{/if}}
+                  </span>
+                </span>
+                <button type="button" data-action="use-recommended" data-plan="{{this.id}}"
+                        title="Replace the harvest list with the {{this.title}} parts, in this order. You can still change it afterwards.">
+                  {{#if this.inUse}}In use{{else}}Use {{this.title}}{{/if}}
+                </button>
+              </div>
+              <ol class="rnr-recommend-list">
+                {{#each this.picks}}
+                  <li><b>{{this.name}}</b> <span class="muted">+{{this.dc}}, adds {{this.addsLabel}}</span></li>
+                {{/each}}
+              </ol>
+              <p class="muted rnr-recommend-why">
+                Needs {{this.total}}. Covers {{this.coveredLabel}}.{{#if this.missedLabel}} Out of reach: {{this.missedLabel}}.{{/if}}
+              </p>
+            </div>
+          {{/each}}
+        </div>
+      {{/if}}
+
       {{#each componentTiers}}
         <div class="rnr-tier">
           <div class="rnr-tier-header">Cost {{this.dc}}</div>
           <ul class="rnr-list rnr-pool">
             {{#each this.items}}
               <li>
-                <button type="button" class="rnr-add {{#if this.missing}}rnr-missing{{/if}}"
+                <button type="button" class="rnr-add {{#if this.missing}}rnr-missing{{/if}} {{#if this.recommended}}rnr-recommended{{/if}}"
                         data-action="add-component" data-name="{{this.name}}"
-                        {{#if this.missing}}title="Not found in the Harvest Items compendium"{{/if}}>
-                  {{this.name}}{{#if this.missing}} ⚠{{/if}}{{#if this.taken}} <span class="rnr-taken">×{{this.taken}}</span>{{/if}}
+                        title="{{#if this.missing}}Not found in the Harvest Items compendium{{else}}{{#if this.recommended}}Recommended. {{/if}}Add {{this.name}} to the harvest list. Its cost of {{../dc}} adds to the Harvest DC of it and everything after it.{{/if}}">
+                  {{#if this.recommended}}<span class="rnr-rec-star" aria-hidden="true">★</span><span class="rnr-sr-only">Recommended: </span>{{/if}}{{this.name}}{{#if this.missing}} ⚠{{/if}}{{#if this.taken}} <span class="rnr-taken">×{{this.taken}}</span>{{/if}}
                 </button>
               </li>
             {{/each}}
@@ -50,7 +88,8 @@
           <div class="rnr-tier-header">Cost {{essence.dc}} — Essence</div>
           <ul class="rnr-list rnr-pool">
             <li>
-              <button type="button" class="rnr-add" data-action="add-component" data-name="{{essence.name}}">
+              <button type="button" class="rnr-add" data-action="add-component" data-name="{{essence.name}}"
+                      title="The creature's essence, its most potent remnant, used for the strongest enchantments. Costs {{essence.dc}}.">
                 {{essence.name}}{{#if essence.taken}} <span class="rnr-taken">×{{essence.taken}}</span>{{/if}}
               </button>
             </li>
@@ -58,7 +97,16 @@
         </div>
       {{/if}}
     {{else}}
-      <p class="muted">Loading compendium (Harvest Items)…</p>
+      <div class="rnr-skeleton" role="status">
+        <span class="rnr-sr-only">Loading harvest items…</span>
+        <div class="rnr-skel-line rnr-skel-head" aria-hidden="true"></div>
+        <div class="rnr-skel-line" aria-hidden="true"></div>
+        <div class="rnr-skel-line" aria-hidden="true"></div>
+        <div class="rnr-skel-line rnr-skel-short" aria-hidden="true"></div>
+        <div class="rnr-skel-line rnr-skel-head" aria-hidden="true"></div>
+        <div class="rnr-skel-line" aria-hidden="true"></div>
+        <div class="rnr-skel-line rnr-skel-short" aria-hidden="true"></div>
+      </div>
     {{/if}}
 
     <hr>
@@ -68,7 +116,7 @@
       <h3>Harvest List</h3>
       {{#if hasHarvestList}}
         <div class="rnr-loot-controls">
-          <button type="button" data-action="clear-list">Clear</button>
+          <button type="button" data-action="clear-list" title="Empty the harvest list and start again">Clear</button>
         </div>
       {{/if}}
     </div>
@@ -90,9 +138,9 @@
               <td class="rnr-num">{{#if this.unknown}}—{{else}}+{{this.componentDC}}{{/if}}</td>
               <td class="rnr-num rnr-dc">{{#unless this.unknown}}{{this.harvestDC}}{{/unless}}</td>
               <td class="rnr-row-actions">
-                <button type="button" data-action="move-up" title="Move up">▲</button>
-                <button type="button" data-action="move-down" title="Move down">▼</button>
-                <button type="button" data-action="remove-component" title="Remove">✕</button>
+                <button type="button" data-action="move-up" title="Move up: parts near the top are cut first, so they're the safest">▲</button>
+                <button type="button" data-action="move-down" title="Move down: parts near the bottom are the first lost on a low roll">▼</button>
+                <button type="button" data-action="remove-component" title="Take this part off the harvest list">✕</button>
               </td>
             </tr>
           {{/each}}
@@ -111,7 +159,8 @@
     <!-- Assessor -->
     <div class="rnr-role">
       <h4>
-        <img data-role="assessor" src="icons/sundries/books/book-backed-wood-tan.webp" class="role-icon" alt="Assessor Icon">
+        <img data-role="assessor" src="icons/sundries/books/book-backed-wood-tan.webp" class="role-icon" alt="Assessor Icon"
+             title="Assessor: rolls Intelligence with the creature's skill to judge where to cut">
         Assessor
       </h4>
       {{#if assessor}}
@@ -125,6 +174,7 @@
           {{#each availableForAssessor}}
             <div class="rnr-dropdown-entry"
                  data-action="set-assessor"
+                 title="Make {{name}} the Assessor"
                  data-actor-id="{{id}}"
                  data-actor-name="{{name}}"
                  data-actor-img="{{img}}">
@@ -139,7 +189,8 @@
     <!-- Harvester -->
     <div class="rnr-role">
       <h4>
-        <img data-role="harvester" src="icons/tools/hand/saw-hacksaw-brass-grey.webp" class="role-icon" alt="Harvester Icon">
+        <img data-role="harvester" src="icons/tools/hand/saw-hacksaw-brass-grey.webp" class="role-icon" alt="Harvester Icon"
+             title="Harvester: rolls Dexterity with the same skill to cut the parts free">
         Harvester
       </h4>
       {{#if harvester}}
@@ -153,6 +204,7 @@
           {{#each availableForHarvester}}
             <div class="rnr-dropdown-entry"
                  data-action="set-harvester"
+                 title="Make {{name}} the Harvester"
                  data-actor-id="{{id}}"
                  data-actor-name="{{name}}"
                  data-actor-img="{{img}}">
@@ -167,7 +219,8 @@
     <!-- Helpers -->
     <div class="rnr-role">
       <h4>
-        <img data-role="helper" src="icons/containers/kitchenware/goblet-skeletal-black.webp" class="role-icon" alt="Helper Icon">
+        <img data-role="helper" src="icons/containers/kitchenware/goblet-skeletal-black.webp" class="role-icon" alt="Helper Icon"
+             title="Helpers: each adds a bonus from their proficiency, up to the limit the creature's size allows">
         Helpers
       </h4>
       {{#if helpers.length}}
@@ -188,6 +241,7 @@
         {{#each availableHelpers}}
           <div class="rnr-dropdown-entry"
                data-action="add-helper"
+               title="Add {{name}} as a helper"
                data-actor-id="{{id}}"
                data-actor-name="{{name}}"
                data-actor-img="{{img}}">
@@ -212,7 +266,8 @@
 
     <hr>
     <div class="actions">
-      <button class="primary" data-action="start-harvest">Start Harvest</button>
+      <button class="primary" data-action="start-harvest"
+              title="Roll the Assessor and the Harvester. Their combined total, plus the helpers' bonus, is checked against each part's Harvest DC in list order.">Start Harvest</button>
     </div>
   </div>
 

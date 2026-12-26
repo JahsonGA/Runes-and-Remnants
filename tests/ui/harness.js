@@ -21,12 +21,14 @@ import { CraftPanel } from "../../src/craft/panel.js";
 import { EnchantPanel } from "../../src/enchant/panel.js";
 import { HUB_TABS } from "../../src/data/hub-tabs.js";
 import { HARVEST_TABLE } from "../../src/data/harvest-table.js";
+import { buildRecommendation, propertyWeights } from "../../src/harvest/recommend.js";
+import { PROPERTY_LABELS } from "../../src/data/reagents.js";
 import { rewardData } from "../../src/ui/reward.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const read = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
 
-/** The size the hub actually opens at. See RunesHub.defaultOptions. */
+/** The size the hub actually opens at. See RunesHub.RNR_WINDOW. */
 export const HUB_WIDTH = 760;
 export const HUB_HEIGHT = 720;
 
@@ -87,9 +89,18 @@ export function fullCaster(over = {}) {
  * renders the busiest case a table would actually see.
  */
 function harvestData() {
+  // Sized to rolls that can't reach everything, so both plans and the
+  // "out of reach" line render.
+  const recommendation = buildRecommendation({
+    tiers: HARVEST_TABLE.dragon,
+    rolls: { low: 25, average: 31 },
+    weights: propertyWeights(),
+    labels: PROPERTY_LABELS
+  });
+  const picked = new Set(recommendation.names);
   const tiers = HARVEST_TABLE.dragon.map(tier => ({
     dc: tier.dc,
-    items: tier.items.map(name => ({ name, missing: false, taken: 0 }))
+    items: tier.items.map(name => ({ name, missing: false, taken: 0, recommended: picked.has(name) }))
   }));
 
   const actor = id => ({ actorId: id, name: id, img: "icons/svg/mystery-man.svg" });
@@ -104,6 +115,7 @@ function harvestData() {
     maxHelpers: 6,
     hasComponents: true,
     componentTiers: tiers,
+    recommendation,
     essence: { name: "Essence of the Ancient", dc: 40, taken: 0 },
     assessor: actor("Assessor"),
     harvester: actor("Harvester"),
@@ -249,11 +261,11 @@ export function fullReward(over = {}) {
     crest: "☠",
     flavour: "Three cuts went clean before the hide turned the blade.",
     items: [
-      { name: "Pouch of Teeth", rarity: "common", quantity: 4, detail: "DC 10" },
-      { name: "Eye", rarity: "common", detail: "DC 5" },
-      { name: "Heart", rarity: "uncommon", detail: "DC 15" },
-      { name: "Hide", rarity: "rare", detail: "DC 20" },
-      { name: "Breath Sac", rarity: "veryRare", detail: "DC 25" },
+      { name: "Pouch of Teeth", rarity: "common", quantity: 4, detail: "+10 DC" },
+      { name: "Eye", rarity: "common", detail: "+5 DC" },
+      { name: "Heart", rarity: "uncommon", detail: "+15 DC" },
+      { name: "Hide", rarity: "rare", detail: "+20 DC" },
+      { name: "Breath Sac", rarity: "veryRare", detail: "+25 DC" },
       { name: "Remnant (Potent)", rarity: "veryRare", detail: "CR 14" }
     ],
     notes: ["The carcass is spent — nothing else will come away."],

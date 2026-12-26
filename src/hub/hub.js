@@ -15,18 +15,16 @@
 import { HarvestMenu } from "../harvest/menu.js";
 import { HUB_TABS, HUB_TAB_IDS, resolveTab, SCROLL_REGIONS } from "../data/hub-tabs.js";
 import { CraftPanel } from "../craft/panel.js";
-import { partsFromActor, getRecipe, planManufacture, selectReagents, alchemyModifier, hasAnyTool } from "../craft/logic.js";
+import { partsFromActor, getRecipe, planManufacture, selectReagents, alchemyModifier, hasAnyTool, toolProficiencies } from "../craft/logic.js";
 import { craftSummary, alchemySummary, enchantSummary, summaryToHtml } from "../craft/summary.js";
 import { confirmSpend } from "../ui/confirm.js";
 import { requestCraft } from "../craft/execute.js";
 import { EnchantPanel } from "../enchant/panel.js";
 import { requestEnchant, casterFrom } from "../enchant/execute.js";
 import { showRewardToOwner } from "../ui/reward-panel.js";
+import { runWithProgress, glidePill, rootElement } from "../ui/qol.js";
+import { openWindows } from "../ui/window.js";
 import { enchantPlan } from "../enchant/logic.js";
-import {
-  unlockPatch, canUnlock, earnPatch, spendRemnantPatch, remnantValue,
-  relockPatch, canRelock, resetPatch
-} from "../enchant/spirit.js";
 
 export { HUB_TABS };
 
@@ -49,25 +47,24 @@ export class RunesHub extends HarvestMenu {
     this.crafter = null;
   }
 
-  static get defaultOptions() {
-    return foundry.utils.mergeObject(super.defaultOptions, {
-      id: "rnr-hub",
-      title: "Runes & Remnants",
-      template: "modules/runes-and-remnants/templates/hub.html",
-      width: 760,
-      // Not "auto". The crafting catalogue runs to a hundred entries, and an
-      // auto-height window grows to fit all of them — off the bottom of the
-      // screen. A fixed frame with the catalogue scrolling inside it keeps
-      // the workbench visible while you browse.
-      height: 720,
-      resizable: true,
-      // Foundry rebuilds the DOM on every render, which drops scroll position.
-      // Without this, adding the fourth component to a harvest list throws you
-      // back to the top before you can pick the fifth.
-      scrollY: SCROLL_REGIONS,
-      classes: ["rnr-harvest", "grimdark", "rnr-hub-app"]
-    });
-  }
+  // Read by RnrWindow, which turns it into ApplicationV2 or V1 options.
+  static RNR_WINDOW = {
+    id: "rnr-hub",
+    title: "Runes & Remnants",
+    template: "modules/runes-and-remnants/templates/hub.html",
+    width: 760,
+    // Not "auto". The crafting catalogue runs to a hundred entries, and an
+    // auto-height window grows to fit all of them — off the bottom of the
+    // screen. A fixed frame with the catalogue scrolling inside it keeps
+    // the workbench visible while you browse.
+    height: 720,
+    resizable: true,
+    // Foundry rebuilds the content on every render, which drops scroll
+    // position. Without this, adding the fourth component to a harvest list
+    // throws you back to the top before you can pick the fifth.
+    scrollY: SCROLL_REGIONS,
+    classes: ["rnr-harvest", "grimdark", "rnr-hub-app"]
+  };
 
   /**
    * Opens the hub, reusing the window if it is already up.
@@ -75,7 +72,9 @@ export class RunesHub extends HarvestMenu {
    * otherwise fight the first over the same DOM node.
    */
   static open({ tokenDoc = null, tab = "harvest" } = {}) {
-    const existing = Object.values(ui.windows ?? {}).find(a => a instanceof RunesHub);
+    // Open ones only: ApplicationV2 can keep a closed window registered, and
+    // reopening that would bring back a stale harvest list.
+    const existing = openWindows().find(a => a instanceof RunesHub && a.rendered);
 
     if (existing) {
       if (tokenDoc) {
@@ -170,10 +169,9 @@ export class RunesHub extends HarvestMenu {
       abilities[key] = data?.mod ?? 0;
     }
 
-    // dnd5e stores tool proficiencies as keys; the labels are what the
-    // manufacturing table names, so match loosely on the label text.
-    const toolProf = actor.system?.traits?.toolProf?.value ?? new Set();
-    const tools = Array.from(toolProf).map(String);
+    // dnd5e stores tool proficiencies under short keys; the recipe tables
+    // name tools by label. toolProficiencies() maps one onto the other.
+    const tools = toolProficiencies(actor);
 
     return {
       abilities,
@@ -199,18 +197,12 @@ export class RunesHub extends HarvestMenu {
     return {
       ...casterFrom(actor),
       parts: partsFromActor(actor),
-      isGM: game.user?.isGM ?? false,
       // Only mundane gear can be bound; something already enchanted is done,
       // and harvested parts are ingredients rather than targets.
       items: actor.items.filter(i =>
         ["weapon", "equipment"].includes(i.type)
         && !i.flags?.["runes-and-remnants"]?.enchanted
         && !partsFromActor({ items: [i] }).length
-      ),
-      // Evolve works on a different list: an ancestral weapon may well have
-      // been enchanted already, so it must not be filtered out here.
-      weapons: actor.items.filter(i =>
-        i.type === "weapon" && !partsFromActor({ items: [i] }).length
       )
     };
   }
@@ -289,30 +281,34 @@ export class RunesHub extends HarvestMenu {
     });
   }
 
-  /** The ancestral weapon selected on the Evolve side, as a document. */
-  _spiritWeapon() {
-    const item = this._crafterActor()?.items?.get(this.enchant.spiritItemId);
-    if (!item) ui.notifications?.warn("Choose a weapon first.");
-    return item ?? null;
-  }
-
   activateListeners(html) {
     super.activateListeners(html);
     this.craft.activateListeners(html, () => this.render(true));
     this.enchant.activateListeners(html, () => this.render(true));
 
+    // One sliding underline on the tab rail and one sliding pill per mode
+    // switch. The window re-renders on every click; glidePill remembers where
+    // each one last stood and moves it from there.
+    // Not html[0]: the template opens with a comment, so that is a comment
+    // node, and in Foundry nothing below ever ran.
+    const root = rootElement(html);
+    glidePill(root.querySelector?.(".rnr-tabs"), "hub-tabs", { active: ".rnr-tab.active", underline: true });
+    for (const group of root.querySelectorAll?.(".rnr-loot-controls[data-glide]") ?? []) {
+      glidePill(group, group.dataset.glide);
+    }
+
     // Crafting needs the actor, which the panel deliberately does not know
     // about — it is handed shaped data, not documents. So the hub owns this.
-    html.on("click", "[data-action='do-craft']", async () => {
+    html.on("click", "[data-action='do-craft']", async ev => {
       const actorId = this._crafterActor()?.id;
       if (!actorId) return ui.notifications?.warn("Choose who is at the bench first.");
 
       // Nothing is spent until the player has seen what it costs.
       if (!await this._confirmCraft()) return;
 
-      const outcome = await requestCraft(this.craft.mode === "alchemy"
+      const outcome = await runWithProgress(ev.currentTarget, () => requestCraft(this.craft.mode === "alchemy"
         ? { actorId, bench: [...this.craft.bench] }
-        : { actorId, recipe: this.craft.recipe, exclude: this.craft.excludedIds() });
+        : { actorId, recipe: this.craft.recipe, exclude: this.craft.excludedIds() }));
 
       this.render(true);   // inventory changed; the bench must catch up
 
@@ -328,7 +324,7 @@ export class RunesHub extends HarvestMenu {
       }
     });
 
-    html.on("click", "[data-action='do-enchant']", async () => {
+    html.on("click", "[data-action='do-enchant']", async ev => {
       const actorId = this._crafterActor()?.id;
       if (!actorId) return ui.notifications?.warn("Choose who is at the bench first.");
 
@@ -336,7 +332,7 @@ export class RunesHub extends HarvestMenu {
       // component go whatever the roll, and a bad enough miss takes the item.
       if (!await this._confirmEnchant()) return;
 
-      const outcome = await requestEnchant({
+      const outcome = await runWithProgress(ev.currentTarget, () => requestEnchant({
         actorId,
         itemId: this.enchant.itemId,
         enchantment: this.enchant.enchantment,
@@ -344,7 +340,7 @@ export class RunesHub extends HarvestMenu {
         componentId: this.enchant.componentId,
         attunement: this.enchant.attunement,
         consumable: this.enchant.consumable
-      });
+      }));
 
       // The item was renamed and its materials spent; every selection is stale.
       this.enchant.itemId = null;
@@ -374,102 +370,6 @@ export class RunesHub extends HarvestMenu {
       // Clearing an explicit choice falls back to the harvester rather than
       // to nobody, which is the more useful of the two.
       this.crafter = null;
-      this.render(true);
-    });
-
-    // ---- Ancestral weapons ----
-
-    html.on("click", "[data-action='unlock-ability']", async ev => {
-      const item = this._spiritWeapon();
-      if (!item) return;
-
-      const name = ev.currentTarget.dataset.value;
-      const patch = unlockPatch(name, item);
-      if (!patch) {
-        // canUnlock already knows why; say the first reason rather than
-        // failing silently on a button the template should have disabled.
-        return ui.notifications?.warn(canUnlock(name, item).reasons[0]);
-      }
-
-      await item.update(patch);
-      ui.notifications?.info(`${item.name} awakens ${name}.`);
-      this.render(true);
-    });
-
-    html.on("click", "[data-action='earn-spirit']", async ev => {
-      if (!game.user.isGM) return ui.notifications?.warn("Only a GM awards spirit points.");
-      const item = this._spiritWeapon();
-      if (!item) return;
-
-      const points = Number(ev.currentTarget.dataset.value) || 1;
-      await item.update(earnPatch(item, points));
-      this.render(true);
-    });
-
-    html.on("click", "[data-action='relock-ability']", async ev => {
-      if (!game.user.isGM) return ui.notifications?.warn("Only a GM can take an ability back.");
-      const item = this._spiritWeapon();
-      if (!item) return;
-
-      const name = ev.currentTarget.dataset.value;
-      const patch = relockPatch(name, item);
-      // The template disables a blocked one, but say why rather than doing
-      // nothing if it is reached some other way.
-      if (!patch) return ui.notifications?.warn(canRelock(name, item).reasons[0]);
-
-      await item.update(patch);
-      this.render(true);
-    });
-
-    html.on("click", "[data-action='reset-spirit']", async () => {
-      if (!game.user.isGM) return ui.notifications?.warn("Only a GM can reset a weapon.");
-      const item = this._spiritWeapon();
-      if (!item) return;
-
-      const agreed = await confirmSpend({
-        title: `Reset ${item.name}?`,
-        confirmLabel: "Reset it",
-        content: '<div class="rnr-confirm"><p class="warning">Clears every spirit point '
-               + 'and every awakened ability, and reopens enchanting if a remnant closed '
-               + 'it. The weapon becomes ordinary again.</p></div>'
-      });
-      if (!agreed) return;
-
-      await item.update(resetPatch());
-      this.render(true);
-    });
-
-    html.on("click", "[data-action='spend-remnant']", async ev => {
-      const item = this._spiritWeapon();
-      if (!item) return;
-
-      const remnantId = ev.currentTarget.dataset.value;
-      const remnant = this._crafterActor()?.items?.get(remnantId);
-      if (!remnant) return;
-
-      const points = remnantValue(remnant.name);
-      // The one-way door in the module. Nothing else forecloses a whole
-      // system permanently, so nothing else is worded this strongly.
-      const agreed = await confirmSpend({
-        title: `Feed ${remnant.name} to ${item.name}?`,
-        confirmLabel: "Do it, and close the door",
-        content: `<div class="rnr-confirm">
-          <table class="rnr-ref">
-            <tr><td>Gains</td><td class="rnr-num">${points} spirit points</td></tr>
-            <tr><td>Costs</td><td class="rnr-num">${remnant.name}</td></tr>
-          </table>
-          <p class="warning">This weapon can never be enchanted again. There is no
-          way back from this — not a failed roll, not a GM ruling, not another
-          remnant.</p>
-        </div>`
-      });
-      if (!agreed) return;
-
-      const patch = spendRemnantPatch(item, remnant.name);
-      if (!patch) return;
-
-      await item.update(patch);
-      await remnant.delete();
       this.render(true);
     });
 

@@ -48,7 +48,7 @@ would silently produce wrong numbers.
 |---|---|
 | Token HUD cleaver | Opens on **Harvest** with that token targeted |
 | Scene controls (mortar & pestle) | Opens with no target — for crafting and enchanting |
-| `game.modules.get("runes-and-remnants").api.openHub({ tab })` | For macros |
+| `game.modules.get("runes-and-remnants").api.openHub({ tab })` | For macros. The rest of the API is in [`src/api.js`](../api.js) |
 | Socket `openHarvest` | Broadcast open, so every client sees the same corpse |
 
 The scene-controls hook handles **both** control shapes — v11/v12 pass an array
@@ -64,7 +64,7 @@ a second Application:
 |---|---|---|
 | `rnrHarvestPanel` | [`panels/harvest.html`](../../templates/panels/harvest.html) | Live |
 | `rnrCraftingPanel` | [`panels/crafting.html`](../../templates/panels/crafting.html) | Live — Gear and Alchemy |
-| `rnrEnchantingPanel` | [`panels/enchanting.html`](../../templates/panels/enchanting.html) | Live — Bind and Evolve |
+| `rnrEnchantingPanel` | [`panels/enchanting.html`](../../templates/panels/enchanting.html) | Live — Bind |
 | `rnrCrafterPicker` | [`partials/crafter.html`](../../templates/partials/crafter.html) | Shared by the latter two |
 
 All three systems roll, spend and grant. `HUB_TABS` keeps its three-state
@@ -73,8 +73,8 @@ below `live` — a system genuinely can be in between, and crafting sat at
 `partial` for a while with a usable catalogue and no execution.
 
 **The reference tables stayed** when each system was automated. Manufacturing
-costs and tool pairings, the enchanting rarity ladder, the flaw table and the
-spirit-point limits are what a table reads at the bench, and they are no less
+costs and tool pairings, the enchanting rarity ladder and the flaw table are
+what a table reads at the bench, and they are no less
 true now that the module rolls the dice.
 
 An unbuilt tab would stay **clickable**. A greyed-out tab reads as broken; a

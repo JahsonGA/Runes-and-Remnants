@@ -18,10 +18,10 @@
 // functions touch Foundry.
 // =========================================================
 
-import { ALCHEMY_SRD_ITEM } from "../data/alchemy.js";
 import { potionIconFor, concoctionIconFor } from "../data/icons.js";
 import { composeEffect, describeEffect, brewSignature } from "./concoct.js";
-import { REMEDY_NAME } from "../data/alchemy-effects.js";
+import { remedyName, srdItemFor, runBrewHook } from "./alchemy-registry.js";
+import { highestRarity } from "./logic.js";
 
 export const MODULE_ID = "runes-and-remnants";
 
@@ -248,7 +248,11 @@ export function specialiseBrew(data, composed, { brewer = null } = {}) {
     if (composed.kind === "heal" || composed.kind === "damage") {
       const type = composed.kind === "heal" ? "healing" : (composed.damageType ?? "");
       out.system.damage = { ...(out.system.damage ?? {}), parts: [[composed.dice, type]] };
-      out.system.actionType = composed.kind === "heal" ? "heal" : (out.system.actionType || "save");
+      // Damage with no save (Wyrmtongue's coating) is "other". Marking it
+      // "save" made dnd5e 4+ migrate it into a save activity with no ability
+      // and DC 0, which rolled a pointless STR save.
+      out.system.actionType = composed.kind === "heal" ? "heal"
+        : (out.system.actionType || (composed.save ? "save" : "other"));
     } else {
       // Hyancinth Tincture rolls 1d6 *rounds of poison removed*. That is
       // neither healing nor damage, and dnd5e keeps such rolls in its own
@@ -274,17 +278,68 @@ export function specialiseBrew(data, composed, { brewer = null } = {}) {
   }
 
   if (composed.uses) {
-    out.system.uses = { ...(out.system.uses ?? {}), value: composed.uses, max: String(composed.uses) };
+    out.system.uses = { ...(out.system.uses ?? {}), value: composed.uses, max: String(composed.uses), spent: 0 };
   }
 
+  // dnd5e 4 and later roll from activities, not from the item's own damage,
+  // formula and save fields. An authored item arrives with its activities
+  // already built from the base dice, so the fields above alone left every
+  // brew rolling the base — no modifier, no Alchemy bonus.
+  if (out.system.activities && typeof out.system.activities === "object") {
+    out.system.activities = specialiseActivities(out.system.activities, composed);
+  }
+
+  // Expansion rules get the last word on the item, after the core has
+  // written everything it knows how to.
+  return runBrewHook("item", out, composed);
+}
+
+/** A dnd5e damage or healing part that rolls a fixed formula. */
+const formulaPart = (formula, types = []) => ({
+  number: null, denomination: null, bonus: "",
+  types, custom: { enabled: true, formula }, scaling: { mode: "", number: null, formula: "" }
+});
+
+/**
+ * The brew's numbers, written into each of the item's activities.
+ *
+ * Only activities that already roll the matching thing are changed: a heal
+ * activity gets the healing, damage and save activities get the damage, a
+ * utility activity gets an "other" roll. Anything else the author built
+ * (a separate attack, a description-only use) is left as it was.
+ */
+export function specialiseActivities(activities, composed) {
+  const out = {};
+  for (const [id, raw] of Object.entries(activities ?? {})) {
+    const act = { ...raw };
+    const dice = composed.dice;
+
+    if (dice && composed.kind === "heal" && act.type === "heal") {
+      act.healing = { ...(act.healing ?? {}), ...formulaPart(dice, ["healing"]) };
+    } else if (dice && composed.kind === "damage" && ["damage", "save", "attack"].includes(act.type)) {
+      const types = composed.damageType ? [composed.damageType] : [];
+      act.damage = { ...(act.damage ?? {}), parts: [formulaPart(dice, types)] };
+    } else if (dice && !["heal", "damage"].includes(composed.kind) && act.type === "utility") {
+      act.roll = { ...(act.roll ?? {}), formula: dice };
+    }
+
+    if (composed.save && act.type === "save") {
+      const dc = Number.isFinite(composed.saveDC) ? composed.saveDC : composed.save.base;
+      act.save = {
+        ...(act.save ?? {}),
+        ability: [composed.save.ability],
+        dc: { calculation: "", formula: String(dc) }
+      };
+    }
+
+    out[id] = act;
+  }
   return out;
 }
 
 /** What a brew is called, by what it is. */
 const CONCOCTION_KIND = { potion: "Potion", poison: "Poison", enchantment: "Elixir" };
 
-/** Weakest to strongest, for taking a brew's rarity from its ingredients. */
-const RARITY_RANK = ["common", "uncommon", "rare", "veryRare", "legendary", "artifact"];
 
 /**
  * The item a successful brew produces.
@@ -318,7 +373,7 @@ export function concoctionItemNames(concoction) {
   const names = [];
 
   if (base && !(concoction.modifiers ?? []).length) {
-    const srd = ALCHEMY_SRD_ITEM[base.name];
+    const srd = srdItemFor(base.name);
     if (srd) names.push(srd);
   }
 
@@ -336,7 +391,7 @@ export function concoctionItemData(concoction, bench = [], crafterName = "someon
   // out of what grew nearby rather than bought off a shelf. Falls back to the
   // generic pattern so a new ingredient works with no entry at all.
   const name = base
-    ? (REMEDY_NAME[base.name] ?? `${kind} of ${base.name}`)
+    ? (remedyName(base.name) ?? `${kind} of ${base.name}`)
     : kind;
   const modifiers = concoction.modifiers ?? [];
 
@@ -373,7 +428,8 @@ export function concoctionItemData(concoction, bench = [], crafterName = "someon
     system: {
       quantity: 1,
       // A brew is only as refined as its rarest ingredient.
-      rarity: highestRarity([base, ...modifiers].filter(Boolean)),
+      // Elemental Water under an enchantment counts too: brew time does.
+      rarity: concoction.rarity ?? highestRarity([base, ...modifiers].filter(Boolean)),
       description: { value: lines.join("") }
     },
     flags: {
@@ -403,13 +459,6 @@ export function concoctionItemData(concoction, bench = [], crafterName = "someon
   };
 }
 
-function highestRarity(ingredients = []) {
-  let best = "common";
-  for (const i of ingredients) {
-    if (RARITY_RANK.indexOf(i?.rarity) > RARITY_RANK.indexOf(best)) best = i.rarity;
-  }
-  return best;
-}
 
 /** Ingredient names and effect text come from data this module does not own. */
 function escapeHtml(text) {

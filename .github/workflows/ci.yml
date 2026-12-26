@@ -1,0 +1,13 @@
+# Tests, lint and the asset check, run by the shared workflow in
+# JahsonGA/development-tool-templates.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  ci:
+    uses: JahsonGA/development-tool-templates/.github/workflows/foundry-ci.yml@v1
+    with:
+      extra-script: check:assets

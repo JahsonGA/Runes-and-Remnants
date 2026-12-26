@@ -41,10 +41,10 @@ describe("rewardItem", () => {
   });
 
   it("puts everything worth knowing in the tooltip, keeping the name short", () => {
-    const r = rewardItem({ name: "Breath Sac", rarity: "veryRare", detail: "DC 25" });
+    const r = rewardItem({ name: "Breath Sac", rarity: "veryRare", detail: "+25 DC" });
     expect(r.name).toBe("Breath Sac");
     expect(r.tooltip).toContain("Breath Sac");
-    expect(r.tooltip).toContain("DC 25");
+    expect(r.tooltip).toContain("+25 DC");
   });
 
   it("survives nothing", () => {

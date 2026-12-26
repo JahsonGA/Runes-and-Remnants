@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readPack } from "./read-pack.mjs";
-import { REMEDY_NAME } from "../src/data/alchemy-effects.js";
+import { REMEDY_NAME, REMEDY_ITEM_ID } from "../src/data/alchemy-effects.js";
 import { ALCHEMY_INGREDIENTS, ALCHEMY_SRD_ITEM } from "../src/data/alchemy.js";
 import { analyseConcoction } from "../src/craft/logic.js";
 import { concoctionItemNames } from "../src/craft/grant.js";
@@ -34,6 +34,18 @@ describe("alchemy pack ↔ what the code asks for", () => {
     expect(strays, `dead weight in the pack: ${strays.join(", ")}`).toEqual([]);
   });
 
+  it("each packed remedy is as rare as the ingredient that makes it", () => {
+    // Basilisk Breath is very rare, but its item was packed as common while
+    // the code misread "very-rare". The pack is what the compendium shows.
+    const wrong = [];
+    for (const [ingredient, name] of Object.entries(REMEDY_NAME)) {
+      const item = byName.get(name);
+      const want = analyseConcoction(benchFor(ingredient)).rarity;
+      if (item && item.system?.rarity !== want) wrong.push(`${name}: ${item.system?.rarity}, want ${want}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
   it("every brew with no SRD equivalent resolves to a packed item", () => {
     // The real contract, walked end to end: compose the bench the way the
     // crafting tab would, ask for the names it would ask for, and confirm
@@ -62,6 +74,11 @@ describe("alchemy pack — integrity", () => {
       expect(i._id, `"${i.name}" has a malformed _id`).toMatch(/^[A-Za-z0-9]{16}$/);
     }
     expect(new Set(items.map(i => i._id)).size).toBe(items.length);
+  });
+
+  it("every remedy keeps the id it shipped with, so build:alchemy can't re-id them", () => {
+    expect(Object.keys(REMEDY_ITEM_ID).sort()).toEqual(Object.values(REMEDY_NAME).sort());
+    for (const [name, id] of Object.entries(REMEDY_ITEM_ID)) expect(byName.get(name)?._id, name).toBe(id);
   });
 
   it("names are unique", () => {
@@ -102,8 +119,17 @@ describe("alchemy pack — integrity", () => {
 
   it("every entry says what it is before saying what it does", () => {
     for (const i of items) {
-      expect(i.system.description?.value?.length ?? 0, `"${i.name}" has no description`)
-        .toBeGreaterThan(60);
+      const html = i.system.description?.value ?? "";
+      // Count the words a reader sees, not the markup around them.
+      const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      expect(text.length, `"${i.name}" has no description`).toBeGreaterThan(60);
+      expect(html, `"${i.name}" should open with its flavour line`).toMatch(/^<p><em>/);
+    }
+  });
+
+  it("no description carries markup pasted in from somewhere else", () => {
+    for (const i of items) {
+      expect(i.system.description?.value ?? "", i.name).not.toMatch(/<pre|<code|style=/);
     }
   });
 

@@ -1,10 +1,11 @@
 # Runes and Remnants  
-*A Foundry VTT module inspired by Heliana’s Guide to Monster Hunting and the legacy of Ancestral Weapons.*
+*A Foundry VTT module inspired by Heliana’s Guide to Monster Hunting.*
 
-![FoundryVTT](https://img.shields.io/badge/FoundryVTT-Compatible-success?style=flat-square)
+![FoundryVTT](https://img.shields.io/badge/FoundryVTT-v11--v14-success?style=flat-square)
 ![License: MPL-2.0](https://img.shields.io/badge/License-MPL--2.0-green.svg?style=flat-square)
-![Tests](https://img.shields.io/github/actions/workflow/status/JahsonGA/Runes-and-Remnants/tests.yml?label=Tests&style=flat-square)
-![Static Badge](https://img.shields.io/badge/Development_Stage-Beta_(v2.0.1v3)--Active-orange?style=flat-square)
+![CI](https://img.shields.io/github/actions/workflow/status/JahsonGA/Runes-and-Remnants/ci.yml?label=CI&style=flat-square)
+![Stable release](https://img.shields.io/github/v/release/JahsonGA/Runes-and-Remnants?label=stable&style=flat-square)
+![Beta release](https://img.shields.io/github/v/release/JahsonGA/Runes-and-Remnants?include_prereleases&label=beta&color=orange&style=flat-square)
 
 ---
 
@@ -12,9 +13,9 @@
 **Runes and Remnants** introduces a modular **monster harvesting** and **upgradable weapon** system for Foundry VTT.  
 Game Masters and players can harvest slain creatures using a **streamlined, grimdark Harvest Menu** that automates rolls, helper bonuses, and loot generation.
 
-Inspired by *Heliana’s Guide to Monster Hunting* and *Ancestral Weapons*, this module forms the foundation of a complete **Rynok-style monster hunting and forging system**, designed for flexibility and future expansions.
+Inspired by *Heliana’s Guide to Monster Hunting*, this module forms the foundation of a complete **Rynok-style monster hunting and forging system**, designed for flexibility and future expansions.
 
-The loop is **Kill → Harvest → Craft → Enchant → Evolve**. A single **Runes Hub** window holds the Harvest, Crafting and Enchanting tabs. Crafting covers manufactured gear and alchemy (potions and brews), enchanting binds a remnant to an item, and every craft, brew and binding posts a summary card to chat in the same layout as the Harvest Summary. A reward panel shows what each action yielded. Ancestral-weapon spirit points are in progress.
+The loop is **Kill → Harvest → Craft → Enchant**. A single **Runes Hub** window holds the Harvest, Crafting and Enchanting tabs. Crafting covers manufactured gear and alchemy (potions and brews), enchanting binds a remnant to an item, and every craft, brew and binding posts a summary card to chat in the same layout as the Harvest Summary. A reward panel shows what each action yielded.
 
 ---
 
@@ -79,14 +80,49 @@ The loop is **Kill → Harvest → Craft → Enchant → Evolve**. A single **Ru
 - Disabled — Only GMs can initiate harvests.  
 - Regardless, the menu updates **in real-time** for all connected users.
 
+### Help and the guide
+- **Runes & Remnants Guide:** a journal in the module's *Runes & Remnants Guide* compendium. It covers how to harvest, craft, brew and enchant; every component, with its properties, cost and the creatures that drop it; what each component can make; and a worked gear combination for every enchantment. Open it from **Configure Settings → Runes & Remnants → Open the guide**.
+- **Hover help:** hover over, or tab to, any field, icon or button in the hub for a short explanation. Turn it off with *Show hover help*.
+- **Opening tab:** choose which tab the toolbar button opens the hub on.
+- **Getting-started message:** the first time the world loads with the module, each user gets a short chat message, to them only, pointing to the guide.
+
+### Accessibility
+Each person sets these for their own screen, under **Configure Settings → Runes & Remnants**. They don't change anyone else's view.
+
+- **Text size:** Normal, Larger (115%) or Largest (130%).
+- **High contrast:** brighter text, solid black backgrounds, light borders and a strong focus outline. All text reaches 7:1 contrast.
+- **Readable font:** a plain font (Verdana) with wider letter and line spacing, which many people with dyslexia find easier to read.
+- **Reduce motion:** stops the sliding, pulsing and shimmering animations. They also stop if your computer's reduced-motion setting is on.
+
+Whatever the settings, no text is smaller than 12px, everything meets WCAG AA contrast, and rarity is always written out as well as shown by colour.
+
 ### Roll Integration
 - Uses Foundry’s built-in 5e skill system (no custom roll formulas required).
 - Rolls automatically post results via `ChatMessage.create()`.
-- Optional API hooks:
+- Public API, for macros, homebrew and expansion modules:
   ```js
-  game.modules.get("runes-and-remnants").api.rollAssessment(actor, type);
-  game.modules.get("runes-and-remnants").api.rollCarving(actor, type, { disadvantage: true });
+  const api = game.modules.get("runes-and-remnants").api;
+  api.openHub({ tab: "craft" });
+  api.register.recipes([...], { source: "My Homebrew" });
   ```
+  Full reference: [`src/SrcDetails.md` → Extending the module](src/SrcDetails.md).
+
+---
+
+## Reporting Bugs and Ideas
+
+Found something broken, or have an idea? [Open an issue](https://github.com/JahsonGA/Runes-and-Remnants/issues/new/choose)
+and pick **Bug report** or **Feature request**. The module's manifest lists the
+same page as its bug-report link, so Foundry and the package listing point here too.
+
+A good bug report has:
+
+- the module, Foundry and dnd5e versions (all shown in Foundry's setup screen);
+- the steps that make it happen;
+- any red lines from the browser console (F12 → Console).
+
+Please don't paste text from commercial books into an issue. Describe the
+problem in your own words; naming the item or creature is fine.
 
 ---
 
@@ -102,7 +138,7 @@ folder; `*Breakdown.md` files are deep dives into intricate logic.
 | ↳ *deep dive* | [`src/harvest/LogicBreakdown.md`](src/harvest/LogicBreakdown.md) | The DC model, unlock resolution, essence gating |
 | ↳ *deep dive* | [`src/harvest/MenuBreakdown.md`](src/harvest/MenuBreakdown.md) | `_startHarvest()` step by step, render behaviour |
 | **Crafting** | [`src/craft/CraftDetails.md`](src/craft/CraftDetails.md) | Manufacturing, Alchemy, reagents, graded failure |
-| **Enchanting** | [`src/enchant/EnchantDetails.md`](src/enchant/EnchantDetails.md) | Binding remnants, flaws, ancestral weapons |
+| **Enchanting** | [`src/enchant/EnchantDetails.md`](src/enchant/EnchantDetails.md) | Binding remnants, flaws |
 | **Scripts** | [`scripts/ScriptsDetails.md`](scripts/ScriptsDetails.md) | Pack and journal generators, `packs:compact` |
 | **Hub** | [`src/hub/HubDetails.md`](src/hub/HubDetails.md) | The tab shell and who is at the bench |
 | **Shared UI** | [`src/ui/UiDetails.md`](src/ui/UiDetails.md) | The confirmation dialog, version-shimmed |
@@ -114,7 +150,8 @@ folder; `*Breakdown.md` files are deep dives into intricate logic.
 | **Styles** | [`styles/StylesDetails.md`](styles/StylesDetails.md) | Theme tokens, class conventions, animations |
 | **Tests** | [`tests/TestDetails.md`](tests/TestDetails.md) | What each suite protects and what isn't covered |
 | ↳ *browser* | [`tests/ui/UiDetails.md`](tests/ui/UiDetails.md) | Playwright: layout, reachability, contrast |
-| **CI/CD** | [`.github/workflows/WorkflowsDetails.md`](.github/workflows/WorkflowsDetails.md) | Branch model and version-triggered releases |
+| **CI/CD** | [`.github/workflows/WorkflowsDetails.md`](.github/workflows/WorkflowsDetails.md) | Branch model, version format and the shared workflows it calls |
+| ↳ *issues* | [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) | Bug report and feature request forms; blank issues are off |
 | **Planning** | [`docs/DocsDetails.md`](docs/DocsDetails.md) → [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phased plan, design rationale and the investment-committee decision briefs |
 
 ### Root files

@@ -6,9 +6,14 @@ Shared UI glue that no single system owns.
 |---|---|
 | [`confirm.js`](confirm.js) | The "are you sure" dialog, and the setting that turns it off |
 | [`reward.js`](reward.js) | What a reward panel shows. Pure |
-| [`reward-panel.js`](reward-panel.js) | The Application that renders it, plus showRewardToOwner |
+| [`reward-panel.js`](reward-panel.js) | The window that renders it (ApplicationV2 from Foundry v12, V1 on v11), plus showRewardToOwner |
 | [`reward-broadcast.js`](reward-broadcast.js) | Who a reward is addressed to. Pure |
 | [`summary-card.js`](summary-card.js) | The shared chat card for "what just happened": heading, facts, roll line, one table, outcome, notes. Pure and HTML-escaped; styled by the `.rnr-harvest-summary` rules. Crafting, brewing and enchanting all post through it, so they read like the Harvest Summary |
+| [`labels.js`](labels.js) | Words for dnd5e keys: ability names, sizes, fractional CR, rarity, hours. Pure |
+| [`window.js`](window.js) | `RnrWindow`, the base of the hub and harvest menu: ApplicationV2 from Foundry v12, V1 on v11. Subclasses give `RNR_WINDOW`, `getData` and `activateListeners`; on V2 every match of each scroll selector keeps its position, as V1's `scrollY` did. Also `openWindows()` across both registries |
+| [`help.js`](help.js) | Hover help (every `title` in an R&R window becomes a Foundry tooltip, and icon-only controls get it as their accessible name), the Opening tab and getting-started settings, and the Open the guide button. `applyHoverHelp` is pure and tested |
+| [`accessibility.js`](accessibility.js) | The four per-user accessibility settings (text size, high contrast, readable font, reduce motion). Each becomes a class or the `--rnr-text-scale` variable on `<body>`; the CSS is under "ACCESSIBILITY" at the end of module.css |
+| [`qol.js`](qol.js) | The motion details that need script: `runWithProgress` (busy button fill, green/red/neutral finish) and `glidePill` (sliding mode highlight and tab underline that survive a re-render). The CSS-only ones live under "QoL motion" in module.css |
 
 ---
 

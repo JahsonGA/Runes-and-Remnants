@@ -131,7 +131,7 @@
   border-bottom: none;
   border-radius: 7px 7px 0 0;
   cursor: pointer;
-  font-size: 0.86rem;
+  font-size: calc(0.86rem * var(--rnr-text-scale, 1));
   line-height: 1.3;
   /* Sit on the rail's border so the active tab can erase it. */
   margin-bottom: -2px;
@@ -173,7 +173,7 @@
 .rnr-tab-label { flex: 1; text-align: left; }
 
 .rnr-tab-badge {
-  font-size: 0.58rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--rnr-brown-lit);
@@ -187,7 +187,7 @@
 .rnr-steps {
   margin: 0 0 0.6rem;
   padding-left: 1.1rem;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--rnr-text-scale, 1));
 }
 .rnr-steps li { margin-bottom: 0.45rem; }
 .rnr-steps b { color: var(--rnr-brown-lit); display: block; }
@@ -199,7 +199,7 @@
   border-left: 3px solid var(--rnr-red);
   border-radius: 4px;
   padding: 6px 9px;
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--rnr-text-scale, 1));
   margin-bottom: 0.5rem;
 }
 
@@ -210,7 +210,7 @@
      exactly what "Wondrous item" used to do. */
   table-layout: fixed;
   border-collapse: collapse;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
 }
 .rnr-ref td {
   padding: 2px 8px;
@@ -235,7 +235,7 @@
 .rnr-danger { color: var(--rnr-red-lit); font-weight: bold; }
 
 .rnr-note {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   padding: 5px 9px;
   margin: 0;
   opacity: 0.92;
@@ -243,7 +243,7 @@
 .rnr-note + .rnr-note { border-top: 1px solid #1b1515; }
 
 .rnr-status {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   background: #14100f;
   border: 1px dashed var(--rnr-wood);
   border-radius: 5px;
@@ -271,7 +271,7 @@
   list-style: none;
   margin: 0.4rem 0 0;
   padding: 0;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
 }
 .rnr-errors li { padding: 1px 0; }
 
@@ -398,7 +398,7 @@
   border-radius: 5px;
   padding: 3px 8px;
   margin-bottom: 6px;
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--rnr-text-scale, 1));
   flex: none;
 }
 .rnr-filter:focus {
@@ -417,7 +417,8 @@
   /* The mode switches sat hard against the card edge and clipped. */
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 0.25rem;
+  /* 0.25rem left a card's title nearly touching its first heading. */
+  margin-bottom: 0.5rem;
   flex: none;
 }
 .rnr-loot-header h3 { margin: 0; }
@@ -432,7 +433,7 @@
   border: 1px solid var(--rnr-wood);
   border-radius: 4px;
   padding: 2px 8px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   cursor: pointer;
   line-height: 1.4;
   /* Foundry stretches buttons inside an application to their container's
@@ -459,7 +460,7 @@
 
 /* Material tiers */
 .rnr-hint {
-  font-size: 0.7rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   font-style: italic;
   margin: 0 0 0.4rem;
 }
@@ -480,7 +481,7 @@
   flex-wrap: wrap;
   gap: 2px 8px;
   padding: 2px 8px;
-  font-size: 0.72rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   font-weight: bold;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -505,7 +506,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--rnr-text-scale, 1));
   cursor: pointer;
 }
 /* Named in HARVEST_TABLE but absent from the compendium */
@@ -529,7 +530,7 @@ tr.rnr-missing td {
   border: 1px solid var(--rnr-wood);
   border-radius: 4px;
   padding: 1px 7px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   line-height: 1.5;
   width: auto;
   max-width: 100%;
@@ -563,7 +564,7 @@ tr.rnr-missing td {
   border: 1px solid var(--rnr-wood);
   border-radius: 8px;
   padding: 10px;
-  font-size: 0.82rem;
+  font-size: calc(0.82rem * var(--rnr-text-scale, 1));
   max-width: 460px;
 }
 .rnr-confirm .rnr-ref { margin-bottom: 8px; }
@@ -632,7 +633,7 @@ tr.rnr-missing td {
 
 .rnr-reward-head { text-align: center; margin-bottom: 10px; }
 .rnr-reward-crest {
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--rnr-text-scale, 1));
   line-height: 1;
   margin-bottom: 2px;
   filter: saturate(0.7);
@@ -640,13 +641,13 @@ tr.rnr-missing td {
 .rnr-reward-head h1 {
   margin: 0;
   border: none;
-  font-size: 1.35rem;
+  font-size: calc(1.35rem * var(--rnr-text-scale, 1));
   letter-spacing: 0.04em;
   color: var(--rnr-brown-lit);
 }
 .rnr-reward-sub {
   margin: 1px 0 0;
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--rnr-text-scale, 1));
   font-style: italic;
   color: #a3968a;
 }
@@ -654,7 +655,7 @@ tr.rnr-missing td {
 .rnr-reward-flavour {
   margin: 0 0 12px;
   text-align: center;
-  font-size: 0.82rem;
+  font-size: calc(0.82rem * var(--rnr-text-scale, 1));
   line-height: 1.45;
   color: #cfc5b8;
 }
@@ -666,7 +667,7 @@ tr.rnr-missing td {
   gap: 10px;
   margin: 0 0 10px;
   border: none;
-  font-size: 0.72rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--rnr-brown-lit);
@@ -729,20 +730,27 @@ tr.rnr-missing td {
   background: var(--rnr-ink);
   border: 1px solid var(--tile, var(--rarity-common));
   border-radius: 9px;
-  font-size: 0.66rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   font-variant-numeric: tabular-nums;
   color: var(--rnr-text);
 }
 
 .rnr-reward-name {
-  font-size: 0.7rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   line-height: 1.25;
   color: var(--tile, var(--rnr-text));
   overflow-wrap: break-word;
   max-width: 100%;
 }
+/* Rarity in words, tinted to match the border, so it isn't carried by
+   colour alone (WCAG 1.4.1). */
+.rnr-reward-rarity {
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
+  color: var(--tile, var(--rnr-text));
+  letter-spacing: 0.02em;
+}
 .rnr-reward-detail {
-  font-size: 0.62rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   color: #8a7a66;
   font-variant-numeric: tabular-nums;
 }
@@ -781,7 +789,7 @@ tr.rnr-missing td {
   background: var(--rnr-ink);
   border: 1px solid var(--rnr-flaw-lit);
   border-radius: 50%;
-  font-size: 0.6rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   font-weight: bold;
   line-height: 1;
   color: var(--rnr-flaw-lit);
@@ -808,7 +816,7 @@ tr.rnr-missing td {
   background: var(--rnr-ink);
   border: 1px solid var(--rnr-lost-lit);
   border-radius: 50%;
-  font-size: 0.6rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   font-weight: bold;
   line-height: 1;
   color: var(--rnr-lost-lit);
@@ -820,7 +828,7 @@ tr.rnr-missing td {
   padding: 0;
   list-style: none;
   text-align: center;
-  font-size: 0.76rem;
+  font-size: calc(0.76rem * var(--rnr-text-scale, 1));
   color: #a3968a;
 }
 .rnr-reward-notes li { margin: 2px 0; }
@@ -833,7 +841,7 @@ tr.rnr-missing td {
   color: var(--rnr-text);
   border: 1px solid var(--rnr-brown);
   border-radius: 5px;
-  font-size: 0.88rem;
+  font-size: calc(0.88rem * var(--rnr-text-scale, 1));
   letter-spacing: 0.05em;
   cursor: pointer;
 }
@@ -851,7 +859,7 @@ tr.rnr-missing td {
 /* Marks a crafter carried over from the Harvest tab rather than chosen here,
    so an inherited choice is never mistaken for a deliberate one. */
 .rnr-inherited {
-  font-size: 0.62rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--rnr-brown-lit);
@@ -872,51 +880,6 @@ tr.rnr-missing td {
 }
 .rnr-add-off:hover { opacity: 0.8; }
 
-/* ---- Ancestral weapons: spirit points ---- */
-/* A bar rather than two numbers, because the thing a player actually wants to
-   know is how far off awakening still is. */
-.rnr-spirit-bar {
-  position: relative;
-  height: 10px;
-  margin: 6px 0;
-  background: #0b0a0a;
-  border: 1px solid var(--rnr-wood);
-  border-radius: 5px;
-  overflow: hidden;
-}
-.rnr-spirit-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--rnr-wood), var(--rnr-brown-lit));
-  transition: width 0.2s ease;
-}
-/* Where the weapon wakes. Sits on top of the fill so it stays visible. */
-.rnr-spirit-mark {
-  position: absolute;
-  top: -1px;
-  bottom: -1px;
-  width: 2px;
-  background: var(--rnr-red-lit);
-}
-
-/* An ability the weapon cannot take yet. Dimmed, still readable, and its
-   tooltip says why — the same treatment locked enchantments get. */
-.rnr-add-locked {
-  opacity: 0.45;
-  cursor: help;
-}
-.rnr-add-locked:hover {
-  border-color: var(--rnr-wood);
-  box-shadow: none;
-  color: var(--rnr-text);
-}
-/* Deeds are prose, not buttons — they must not look pressable. */
-.rnr-deed {
-  cursor: default;
-  white-space: normal;
-  text-align: left;
-  font-style: italic;
-}
-
 /* ---- Enchanting ---- */
 /* An enchantment the chosen item cannot take. Dimmed rather than hidden, so a
    player can see what a different item would let them make before going and
@@ -928,7 +891,7 @@ tr.rnr-missing td {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   padding: 2px 0;
   cursor: pointer;
 }
@@ -938,14 +901,14 @@ tr.rnr-missing td {
 .rnr-flaws {
   margin: 0.3rem 0 0;
   padding-left: 1.1rem;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--rnr-text-scale, 1));
 }
 .rnr-flaws li { margin-bottom: 0.2rem; }
 
 /* Marks a recipe read from the world's own compendium rather than shipped. */
 .rnr-src-badge {
   color: var(--rnr-gold, #c8a44d);
-  font-size: 0.6rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   margin-left: 3px;
   vertical-align: super;
   opacity: 0.8;
@@ -960,15 +923,81 @@ tr.rnr-missing td {
   font-weight: bold;
 }
 
+/* Recommended components — a suggested list above the pool, and a star on
+   each suggested part. The star is a shape, so it reads without colour. */
+.rnr-recommend {
+  margin: 4px 0 10px;
+  padding: 6px 10px 8px;
+  border: 1px solid var(--rnr-brown);
+  border-radius: 4px;
+  background: #17110c;
+}
+.rnr-recommend-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.rnr-recommend-title {
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rnr-brown-lit);
+}
+.rnr-recommend-plan {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--rnr-wood);
+}
+.rnr-recommend-plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.rnr-recommend-plan-title {
+  font-weight: bold;
+  font-size: calc(0.85rem * var(--rnr-text-scale, 1));
+  overflow-wrap: anywhere;
+}
+.rnr-recommend-plan-title .muted { font-weight: normal; }
+.rnr-recommend-plan-head button {
+  flex: none;
+  width: auto;
+  min-height: 24px;
+  padding: 2px 10px;
+  font-size: calc(0.8rem * var(--rnr-text-scale, 1));
+}
+.rnr-recommend-list {
+  margin: 6px 0 4px;
+  padding-inline-start: 1.6em;
+  font-size: calc(0.85rem * var(--rnr-text-scale, 1));
+  line-height: 1.45;
+}
+.rnr-recommend-list li { overflow-wrap: anywhere; }
+.rnr-recommend-why {
+  margin: 0;
+  font-size: calc(0.8rem * var(--rnr-text-scale, 1));
+  line-height: 1.4;
+}
+.rnr-add.rnr-recommended { border-color: var(--rnr-brown-lit); }
+.rnr-rec-star {
+  margin-inline-end: 3px;
+  color: var(--rnr-brown-lit);
+}
+
 /* Harvest list — ordered, with running Harvest DCs */
 .rnr-harvest-list {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--rnr-text-scale, 1));
 }
 .rnr-harvest-list th {
   text-align: left;
-  font-size: 0.66rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--rnr-brown-lit);
@@ -1013,7 +1042,7 @@ tr.rnr-missing td {
   cursor: pointer;
   padding: 0 2px;
   width: auto;
-  font-size: 0.7rem;
+  font-size: calc(0.75rem * var(--rnr-text-scale, 1));
   line-height: 1;
   opacity: 0.65;
 }
@@ -1036,7 +1065,7 @@ tr.rnr-missing td {
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--rnr-text-scale, 1));
   color: var(--rnr-text);
 }
 .rnr-final-dc b { color: #8ef; white-space: nowrap; }
@@ -1186,7 +1215,7 @@ tr.rnr-missing td {
   font-style: italic;
   margin: 0.25em 0;
   text-shadow: 0 0 4px rgba(255,204,0,0.4);
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--rnr-text-scale, 1));
 }
 
 /* =========================================================
@@ -1207,7 +1236,7 @@ tr.rnr-missing td {
 .rnr-harvest-summary h3 {
   color: var(--rnr-red-lit);
   text-transform: uppercase;
-  font-size: 1.05rem;
+  font-size: calc(1.05rem * var(--rnr-text-scale, 1));
   letter-spacing: 0.05em;
   text-shadow: 0 0 8px rgba(178, 34, 34, 0.5);
   margin-bottom: 0.25em;
@@ -1267,3 +1296,252 @@ tr.rnr-missing td {
   transition: box-shadow 0.4s ease-in-out;
 }
 .rnr-harvest-summary th { color: var(--rnr-brown-lit); }
+
+/* =========================================================
+   QoL motion
+   The house set from the UX skill (reference 26). The press squash, the
+   skeleton and reduced motion are CSS only; the gliding pill, the tab
+   underline and the progress fill are placed by src/ui/qol.js.
+   ========================================================= */
+
+/* ---- Primary actions ----
+   Craft it, Brew it, Bind it and Start Harvest had no styles of their own,
+   so they fell back to Foundry's light-grey button and read as disabled
+   next to the dark panel. */
+:is(.rnr-hub, .rnr-harvest) .rnr-craft-go,
+:is(.rnr-hub, .rnr-harvest) [data-action="start-harvest"] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #5a1414;
+  color: #fff;
+  border: 1px solid var(--rnr-red);
+  font-weight: bold;
+}
+:is(.rnr-hub, .rnr-harvest) .rnr-craft-go:hover:not(:disabled),
+:is(.rnr-hub, .rnr-harvest) [data-action="start-harvest"]:hover:not(:disabled) {
+  background: #741a1a;
+  box-shadow: 0 0 6px rgba(178, 34, 34, 0.6);
+}
+:is(.rnr-hub, .rnr-harvest) .rnr-craft-go:disabled {
+  background: #2a1d1d;
+  color: #a89e94;
+  border-color: var(--rnr-wood);
+}
+
+/* Secondary actions beside them ("← Harvest components") were light grey too. */
+:is(.rnr-hub, .rnr-harvest) .rnr-craft-actions > button:not(.rnr-craft-go) {
+  background: #1a1010;
+  color: var(--rnr-text);
+  border: 1px solid var(--rnr-wood);
+}
+:is(.rnr-hub, .rnr-harvest) .rnr-craft-actions > button:not(.rnr-craft-go):hover {
+  border-color: var(--rnr-red);
+  color: #fff;
+}
+
+/* ---- Spacing ----
+   Found by the layout audit; tests/ui/spacing.spec.js keeps them fixed. */
+
+/* The browser default h4 margin (21px) stacked on each role group's own
+   margin, so the gap between groups was about 37px while everything inside
+   a group sat 4px apart. */
+:is(.rnr-hub, .rnr-harvest) h4 { margin: 0 0 0.35rem; }
+.rnr-role { margin-bottom: 0.85rem; }
+
+/* The action bar sat flush against the scrolling workbench above it, with
+   its two buttons touching, so the last workbench row looked cut off under
+   "Craft it". Give it its own band. */
+:is(.rnr-hub, .rnr-harvest) .rnr-craft-actions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rnr-wood);
+}
+:is(.rnr-hub, .rnr-harvest) .rnr-craft-actions > button { margin: 0; }
+
+/* Stacked checkboxes touched. */
+.rnr-check + .rnr-check { margin-top: 4px; }
+
+/* ---- Toggle squash: checkboxes press in while held ---- */
+.rnr-check input[type="checkbox"],
+.rnr-check input[type="radio"] {
+  transition: transform 90ms cubic-bezier(.2, .8, .2, 1);
+}
+.rnr-check input[type="checkbox"]:active,
+.rnr-check input[type="radio"]:active {
+  transform: scale(0.86);
+}
+
+/* ---- Pill glide: one highlight per mode switch, one underline per rail ---- */
+.rnr-glide { position: relative; }
+.rnr-pill {
+  position: absolute;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 0;
+  border: 1px solid var(--rnr-red);
+  border-radius: 4px;
+  background: #241616;
+  box-sizing: border-box;
+}
+.rnr-pill-moving {
+  transition: transform 200ms cubic-bezier(.2, .8, .2, 1), width 200ms cubic-bezier(.2, .8, .2, 1);
+}
+.rnr-glide > button { position: relative; z-index: 1; }
+/* The pill carries the active look once it exists; without script the
+   button's own .active style still shows. */
+.rnr-loot-controls.rnr-glide > button.active {
+  background: transparent;
+  border-color: transparent;
+}
+.rnr-pill-underline {
+  border: none;
+  border-radius: 2px;
+  background: var(--rnr-brown-lit);
+  z-index: 2;
+}
+
+/* ---- Progress buttons: fill left to right while the request runs ---- */
+.rnr-progress { pointer-events: none; }
+.rnr-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(181, 124, 34, 0.45);
+  transform-origin: left center;
+  transform: scaleX(0);
+  /* Nothing reports real progress, so it creeps toward 90% and waits. */
+  animation: rnrCreep 8s cubic-bezier(.1, .6, .2, 1) forwards;
+}
+.rnr-progress-done::before { animation: rnrFinish 180ms ease-out forwards; }
+.rnr-progress-ok   { background: #2f5a22 !important; border-color: var(--rnr-good) !important; }
+.rnr-progress-fail { background: #6a1a1a !important; border-color: var(--rnr-red-lit) !important; }
+.rnr-progress-ok::after   { content: " ✔"; }
+.rnr-progress-fail::after { content: " ✕"; }
+@keyframes rnrCreep  { from { transform: scaleX(0); }   to { transform: scaleX(0.9); } }
+@keyframes rnrFinish { from { transform: scaleX(0.9); } to { transform: scaleX(1); } }
+
+/* ---- Skeleton handoff: content-shaped placeholders, no spinner ---- */
+.rnr-skeleton {
+  display: grid;
+  gap: 6px;
+  padding: 4px 0;
+  /* Fast loads never flash: hidden for the first 300ms. */
+  opacity: 0;
+  animation: rnrSkelIn 150ms ease 300ms forwards;
+}
+.rnr-skel-line {
+  height: 22px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #1c1616 0%, #2a2020 50%, #1c1616 100%);
+  background-size: 200% 100%;
+  animation: rnrShimmer 1.4s linear infinite;
+}
+.rnr-skel-head  { height: 12px; width: 40%; margin-top: 4px; }
+.rnr-skel-short { width: 65%; }
+@keyframes rnrSkelIn  { to { opacity: 1; } }
+@keyframes rnrShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* ---- Reduced motion: every animation here, and the older pulses, stop ---- */
+@media (prefers-reduced-motion: reduce) {
+  :is(.rnr-hub, .rnr-harvest) *, :is(.rnr-hub, .rnr-harvest) *::before, :is(.rnr-hub, .rnr-harvest) *::after,
+  .rnr-harvest-summary, .rnr-harvest-summary * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .rnr-check input:active { transform: none; }
+  /* A busy button must still say it is busy. */
+  .rnr-progress::before { transform: scaleX(0.9); }
+}
+
+/* =========================================================
+   ACCESSIBILITY — the per-user settings in src/ui/accessibility.js
+   Each is a class or a variable on <body>, so it reaches every window,
+   chat card and reward panel, including ones opened later.
+   ========================================================= */
+
+/* Text the module doesn't size itself grows too. */
+:is(.rnr-hub, .rnr-reward, .rnr-harvest-summary, .rnr-confirm) {
+  font-size: calc(1em * var(--rnr-text-scale, 1));
+}
+
+/* ---- High contrast ---- */
+body.rnr-a11y-contrast {
+  --rnr-text:      #ffffff;
+  --rnr-brown-lit: #f0b860;
+  --rnr-red-lit:   #ff8080;
+  --rnr-good:      #b8eea0;
+  --rnr-flaw-lit:  #ff6fa3;
+  --rnr-lost-lit:  #d2c4b0;
+}
+body.rnr-a11y-contrast .rnr-reward {
+  --rarity-common:    #e2dcd6;
+  --rarity-uncommon:  #8fe293;
+  --rarity-rare:      #8cc8ff;
+  --rarity-veryrare:  #d6b4f2;
+  --rarity-legendary: #ffb85a;
+  --rarity-artifact:  #ff8a72;
+}
+body.rnr-a11y-contrast :is(.rnr-harvest, .rnr-hub-app) .window-content,
+body.rnr-a11y-contrast :is(.rnr-harvest-summary, .rnr-confirm) {
+  background: #000;
+}
+/* Secondary text is still secondary, but readable at a glance. */
+body.rnr-a11y-contrast :is(.rnr-hub, .rnr-reward, .rnr-harvest-summary, .rnr-confirm)
+  :is(.muted, .rnr-hint, .rnr-reward-detail, .rnr-inherited, .rnr-src-badge,
+       .rnr-reward-sub, .rnr-reward-notes) {
+  color: #e6e0d6;
+  opacity: 1;
+}
+/* The small ✕ buttons are faded until hovered, which is fine for a mouse
+   and lost on anyone who can't see faint marks. */
+body.rnr-a11y-contrast :is(.rnr-hub, .rnr-harvest) button[data-action^="remove"] {
+  opacity: 1;
+  color: #ffffff;
+}
+/* Dimmed and disabled things stay dimmed, just not to the point of vanishing. */
+body.rnr-a11y-contrast :is(.rnr-hub, .rnr-reward) :is(.rnr-tier-dim, .rnr-add-off, [disabled]) {
+  opacity: 0.75;
+}
+/* Edges you can find: controls get a light border instead of a brown one. */
+body.rnr-a11y-contrast :is(.rnr-hub, .rnr-harvest, .rnr-confirm)
+  :is(button, select, input, textarea, .rnr-tier, .rnr-card) {
+  border-color: #cfc6b8;
+}
+body.rnr-a11y-contrast :is(.rnr-hub, .rnr-harvest, .rnr-reward, .rnr-confirm) :focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* ---- Readable font ---- */
+body.rnr-a11y-font :is(.rnr-hub, .rnr-harvest, .rnr-reward, .rnr-harvest-summary, .rnr-confirm),
+body.rnr-a11y-font :is(.rnr-hub, .rnr-harvest, .rnr-reward, .rnr-harvest-summary, .rnr-confirm) * {
+  font-family: Verdana, Tahoma, "Segoe UI", "DejaVu Sans", sans-serif !important;
+  letter-spacing: 0.02em;
+  word-spacing: 0.06em;
+  font-style: normal;
+}
+body.rnr-a11y-font :is(.rnr-hub, .rnr-harvest, .rnr-reward, .rnr-harvest-summary, .rnr-confirm) :is(p, li, .rnr-hint) {
+  line-height: 1.5;
+}
+
+/* ---- Reduce motion: the same as the operating system setting above ---- */
+body.rnr-a11y-motion :is(.rnr-hub, .rnr-harvest) *,
+body.rnr-a11y-motion :is(.rnr-hub, .rnr-harvest) *::before,
+body.rnr-a11y-motion :is(.rnr-hub, .rnr-harvest) *::after,
+body.rnr-a11y-motion :is(.rnr-harvest-summary, .rnr-reward),
+body.rnr-a11y-motion :is(.rnr-harvest-summary, .rnr-reward) * {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}
+body.rnr-a11y-motion .rnr-check input:active { transform: none; }
+body.rnr-a11y-motion .rnr-progress::before { transform: scaleX(0.9); }

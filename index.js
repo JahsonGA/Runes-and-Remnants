@@ -8,8 +8,11 @@ import { registerExtraSettings, loadExtraRecipes } from "./src/craft/extras.js";
 import { executeCraft, isCraftExecutor } from "./src/craft/execute.js";
 import { executeEnchant, isEnchantExecutor } from "./src/enchant/execute.js";
 import { registerConfirmSetting } from "./src/ui/confirm.js";
+import { registerAccessibilitySettings, initAccessibility } from "./src/ui/accessibility.js";
+import { registerHelpSettings, installHoverHelp, initHelp, openingTab } from "./src/ui/help.js";
 import { RewardPanel, showRewardToOwner } from "./src/ui/reward-panel.js";
 import { isRecipient } from "./src/ui/reward-broadcast.js";
+import { buildApi, READY_HOOK } from "./src/api.js";
 
 const MODULE_ID = "runes-and-remnants";
 
@@ -42,6 +45,11 @@ Hooks.once("init", () => {
  */
 Hooks.once("init", () => registerExtraSettings());
 Hooks.once("init", () => registerConfirmSetting());
+Hooks.once("init", () => registerAccessibilitySettings());
+Hooks.once("ready", () => initAccessibility());
+Hooks.once("init", () => registerHelpSettings());
+Hooks.once("init", () => installHoverHelp());
+Hooks.once("ready", () => initHelp());
 Hooks.once("ready", () => loadExtraRecipes());
 
 /**
@@ -57,16 +65,31 @@ Hooks.once("init", async () => {
     rnrCrafterPicker:   `modules/${MODULE_ID}/templates/partials/crafter.html`
   };
 
-  await loadTemplates([...Object.values(panels), `modules/${MODULE_ID}/templates/reward.html`]);
+  // v13 moved these under foundry.applications.handlebars and v15 drops the
+  // old globals. The globals are only read on v11 and v12.
+  const hb = foundry?.applications?.handlebars;
+  const load = hb?.loadTemplates ?? globalThis.loadTemplates;
+  const get  = hb?.getTemplate ?? globalThis.getTemplate;
+
+  await load([...Object.values(panels), `modules/${MODULE_ID}/templates/reward.html`]);
   for (const [name, path] of Object.entries(panels)) {
-    Handlebars.registerPartial(name, Handlebars.partials[path] ?? (await getTemplate(path)));
+    Handlebars.registerPartial(name, Handlebars.partials[path] ?? (await get(path)));
   }
 });
 
-/** Public API — lets macros open the hub on a given tab. */
-Hooks.once("ready", () => {
+/**
+ * Public API — macros, homebrew and expansion modules. See src/api.js.
+ *
+ * Attached at init and announced on READY_HOOK straight away, so another
+ * module can register content before the first render. Every module's script
+ * has loaded before any init hook runs, so a listener added at the top level
+ * of an expansion's script is always in place.
+ */
+Hooks.once("init", () => {
+  const api = buildApi({ RunesHub, HarvestMenu });
   const mod = game.modules.get(MODULE_ID);
-  if (mod) mod.api = { openHub: (opts) => RunesHub.open(opts), RunesHub, HarvestMenu };
+  if (mod) mod.api = api;
+  Hooks.callAll(READY_HOOK, api);
 });
 
 /**
@@ -203,8 +226,8 @@ Hooks.on("getSceneControlButtons", (controls) => {
       icon: "fas fa-mortar-pestle",
       button: true,
       visible: true,
-      onClick: () => RunesHub.open({ tab: "harvest" }),
-      onChange: () => RunesHub.open({ tab: "harvest" })
+      onClick: () => RunesHub.open({ tab: openingTab() }),
+      onChange: () => RunesHub.open({ tab: openingTab() })
     };
 
     // v11/v12: controls is an array of groups with a `tools` array.
